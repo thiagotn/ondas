@@ -4,12 +4,17 @@ import { t } from '../i18n';
 import { Preferencias } from '../ui';
 
 /**
- * A entrada: o token de admin, uma vez.
+ * A entrada: o token de admin.
  *
- * O campo é `type="password"` e `autocomplete="off"`: o token não é uma senha
- * de conta e não deve ir parar no gerenciador de senhas do navegador com o
- * rótulo errado. Ele fica só no estado deste formulário até o servidor
- * responder; o que sobra depois é o cookie, que script nenhum lê.
+ * O formulário é desenhado para o gerenciador de senhas do navegador: um campo
+ * de usuário fixo (`admin`, escondido — o token não tem identidade, mas o
+ * gerenciador precisa de um rótulo para a entrada) e o token como
+ * `current-password`. Era `autocomplete="off"`, e isso obrigava a ir buscar o
+ * token fora do navegador a cada sessão vencida.
+ *
+ * O PAINEL continua sem guardar nada: o token fica só no estado deste
+ * formulário até o servidor responder; o que sobra depois é o cookie, que
+ * script nenhum lê. Quem guarda, se a pessoa aceitar, é o navegador.
  */
 export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
   const [token, setToken] = useState('');
@@ -46,13 +51,15 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
         <span className="destaque">ondas</span> admin
       </h1>
       <p className="mudo">{t('entrada.explica')}</p>
+      <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
       <label className="campo">
         <span className="rotulo">{t('entrada.token')}</span>
         <input
           type="password"
+          name="password"
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          autoComplete="off"
+          autoComplete="current-password"
           autoCapitalize="off"
           spellCheck={false}
           autoFocus

@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -430,4 +432,29 @@ func TestAdminAjustaOTetoDeEnvioDaConta(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
 	require.Contains(t, w.Body.String(), "teto de envio: 524288000 bytes")
 	require.Contains(t, w.Body.String(), "teto de envio: padrão")
+}
+
+// A sessão do painel desliza: um cookie assinado há mais de um dia sai
+// renovado do primeiro pedido, e um recém-assinado não ganha `Set-Cookie`.
+func TestSessaoDoPainelSeRenovaComOUso(t *testing.T) {
+	r, _, cfg := montarComAdmin(t)
+	novo := cookieDoPainel(t, entrarNoPainel(t, r, tokenDoAdmin))
+	require.Equal(t, int(validadeAdmin.Seconds()), novo.MaxAge)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/admin/sessao", nil)
+	req.AddCookie(novo)
+	w := servir(r, req)
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Empty(t, w.Result().Cookies(), "cookie recém-assinado não precisa ser renovado")
+
+	// Um cookie válido a que restam só doze horas — como os de antes da mudança.
+	chave := cfg.SessionSecret + "|admin|" + strings.TrimSpace(cfg.AdminTokenSHA256)
+	antigo := auth.NewSessions(chave, 12*time.Hour).Sign(sujeitoAdmin)
+	req = httptest.NewRequest(http.MethodGet, "/api/admin/sessao", nil)
+	req.AddCookie(&http.Cookie{Name: cookieAdmin, Value: antigo})
+	w = servir(r, req)
+	require.Equal(t, http.StatusOK, w.Code)
+	renovado := cookieDoPainel(t, w)
+	require.Equal(t, int(validadeAdmin.Seconds()), renovado.MaxAge)
+	require.NotEqual(t, antigo, renovado.Value)
 }

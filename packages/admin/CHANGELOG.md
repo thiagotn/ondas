@@ -9,6 +9,11 @@ a versão dele não acompanha a do app, cujas entregas estão em
 tela `/changelog` do painel, nos três idiomas. Editar este arquivo à mão é trabalho que o
 próximo `pnpm release` desfaz.
 
+## 1.5.0 — 2026-12-02
+
+- entrar ficou mais leve: a sessão do painel agora vale 30 dias a partir do último uso (eram 12 horas fixas), então quem abre o painel com frequência não cola o token de novo
+- o gerenciador de senhas do navegador pode guardar e preencher o token de admin: ele aparece salvo com o usuário `admin`
+
 ## 1.4.0 — 2026-11-27
 
 - cada conta pode ter um teto de envio próprio: na tela da conta, o campo `teto de envio` define o maior arquivo aceito dela (até 900 MB). Vazio, vale o padrão do servidor, como sempre foi para todas

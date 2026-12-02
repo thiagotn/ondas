@@ -42,30 +42,37 @@ func (s *Sessions) Sign(userID string) string {
 // Verify devolve o id do usuário. A ordem importa: confere a assinatura antes
 // de olhar a expiração, para não vazar nada sobre um cookie forjado.
 func (s *Sessions) Verify(cookie string) (string, error) {
+	userID, _, err := s.VerifyComVencimento(cookie)
+	return userID, err
+}
+
+// VerifyComVencimento é o `Verify` que também diz quando o cookie vence — o que
+// uma sessão deslizante precisa para decidir se já é hora de renovar.
+func (s *Sessions) VerifyComVencimento(cookie string) (string, time.Time, error) {
 	partes := strings.Split(cookie, ".")
 	if len(partes) != 3 || partes[0] != sessionVersion {
-		return "", ErrSessaoInvalida
+		return "", time.Time{}, ErrSessaoInvalida
 	}
 	if !hmac.Equal([]byte(partes[2]), []byte(s.mac(partes[1]))) {
-		return "", ErrSessaoInvalida
+		return "", time.Time{}, ErrSessaoInvalida
 	}
 	bruto, err := base64.RawURLEncoding.DecodeString(partes[1])
 	if err != nil {
-		return "", ErrSessaoInvalida
+		return "", time.Time{}, ErrSessaoInvalida
 	}
 	corte := strings.LastIndex(string(bruto), ".")
 	if corte < 1 {
-		return "", ErrSessaoInvalida
+		return "", time.Time{}, ErrSessaoInvalida
 	}
 	userID, expiraTxt := string(bruto[:corte]), string(bruto[corte+1:])
 	expira, err := strconv.ParseInt(expiraTxt, 10, 64)
 	if err != nil {
-		return "", ErrSessaoInvalida
+		return "", time.Time{}, ErrSessaoInvalida
 	}
 	if s.agora().Unix() >= expira {
-		return "", ErrSessaoExpirada
+		return "", time.Time{}, ErrSessaoExpirada
 	}
-	return userID, nil
+	return userID, time.Unix(expira, 0), nil
 }
 
 func (s *Sessions) MaxAge() time.Duration { return s.maxAge }

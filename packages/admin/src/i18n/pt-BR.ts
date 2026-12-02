@@ -82,7 +82,7 @@ export const PT_BR = {
   'acao.plano.criado': 'criou o plano',
   'acao.plano.alterado': 'alterou o plano',
 
-  'entrada.explica': 'cole o token de admin. ele não fica guardado neste navegador.',
+  'entrada.explica': 'cole o token de admin, ou deixe o gerenciador de senhas do navegador preencher.',
   'entrada.token': 'token',
   'entrada.tokenRotulo': 'Token de admin',
   'entrada.entrar': '[entrar]',

@@ -79,7 +79,7 @@ export const EN: Record<Chave, Frase> = {
   'acao.plano.criado': 'created the plan',
   'acao.plano.alterado': 'changed the plan',
 
-  'entrada.explica': 'paste the admin token. it is not stored in this browser.',
+  'entrada.explica': 'paste the admin token, or let the browser password manager fill it in.',
   'entrada.token': 'token',
   'entrada.tokenRotulo': 'Admin token',
   'entrada.entrar': '[sign in]',

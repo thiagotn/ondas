@@ -64,7 +64,7 @@ put it within reach of any script on the page. So `POST /api/admin/sessao` trade
 | `HttpOnly` | yes | scripts cannot read it |
 | `SameSite` | `Strict` | no legitimate flow reaches the panel from another site; this is the CSRF defence |
 | `Path` | `/api/admin` | the rest of the API never receives it |
-| lifetime | 12 h | a forgotten device stops being admin by itself |
+| lifetime | 30 days since last use, renewed on each day of use | whoever uses the panel does not paste the token again; a forgotten device stops being admin by itself within a month. It used to be a fixed 12 h, which meant pasting the token every day |
 
 The key that signs this cookie combines `SESSION_SECRET` with the admin token's hash. Rotating the
 token drops the panel's sessions; and a user cookie does not verify here even when renamed — a test
@@ -183,6 +183,7 @@ value is zero, which stores `NULL`.
 | An `/admin` area inside the PWA | The two reasons from document 15: power in the session cookie, admin code in the public bundle |
 | A mesh-only panel (Tailscale) | It was my recommendation; the choice was being able to open it from anywhere. The cost is an exposed sign-in screen, protected by the token |
 | Token in `localStorage` | Within reach of scripts. The `HttpOnly` cookie costs one route |
+| Token field with `autocomplete="off"` | That was the case until panel 1.5.0, to keep the token out of the password manager. In practice it ended up somewhere worse (a file, a note) and was pasted every day. Today the form presents itself to the manager, with the fixed user `admin` |
 | `users.limite_bytes` directly, no plan | It would work today and force a migration the day a second plan exists |
 | Copying the plan's quota onto the account | Changing a plan would become a mass UPDATE, and the two copies would drift |
 | Blocking uploads in the same version that measured | Without having measured, the limit would be a guess — blocking came one version later |

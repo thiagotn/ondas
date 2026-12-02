@@ -1,5 +1,21 @@
 [
   {
+    "versao": "1.5.0",
+    "data": "2026-12-02",
+    "itens": [
+      {
+        "pt-BR": "entrar ficou mais leve: a sessão do painel agora vale 30 dias a partir do último uso (eram 12 horas fixas), então quem abre o painel com frequência não cola o token de novo",
+        "en": "signing in got lighter: the panel session now lasts 30 days from the last use (it was a fixed 12 hours), so whoever opens the panel often does not paste the token again",
+        "es": "entrar es más liviano: la sesión del panel ahora vale 30 días desde el último uso (eran 12 horas fijas), así que quien abre el panel seguido no vuelve a pegar el token"
+      },
+      {
+        "pt-BR": "o gerenciador de senhas do navegador pode guardar e preencher o token de admin: ele aparece salvo com o usuário `admin`",
+        "en": "the browser password manager can save and fill in the admin token: it shows up saved under the user `admin`",
+        "es": "el gestor de contraseñas del navegador puede guardar y completar el token de admin: aparece guardado con el usuario `admin`"
+      }
+    ]
+  },
+  {
     "versao": "1.4.0",
     "data": "2026-11-27",
     "itens": [

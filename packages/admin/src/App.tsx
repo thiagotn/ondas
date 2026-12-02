@@ -86,7 +86,7 @@ export function App() {
           className="link sair"
           onClick={() => {
             // Sai da tela primeiro: se a rede falhar, o cookie vence sozinho em
-            // doze horas, e o que a pessoa pediu já valeu aqui.
+            // trinta dias, e o que a pessoa pediu já valeu aqui.
             setSessao('fora');
             void api.sair().catch(() => {});
           }}

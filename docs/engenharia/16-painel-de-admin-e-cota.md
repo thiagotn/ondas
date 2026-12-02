@@ -64,7 +64,7 @@ alcance de qualquer script da página. Então `POST /api/admin/sessao` o troca p
 | `HttpOnly` | sim | script não lê |
 | `SameSite` | `Strict` | nenhum fluxo legítimo chega ao painel vindo de outro site; é a defesa de CSRF |
 | `Path` | `/api/admin` | o resto da API nem o recebe |
-| validade | 12 h | um aparelho esquecido para de ser admin sozinho |
+| validade | 30 dias desde o último uso, renovada a cada dia de uso | quem usa o painel não cola o token de novo; um aparelho esquecido para de ser admin sozinho em um mês. Eram 12 h fixas, e isso obrigava a colar o token todo dia |
 
 A chave que assina esse cookie junta `SESSION_SECRET` com a soma do token de admin. Trocar o token
 derruba as sessões do painel; e um cookie de usuário não confere aqui nem renomeado — há um teste
@@ -177,6 +177,7 @@ valor é zero, que grava `NULL`.
 | Área `/admin` dentro da PWA | Os dois motivos do documento 15: poder no cookie de sessão, código de admin no bundle público |
 | Painel só na malha (Tailscale) | Era a minha recomendação; a escolha foi poder abrir de qualquer lugar. O custo é a tela de entrada exposta, protegida pelo token |
 | Token em `localStorage` | Ao alcance de script. O cookie `HttpOnly` custa uma rota |
+| Campo do token com `autocomplete="off"` | Foi assim até o painel 1.5.0, para o token não ir parar no gerenciador de senhas. Na prática ele ia parar num lugar pior (um arquivo, uma nota) e era colado todo dia. Hoje o formulário se apresenta ao gerenciador, com o usuário fixo `admin` |
 | `users.limite_bytes` direto, sem plano | Resolveria hoje e obrigaria a migrar no dia em que existir mais de um plano |
 | Copiar a cota do plano para a conta | Mudar o plano viraria um UPDATE em massa, e as duas cópias divergiriam |
 | Bloquear o envio na mesma versão que mediu | Sem ter medido, o limite seria um chute — o bloqueio veio uma versão depois |

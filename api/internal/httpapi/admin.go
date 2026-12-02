@@ -31,10 +31,18 @@ const cabecalhoAdmin = "X-Ondas-Admin-Token"
 // (`ondas_session`, em `/`): este só viaja para `/api/admin`, então nem a PWA
 // nem o resto da API chegam a vê-lo.
 const (
-	cookieAdmin   = "ondas_admin"
-	caminhoAdmin  = "/api/admin"
-	validadeAdmin = 12 * time.Hour
-	sujeitoAdmin  = "admin"
+	cookieAdmin  = "ondas_admin"
+	caminhoAdmin = "/api/admin"
+	sujeitoAdmin = "admin"
+
+	// A sessão do painel desliza: vale trinta dias contados do ÚLTIMO uso, e
+	// não do login. Quem abre o painel ao menos uma vez por mês não cola o
+	// token de novo; um aparelho esquecido deixa de ser admin sozinho em trinta
+	// dias (e na hora, se o token for trocado).
+	validadeAdmin = 30 * 24 * time.Hour
+	// De quanto em quanto tempo de uso o cookie é reassinado. Renovar a cada
+	// pedido daria no mesmo prazo, com um `Set-Cookie` em toda resposta.
+	renovacaoAdmin = 24 * time.Hour
 )
 
 // sessoesAdmin assina o cookie do painel.
@@ -77,6 +85,8 @@ const (
 	tokenValido
 	tokenRecusado
 	cookieValido
+	// Válido, mas assinado há mais de `renovacaoAdmin`: passa e sai renovado.
+	cookieARenovar
 	cookieRecusado
 )
 
@@ -94,10 +104,19 @@ func (s *Server) adminAutenticado(r *http.Request) credencialAdmin {
 	if err != nil {
 		return semCredencial
 	}
-	if sujeito, err := s.sessoesAdmin().Verify(cookie.Value); err != nil || sujeito != sujeitoAdmin {
+	sujeito, vence, err := s.sessoesAdmin().VerifyComVencimento(cookie.Value)
+	if err != nil || sujeito != sujeitoAdmin {
 		return cookieRecusado
 	}
+	if time.Until(vence) < validadeAdmin-renovacaoAdmin {
+		return cookieARenovar
+	}
 	return cookieValido
+}
+
+// abrirCookieAdmin grava um cookie do painel novo, com a validade inteira.
+func (s *Server) abrirCookieAdmin(w http.ResponseWriter) {
+	s.gravarCookieAdmin(w, s.sessoesAdmin().Sign(sujeitoAdmin), int(validadeAdmin.Seconds()))
 }
 
 // exigirAdmin só deixa passar quem traz a credencial de admin.
@@ -129,6 +148,9 @@ func (s *Server) exigirAdmin(next http.Handler) http.Handler {
 		case tokenValido:
 			s.adminLimiter.Esquecer(ip)
 		case cookieValido:
+		case cookieARenovar:
+			// Antes do `next`: o cabeçalho tem de sair antes do corpo.
+			s.abrirCookieAdmin(w)
 		case tokenRecusado:
 			s.adminLimiter.Permitido(ip)
 			escreverErro(w, http.StatusUnauthorized, "token inválido")
@@ -152,7 +174,7 @@ func (s *Server) exigirAdmin(next http.Handler) http.Handler {
 //
 // É o que deixa o token fora do alcance de script: ele é digitado uma vez, vai
 // no corpo deste pedido, e o que fica no navegador é um cookie `HttpOnly` que
-// vence em doze horas e só viaja para `/api/admin`.
+// vence trinta dias depois do último uso e só viaja para `/api/admin`.
 func (s *Server) abrirSessaoAdmin(w http.ResponseWriter, r *http.Request) {
 	if !s.cfg.AdminConfigurado() {
 		http.NotFound(w, r)
@@ -177,7 +199,7 @@ func (s *Server) abrirSessaoAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.adminLimiter.Esquecer(ip)
-	s.gravarCookieAdmin(w, s.sessoesAdmin().Sign(sujeitoAdmin), int(validadeAdmin.Seconds()))
+	s.abrirCookieAdmin(w)
 	s.registrar(r, admin.Evento{Acao: "sessao.aberta"})
 	escreverJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
