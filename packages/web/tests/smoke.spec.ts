@@ -858,6 +858,32 @@ test('o player esconde os atalhos no estreito e mantém as ações numa linha', 
   for (const c of caixas) expect(c.direita).toBeLessThanOrEqual(limite);
 });
 
+// As teclas valem com o foco onde a página abre — no `body` —, e não só depois
+// de um clique dentro da tela: o ouvinte era um `onKeyDown` da moldura.
+test('na tela de login `g` entra como visitante e `c` leva ao pedido de conta, sem clicar antes', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  await skipSplash(page);
+  await expect(page.getByText('ondas — login')).toBeVisible();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+  await page.keyboard.press('c');
+  await expect(page).toHaveURL(/\/signup/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('ondas — login')).toBeVisible();
+
+  // Enquanto se digita, a letra é do campo.
+  const login = page.getByPlaceholder('voce@email.com');
+  await login.fill('g');
+  await login.press('c');
+  await expect(login).toHaveValue('gc');
+  await login.blur();
+
+  await page.keyboard.press('g');
+  await expect(page.getByText(/sessão de visitante/)).toBeVisible();
+});
+
 test('o login fica no meio da janela larga e no topo da estreita', async ({ page }) => {
   await page.goto('/login');
   await skipSplash(page);

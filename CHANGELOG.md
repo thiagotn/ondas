@@ -8,6 +8,10 @@ têm versão e arquivo próprios: [`packages/admin/CHANGELOG.md`](./packages/adm
 página `/changelog` do app, nos três idiomas. Editar este arquivo à mão é trabalho que o
 próximo `pnpm release` desfaz.
 
+## 1.15.3 — 2026-12-02
+
+- as teclas da tela de login funcionam assim que a tela abre: `g` entra como visitante, `c` leva ao pedido de conta, `t` abre os temas e `8` os idiomas — antes só valiam depois de um clique dentro da tela
+
 ## 1.15.2 — 2026-11-27
 
 - a recusa de um arquivo grande demais volta a dizer qual é o limite — a frase saía com a marca `{limite}` no lugar do número

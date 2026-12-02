@@ -1,5 +1,16 @@
 [
   {
+    "versao": "1.15.3",
+    "data": "2026-12-02",
+    "itens": [
+      {
+        "pt-BR": "as teclas da tela de login funcionam assim que a tela abre: `g` entra como visitante, `c` leva ao pedido de conta, `t` abre os temas e `8` os idiomas — antes só valiam depois de um clique dentro da tela",
+        "en": "the keys on the login screen work as soon as the screen opens: `g` enters as a guest, `c` goes to the account request, `t` opens the themes and `8` the languages — before, they only worked after a click inside the screen",
+        "es": "las teclas de la pantalla de login funcionan apenas se abre la pantalla: `g` entra como visitante, `c` lleva al pedido de cuenta, `t` abre los temas y `8` los idiomas — antes solo valían después de un clic dentro de la pantalla"
+      }
+    ]
+  },
+  {
     "versao": "1.15.2",
     "data": "2026-11-27",
     "itens": [
