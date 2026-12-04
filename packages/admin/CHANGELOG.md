@@ -9,6 +9,12 @@ a versão dele não acompanha a do app, cujas entregas estão em
 tela `/changelog` do painel, nos três idiomas. Editar este arquivo à mão é trabalho que o
 próximo `pnpm release` desfaz.
 
+## 1.6.0 — 2026-12-04
+
+- a visibilidade de uma faixa passa a ser definida pelo painel: na coluna `visível para`, clicar no valor abre os três degraus — só o dono, todas as contas, ou qualquer pessoa
+- `qualquer pessoa` é o degrau novo: a faixa passa a tocar também para visitantes sem login, e por isso pede confirmação antes de abrir — voltar atrás é um clique só
+- o filtro de visibilidade da tela de faixas ganha o degrau novo, e o histórico registra cada mudança com o valor de antes e o de depois
+
 ## 1.5.0 — 2026-12-02
 
 - entrar ficou mais leve: a sessão do painel agora vale 30 dias a partir do último uso (eram 12 horas fixas), então quem abre o painel com frequência não cola o token de novo

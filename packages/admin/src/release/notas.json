@@ -1,5 +1,26 @@
 [
   {
+    "versao": "1.6.0",
+    "data": "2026-12-04",
+    "itens": [
+      {
+        "pt-BR": "a visibilidade de uma faixa passa a ser definida pelo painel: na coluna `visível para`, clicar no valor abre os três degraus — só o dono, todas as contas, ou qualquer pessoa",
+        "en": "a track's visibility is now set from the panel: in the `visible to` column, clicking the value opens the three levels — owner only, all accounts, or anyone",
+        "es": "la visibilidad de una pista pasa a definirse desde el panel: en la columna `visible para`, hacer clic en el valor abre los tres niveles — solo el dueño, todas las cuentas, o cualquiera"
+      },
+      {
+        "pt-BR": "`qualquer pessoa` é o degrau novo: a faixa passa a tocar também para visitantes sem login, e por isso pede confirmação antes de abrir — voltar atrás é um clique só",
+        "en": "`anyone` is the new level: the track also plays for guests who are not signed in, so it asks for confirmation before opening — going back takes a single click",
+        "es": "`cualquiera` es el nivel nuevo: la pista pasa a sonar también para visitantes sin sesión, y por eso pide confirmación antes de abrir — volver atrás es un solo clic"
+      },
+      {
+        "pt-BR": "o filtro de visibilidade da tela de faixas ganha o degrau novo, e o histórico registra cada mudança com o valor de antes e o de depois",
+        "en": "the visibility filter on the tracks screen gains the new level, and the history records each change with the value before and after",
+        "es": "el filtro de visibilidad de la pantalla de pistas gana el nivel nuevo, y el historial registra cada cambio con el valor de antes y el de después"
+      }
+    ]
+  },
+  {
     "versao": "1.5.0",
     "data": "2026-12-02",
     "itens": [

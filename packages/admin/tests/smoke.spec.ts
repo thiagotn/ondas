@@ -73,6 +73,8 @@ async function apiFalsa(page: Page) {
   });
 
   const ordensDeFaixas: (string | null)[] = [];
+  // Vazia por padrão; o teste que precisa de faixa a põe aqui.
+  const faixas: { id: string; titulo: string; visibilidade: string }[] = [];
   await page.route('**/api/admin/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -154,12 +156,31 @@ async function apiFalsa(page: Page) {
     if (caminho === '/convites' && metodo === 'GET') return json(200, { convites: [] });
     if (caminho === '/faixas' && metodo === 'GET') {
       ordensDeFaixas.push(url.searchParams.get('ordem'));
-      return json(200, { faixas: [] });
+      return json(200, {
+        faixas: faixas.map((f) => ({
+          ...f,
+          artista: 'a',
+          duracaoS: 60,
+          tipo: 'audio/mpeg',
+          audioBytes: 1024,
+          capaBytes: 0,
+          criadaEm: '2026-11-01T12:00:00Z',
+          donoId: contas[0]!.id,
+          donoEmail: contas[0]!.email,
+          donoNome: contas[0]!.name,
+        })),
+      });
+    }
+    const umaFaixa = /^\/faixas\/([^/]+)$/.exec(caminho);
+    if (umaFaixa && metodo === 'PATCH') {
+      const f = faixas.find((x) => x.id === umaFaixa[1])!;
+      f.visibilidade = corpo.visibilidade;
+      return json(200, { visibilidade: f.visibilidade });
     }
     return json(404, { error: 'não encontrado' });
   });
 
-  return { pedidos, contas, ordensDeFaixas };
+  return { pedidos, contas, ordensDeFaixas, faixas };
 }
 
 async function entrar(page: Page) {
@@ -432,6 +453,41 @@ test('a tela de faixas abre pedindo as mais novas', async ({ page }) => {
 
   await expect(page.getByText('o acervo está vazio.')).toBeVisible();
   expect(ordensDeFaixas[0]).toBe('recentes');
+});
+
+test('publicar uma faixa pede confirmação, e recolher é direto', async ({ page }) => {
+  const { pedidos, faixas } = await apiFalsa(page);
+  const id = '44444444-4444-4444-8444-444444444444';
+  faixas.push({ id, titulo: 'Minha Faixa', visibilidade: 'privada' });
+  await entrar(page);
+  await page.goto('/tracks');
+  const linha = page.getByRole('row', { name: /Minha Faixa/ });
+  const mudou = () =>
+    pedidos.filter((p) => p.metodo === 'PATCH' && p.caminho === `/faixas/${id}`).map((p) => p.corpo);
+
+  // Abrir a quem não tem login nunca sai de um clique só: escolher o degrau
+  // pergunta, e "não" não manda nada.
+  await linha.getByRole('button', { name: /só o dono — mudar/ }).click();
+  await linha.getByRole('button', { name: 'qualquer pessoa' }).click();
+  await expect(linha.getByText('o áudio passa a tocar para quem não tem login')).toBeVisible();
+  await linha.getByRole('button', { name: '[não]' }).click();
+  expect(mudou()).toEqual([]);
+
+  await linha.getByRole('button', { name: /só o dono — mudar/ }).click();
+  await linha.getByRole('button', { name: 'qualquer pessoa' }).click();
+  await linha.getByRole('button', { name: '[sim]' }).click();
+  await expect(linha.getByRole('button', { name: /qualquer pessoa — mudar/ })).toBeVisible();
+  expect(mudou()).toEqual([{ visibilidade: 'publica' }]);
+
+  // O filtro alcança o degrau novo, e fica no endereço.
+  await page.getByRole('group', { name: 'Filtrar por visibilidade' }).getByRole('button', { name: 'qualquer pessoa' }).click();
+  await expect(page).toHaveURL(/vis=publica/);
+  await expect(linha).toBeVisible();
+
+  // Fechar não expõe nada, então não pergunta.
+  await linha.getByRole('button', { name: /qualquer pessoa — mudar/ }).click();
+  await linha.getByRole('button', { name: 'só o dono' }).click();
+  await expect.poll(mudou).toEqual([{ visibilidade: 'publica' }, { visibilidade: 'privada' }]);
 });
 
 test('a versão do rodapé abre as notas do painel, com a versão em uso marcada', async ({ page }) => {

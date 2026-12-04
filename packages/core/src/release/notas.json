@@ -1,5 +1,26 @@
 [
   {
+    "versao": "1.16.0",
+    "data": "2026-12-04",
+    "itens": [
+      {
+        "pt-BR": "faixas do acervo podem ser abertas a qualquer pessoa: as que o administrador publicar aparecem na frente da lista também para quem entra como visitante, e tocam sem login",
+        "en": "archive tracks can be opened to anyone: the ones the administrator publishes show up at the front of the list for guests too, and play without a login",
+        "es": "las pistas del archivo pueden abrirse a cualquiera: las que el administrador publique aparecen al frente de la lista también para quien entra como visitante, y suenan sin login"
+      },
+      {
+        "pt-BR": "o link de uma faixa pública abre para quem o recebe, com ou sem conta, e a prévia dele no WhatsApp e no Telegram mostra o título e a capa — o link de faixa privada continua sem dizer nada",
+        "en": "the link to a public track opens for whoever receives it, with or without an account, and its preview on WhatsApp and Telegram shows the title and the cover — the link to a private track still says nothing",
+        "es": "el enlace de una pista pública abre para quien lo recibe, con o sin cuenta, y su vista previa en WhatsApp y Telegram muestra el título y la portada — el enlace de una pista privada sigue sin decir nada"
+      },
+      {
+        "pt-BR": "ao copiar o link de uma faixa pública, o aviso deixa de dizer que só você a abre",
+        "en": "when copying the link to a public track, the notice no longer says only you can open it",
+        "es": "al copiar el enlace de una pista pública, el aviso deja de decir que solo tú la abres"
+      }
+    ]
+  },
+  {
     "versao": "1.15.3",
     "data": "2026-12-02",
     "itens": [

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, type Faixa, type Ingestao } from '../api';
+import { api, type Faixa, type Ingestao, type Visibilidade } from '../api';
 import {
   escreverTamanho,
   fmtBytes,
@@ -29,15 +29,103 @@ export const LISTA_DE_FAIXAS: Config<Faixa> = {
   descPrimeiro: ['duracao', 'audio', 'capas', 'desde'],
 };
 
+/** Os três degraus, na ordem em que abrem: dono → contas → qualquer pessoa. */
+export const VISIBILIDADES = [
+  { valor: 'privada', chave: 'faixas.visDono' },
+  { valor: 'todos', chave: 'faixas.visTodos' },
+  { valor: 'publica', chave: 'faixas.visPublica' },
+] as const satisfies readonly { valor: Visibilidade; chave: string }[];
+
+const rotuloVis = (v: Visibilidade) =>
+  t(VISIBILIDADES.find((o) => o.valor === v)?.chave ?? 'faixas.visDono');
+
+/**
+ * A visibilidade da faixa, clicável: abre os três degraus na própria célula.
+ *
+ * `publica` pede um segundo clique, como apagar: é o único degrau que serve o
+ * áudio a quem não tem login, e não deve sair de um clique distraído. Descer
+ * de degrau é direto — fechar nunca expõe nada.
+ */
+function SeletorDeVisibilidade({
+  faixa,
+  aoMudar,
+  desabilitado,
+}: {
+  faixa: Faixa;
+  aoMudar: (v: Visibilidade) => void;
+  desabilitado: boolean;
+}) {
+  const [estado, setEstado] = useState<'fechado' | 'aberto' | 'confirmando'>('fechado');
+  const atual = faixa.visibilidade;
+
+  if (estado === 'fechado') {
+    return (
+      <button
+        type="button"
+        className="link"
+        disabled={desabilitado}
+        aria-label={t('faixas.visMudar', { faixa: faixa.titulo, vis: rotuloVis(atual) })}
+        onClick={() => setEstado('aberto')}
+      >
+        <span className={atual === 'privada' ? 'mudo' : atual === 'publica' ? 'erro' : 'aviso'}>
+          {rotuloVis(atual)}
+        </span>
+      </button>
+    );
+  }
+  if (estado === 'confirmando') {
+    return (
+      <span className="confirma">
+        <span className="aviso">{t('faixas.visPublicaPergunta')}</span>
+        <button
+          type="button"
+          className="perigo"
+          onClick={() => {
+            setEstado('fechado');
+            aoMudar('publica');
+          }}
+        >
+          {t('comum.sim')}
+        </button>
+        <button type="button" className="link" onClick={() => setEstado('fechado')}>
+          {t('comum.nao')}
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className="confirma" role="group" aria-label={t('faixas.visEscolher')}>
+      {VISIBILIDADES.map((o) => (
+        <button
+          key={o.valor}
+          type="button"
+          className="link"
+          aria-pressed={o.valor === atual}
+          onClick={() => {
+            if (o.valor === atual) return setEstado('fechado');
+            if (o.valor === 'publica') return setEstado('confirmando');
+            setEstado('fechado');
+            aoMudar(o.valor);
+          }}
+        >
+          {o.valor === atual ? `[${t(o.chave)}]` : t(o.chave)}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 export function TabelaDeFaixas({
   lista,
   comDono,
   aoApagar,
+  aoMudarVisibilidade,
   ocupado,
 }: {
   lista: Lista<Faixa>;
   comDono: boolean;
   aoApagar: (f: Faixa) => void;
+  aoMudarVisibilidade: (f: Faixa, v: Visibilidade) => void;
   ocupado: boolean;
 }) {
   return (
@@ -87,8 +175,12 @@ export function TabelaDeFaixas({
                 <td className="num">{fmtDuracao(f.duracaoS)}</td>
                 <td className="num">{fmtBytes(f.audioBytes)}</td>
                 <td className="num mudo">{f.capaBytes ? fmtBytes(f.capaBytes) : '—'}</td>
-                <td className={f.visibilidade === 'todos' ? 'aviso' : 'mudo'}>
-                  {f.visibilidade === 'todos' ? t('faixas.visTodos') : t('faixas.visDono')}
+                <td>
+                  <SeletorDeVisibilidade
+                    faixa={f}
+                    desabilitado={ocupado}
+                    aoMudar={(v) => aoMudarVisibilidade(f, v)}
+                  />
                 </td>
                 <td className="mudo">{fmtDia(f.criadaEm)}</td>
                 <td className="acoes">
@@ -410,6 +502,7 @@ export function ContaDetalhe() {
                   comDono={false}
                   ocupado={acao.ocupado}
                   aoApagar={(f) => fazer(() => api.apagarFaixa(f.id))}
+                  aoMudarVisibilidade={(f, v) => fazer(() => api.definirVisibilidade(f.id, v))}
                 />
               </>
             )}

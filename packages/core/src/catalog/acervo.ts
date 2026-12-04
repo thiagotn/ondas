@@ -3,6 +3,12 @@ import type { Track } from '../types.js';
 /** De onde a API do acervo responde. Mesma origem da PWA — sem CORS. */
 const ROTA = '/api/acervo';
 
+/**
+ * De onde saem as faixas abertas a quem NÃO TEM LOGIN. Rota própria, fora de
+ * `/api/acervo`: aquela continua respondendo 401 sem sessão, sem exceção.
+ */
+const ROTA_PUBLICAS = '/api/publicas';
+
 /** Como o id da faixa do acervo aparece na PWA: `acervo:<uuid>`. */
 const PREFIXO_ID = 'acervo:';
 
@@ -75,6 +81,9 @@ function valida(bruta: unknown): Track | null {
     // (`visibleTracks`). Um `owner: ''` que passasse daqui poria a faixa
     // própria no recorte errado — daí a peneira ser `!!` e não `typeof`.
     ...(typeof t['owner'] === 'string' && t['owner'] ? { owner: t['owner'] } : {}),
+    // Só `true` entra: a ausência é "não sei", e é o caso de toda faixa que
+    // não foi publicada pelo admin.
+    ...(t['publica'] === true ? { publica: true as const } : {}),
     stream: t['stream'],
     // A API manda `premium: false` explícito; reforçamos aqui porque
     // `undefined` faria o heurístico do protótipo marcar música própria como
@@ -102,7 +111,24 @@ export class AcervoCatalogClient {
   }
 
   async tracks(signal?: AbortSignal): Promise<Track[]> {
-    const res = await this.fetchImpl(ROTA, {
+    return this.ler(ROTA, signal);
+  }
+
+  /**
+   * Lê as faixas PÚBLICAS: as que o admin abriu a qualquer pessoa, com ou sem
+   * conta. É a fonte do acervo de quem é visitante.
+   *
+   * Vêm no mesmo formato e com o mesmo `id` (`acervo:<uuid>`) das de
+   * `tracks()`; o que muda são as URLs de `stream` e `art`, que apontam para a
+   * rota que não pede sessão. Chegam sempre com `owner`, então a tela as trata
+   * como faixa de outra pessoa — sem apagar, sem `--acervo`.
+   */
+  async publicas(signal?: AbortSignal): Promise<Track[]> {
+    return this.ler(ROTA_PUBLICAS, signal);
+  }
+
+  private async ler(rota: string, signal?: AbortSignal): Promise<Track[]> {
+    const res = await this.fetchImpl(rota, {
       // Mesma origem, então o cookie de sessão vai sozinho; explícito para não
       // depender do padrão de nenhum runtime.
       credentials: 'same-origin',

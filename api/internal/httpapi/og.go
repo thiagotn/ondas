@@ -10,7 +10,9 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
+	"github.com/thiagotn/ondas/api/internal/acervo"
 	"github.com/thiagotn/ondas/api/internal/audius"
 )
 
@@ -35,7 +37,8 @@ const maxSegmento = 120
 
 // idDoToken lê o segmento de `/t/<seg>`.
 //
-// `privado` é faixa do acervo: dela não se diz nada, nem que existe.
+// `privado` é faixa do acervo: dela não se diz nada, nem que existe — a não ser
+// que o admin a tenha publicado (ver `ogDoAcervo`).
 func idDoToken(seg string) (publico string, privado bool, ok bool) {
 	if seg == "" || len(seg) > maxSegmento {
 		return "", false, false
@@ -99,9 +102,21 @@ func (s *Server) ogFaixa(w http.ResponseWriter, r *http.Request) {
 	}
 	destino := s.cfg.OrigemPWA + prefixo + "/t/" + seg
 
-	// Faixa do acervo: a MESMA resposta para qualquer id, existindo ou não.
-	// Um 404 diferenciado já contaria a um estranho que aquele uuid existe, e
-	// é por isso que nada aqui toca o banco.
+	// Faixa do acervo que o admin PUBLICOU ganha cartão de verdade: ela é
+	// aberta a quem não tem login, então o título não é segredo.
+	if privado && ok {
+		if d, achou := s.ogDoAcervo(r, seg, fr, destino); achou {
+			// Não cacheável além do minuto: a faixa pode deixar de ser pública,
+			// e o cartão não deve sobreviver uma hora à decisão.
+			s.escreverOG(w, d, false)
+			return
+		}
+	}
+
+	// Faixa do acervo que NÃO é pública: a MESMA resposta para qualquer id,
+	// existindo ou não. Um 404 diferenciado já contaria a um estranho que
+	// aquele uuid existe — e é por isso que a consulta acima só enxerga faixa
+	// `publica` (`PorIDPublica`): privada e inexistente caem aqui juntas.
 	if privado || !ok {
 		texto := fr.Privada
 		if !ok {
@@ -148,6 +163,39 @@ func (s *Server) ogFaixa(w http.ResponseWriter, r *http.Request) {
 		Grande:    faixa.Capa != "",
 		Duracao:   faixa.Duracao,
 	}, true)
+}
+
+// ogDoAcervo monta o cartão de uma faixa pública do acervo. `achou` falso é
+// "não é pública, não existe, ou não deu para saber" — as três viram o cartão
+// mudo de sempre, sem distinção.
+func (s *Server) ogDoAcervo(r *http.Request, seg string, fr frasesOG, destino string) (dadosOG, bool) {
+	// Sem banco não há o que consultar (é como `servidorOG` monta o teste).
+	if s.pool == nil {
+		return dadosOG{}, false
+	}
+	// O token é o uuid sem hífens; `uuid.Parse` aceita as 32 casas direto.
+	id, err := uuid.Parse(strings.TrimPrefix(seg, "_"))
+	if err != nil {
+		return dadosOG{}, false
+	}
+	t, err := s.tracks.PorIDPublica(r.Context(), id.String())
+	if err != nil {
+		if !errors.Is(err, acervo.ErrNaoEncontrada) {
+			slog.Warn("prévia de faixa pública sem metadados", "erro", err)
+		}
+		return dadosOG{}, false
+	}
+	descricao := t.Artist
+	if t.DurS > 0 {
+		descricao += fmt.Sprintf(" · %d:%02d", t.DurS/60, t.DurS%60)
+	}
+	d := dadosOG{Lang: fr.Lang, Titulo: t.Title, Descricao: descricao, URL: destino, Duracao: t.DurS}
+	if t.ArtKey != "" {
+		// A capa é a nossa rota sem sessão, que redireciona para o R2 assinado.
+		d.Capa = s.cfg.OrigemPWA + basePublicas + t.ID + "/art"
+		d.Grande = true
+	}
+	return d, true
 }
 
 // escreverOG é o único lugar da API que responde cacheável: a prévia é

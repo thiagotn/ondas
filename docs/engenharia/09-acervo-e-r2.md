@@ -167,11 +167,12 @@ pergunta em duas, e **misturá-las é o bug que o código em volta existe para i
 
 | Direito | Quem tem | Onde mora |
 |---|---|---|
-| **ouvir** | o dono, OU qualquer conta se a faixa é `todos`, OU quem recebeu concessão | `condicaoAudivel` |
+| **ouvir** | o dono, OU qualquer conta se a faixa é `todos` ou `publica`, OU quem recebeu concessão | `condicaoAudivel` |
+| **ouvir sem conta** | qualquer pessoa, se a faixa é `publica` | `condicaoPublica` |
 | **mexer** (apagar, compartilhar, mudar visibilidade) | só o dono | `PorID`, `Remover`, `AplicarCompartilhamento` |
 
 São dois mecanismos porque são duas perguntas do produto. "Publica para todo mundo que tem conta
-aqui" é uma propriedade **da faixa** — a coluna `tracks.visibilidade` (`privada`|`todos`) —, e
+aqui" é uma propriedade **da faixa** — a coluna `tracks.visibilidade` (`privada`|`todos`|`publica`) —, e
 "publica só para esta pessoa" é uma **relação** entre a faixa e alguém — a tabela `track_shares`.
 
 `visibilidade = 'todos'` é regra **viva**: conta criada amanhã já vê o que foi marcado hoje. A
@@ -191,6 +192,39 @@ linha e a resposta é 404. **Por vir de graça é que tem teste**: nada no códi
 
 E 404 e não 403, pela régua que já valia: para quem não é dono, a faixa não existe. Um 403
 confirmaria o id.
+
+### O terceiro degrau: `publica`
+
+A migração `0016` acrescentou um valor à coluna, e a escada ficou `privada` → `todos` → `publica`.
+`todos` continua sendo *qualquer conta*; `publica` é *qualquer pessoa, inclusive sem login*. É valor
+novo, e não um `todos` ampliado, porque o que já estava marcado `todos` foi marcado quando a palavra
+queria dizer contas — ampliar abriria ao mundo, no dia do deploy, faixas que ninguém decidiu abrir.
+
+Três decisões seguram esse degrau:
+
+- **Só o admin sobe até ele.** `PATCH /api/admin/faixas/{id}` é o único caminho que grava `publica`;
+  a rota do dono (`PATCH /api/acervo/{id}/compartilhamento`) recusa o valor com 400, porque
+  `VisibilidadeValida` não o aceita. Servir áudio a quem não tem conta é decisão de quem administra a
+  instância. O dono ainda pode **descer** a faixa — ela é dele.
+- **O visitante tem porta própria.** `GET /api/publicas`, `/api/publicas/{id}/audio` e
+  `/api/publicas/{id}/art` ficam **fora** de `/api/acervo` (`api/internal/httpapi/publicas.go`). O
+  grupo do acervo mantém a regra que cabe numa frase — sem sessão nada abre — e
+  `TestSemCookieNemTokenOAcervoNaoAbre` segue valendo sem exceção. Uma "sessão opcional" dentro do
+  grupo trocaria essa frase por "depende da faixa", e a próxima rota posta ali herdaria a porta
+  aberta sem ninguém decidir.
+- **Privada e inexistente respondem igual.** `PorIDPublica` filtra por `visibilidade = 'publica'` no
+  SQL, então a rota sem login devolve o mesmo 404 para faixa privada, faixa `todos` e uuid que não
+  existe. O mesmo vale para a prévia de link (`og.go`): só a faixa pública ganha título e capa.
+
+O `id` da faixa é o mesmo nas duas portas (`acervo:<uuid>`); o que muda são as URLs de `stream` e
+`art`. O bucket continua privado — a rota pública devolve o mesmo 302 assinado, e é ela, não o R2,
+que decide quem passa. Por isso o 302 segue `no-store`: a faixa pode deixar de ser pública, e um
+redirect guardado continuaria abrindo a porta.
+
+Na PWA, o visitante recebe as públicas como a fonte `acervo` do `loadCatalog`
+(`packages/web/src/query/catalog.ts`), então elas entram na frente da em-alta pelo mesmo caminho que
+o acervo de quem tem conta. Chegam sempre com `owner`, o que as mantém fora de `--acervo` e sem
+botão de apagar.
 
 ### A FK que `likes` não pôde ter
 

@@ -163,6 +163,7 @@ func (s *Server) Router() http.Handler {
 				r.Patch("/contas/{id}/envio", s.definirEnvio)
 
 				r.Get("/faixas", s.listarFaixasAdmin)
+				r.Patch("/faixas/{id}", s.definirVisibilidadePeloAdmin)
 				r.Delete("/faixas/{id}", s.apagarFaixaPeloAdmin)
 				r.Get("/ingestoes", s.listarIngestoes)
 
@@ -231,7 +232,19 @@ func (s *Server) Router() http.Handler {
 			r.Delete("/", s.limparHistorico)
 		})
 
-		// Nada aqui é público: o acervo é privado por definição.
+		// O que o acervo abre a quem não tem login: só faixa marcada `publica`
+		// pelo admin, e só para ouvir. Sem `exigirSessao` de propósito, e fora
+		// de `/acervo` de propósito — ver publicas.go.
+		r.Route("/publicas", func(r chi.Router) {
+			r.Use(s.exigirAcervo)
+			r.Get("/", s.listarPublicas)
+			r.Get("/{id}/audio", s.audioPublico)
+			r.Get("/{id}/art", s.artePublica)
+		})
+
+		// Nada AQUI é público: sem sessão (ou token, onde ele vale) nenhuma
+		// rota deste grupo abre. O que é aberto a visitante mora em
+		// `/publicas`, logo acima.
 		//
 		// O corte entre os dois grupos abaixo é **entrar com faixa nova** vs.
 		// **mexer no acervo que já existe**. Não é um detalhe de arrumação: é

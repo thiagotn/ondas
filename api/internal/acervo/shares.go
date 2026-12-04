@@ -8,19 +8,33 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Visibilidade de faixa. São os dois únicos valores que o CHECK da migração
-// 0007 aceita, e existem como constante para o handler não precisar repetir
+// Visibilidade de faixa. São os três valores que o CHECK aceita (migrações
+// 0007 e 0016), e existem como constante para o handler não precisar repetir
 // string literal numa validação.
+//
+// É uma escada: `privada` é só o dono (e quem recebeu concessão), `todos` é
+// qualquer CONTA, `publica` é qualquer pessoa, inclusive sem login.
 const (
 	VisibilidadePrivada = "privada"
 	VisibilidadeTodos   = "todos"
+	VisibilidadePublica = "publica"
 )
 
 // VisibilidadeValida peneira o que vem de JSON. Sem ela um valor desconhecido
 // chegaria ao banco e seria barrado pelo CHECK como erro 500, quando é pedido
 // malformado — 400.
+//
+// `publica` NÃO passa aqui, e isto é a regra, não esquecimento: esta é a
+// peneira do DONO (`PATCH /acervo/{id}/compartilhamento`), e abrir áudio a quem
+// não tem login é decisão do admin. Para o painel, ver
+// `VisibilidadeValidaParaAdmin`.
 func VisibilidadeValida(v string) bool {
 	return v == VisibilidadePrivada || v == VisibilidadeTodos
+}
+
+// VisibilidadeValidaParaAdmin é a peneira do painel: os três degraus.
+func VisibilidadeValidaParaAdmin(v string) bool {
+	return VisibilidadeValida(v) || v == VisibilidadePublica
 }
 
 // Compartilhamento lê o estado de quem pode ouvir uma faixa ALÉM do dono.

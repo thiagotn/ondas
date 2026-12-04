@@ -378,12 +378,17 @@ Sair da conta apaga do aparelho o espelho dos dois, pelo mesmo motivo das curtid
 Até a migração `0007` o acervo tinha um dono e uma pergunta: *é seu?* Compartilhar partiu isso em
 **dois direitos**, e eles não são o mesmo:
 
-- **ouvir** — sou o dono, OU a faixa está marcada `todos`, OU alguém a concedeu a mim;
+- **ouvir** — sou o dono, OU a faixa está marcada `todos` ou `publica`, OU alguém a concedeu a mim;
 - **mexer** (apagar, compartilhar, mudar visibilidade) — só o dono, e mais ninguém.
 
 São dois mecanismos porque são duas perguntas. "Para todo mundo que tem conta aqui" é uma
 propriedade **da faixa** (a coluna `visibilidade`), e vale para quem se cadastrar **depois** — é
 regra viva, não lista congelada. "Só para esta pessoa" é uma **relação** (a tabela `track_shares`).
+
+Acima de `todos` existe um terceiro degrau, **`publica`**: a faixa toca para qualquer pessoa,
+inclusive visitante sem login, e aparece na frente da em-alta de todo mundo. Só o painel de admin
+sobe uma faixa até ele (coluna `visível para` da tela de faixas); o dono não consegue pela conta,
+mas pode recolhê-la. O link `/t/_…` de uma faixa pública abre sem login.
 
 Na tela isso é um recorte novo: **`--compartilhadas`**, entre `--acervo` e `--offline`. `--acervo`
 continua sendo estritamente *as minhas*. O que separa os dois é um campo que a API só manda quando

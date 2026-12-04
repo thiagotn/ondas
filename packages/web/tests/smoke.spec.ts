@@ -171,6 +171,34 @@ function semearCompartilhada(page: Page) {
   acervoSemeado.get(page)?.push({ ...COMPARTILHADA });
 }
 
+/**
+ * Faixa que o admin abriu a qualquer pessoa — é o que `GET /api/publicas`
+ * devolve, sem sessão nenhuma.
+ *
+ * As URLs são as da rota sem login, e `owner` vem sempre: para o visitante não
+ * existe faixa "minha". Entra por `semearPublica`, pelo mesmo motivo da
+ * compartilhada: a suíte inteira conta as linhas do catálogo demo do visitante.
+ */
+const PUBLICA = {
+  id: 'acervo:55555555-5555-4555-8555-555555555555',
+  title: 'Aberta ao Mundo',
+  artist: 'Dona da Casa',
+  genre: 'acervo',
+  dur: 200,
+  art: '',
+  stream: '/api/publicas/55555555-5555-4555-8555-555555555555/audio',
+  premium: false,
+  owner: 'thiago',
+  publica: true,
+};
+const LINK_PUBLICA = '/t/_55555555555545558555555555555555';
+
+const publicasSemeadas = new WeakMap<Page, Record<string, unknown>[]>();
+
+function semearPublica(page: Page) {
+  publicasSemeadas.get(page)?.push({ ...PUBLICA });
+}
+
 interface MarcadorFalso {
   trackId: string;
   pos: number;
@@ -577,6 +605,17 @@ async function stubApi(page: Page) {
     logado
       ? route.fulfill({ status: 200, json: { tracks: acervo } })
       : route.fulfill({ status: 401, json: { error: 'sessão expirada' } }),
+  );
+
+  // As faixas públicas: a ÚNICA parte do acervo que responde sem sessão. Vazia
+  // por padrão — é o estado de uma instância em que o admin não abriu nada.
+  const publicas: Record<string, unknown>[] = [];
+  publicasSemeadas.set(page, publicas);
+  await page.route('**/api/publicas', async (route) =>
+    route.fulfill({ status: 200, json: { tracks: publicas } }),
+  );
+  await page.route('**/api/publicas/*/audio', async (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/wav', body: wavDeSilencio(4) }),
   );
 
   // Apagar faixa do acervo. Registrada ANTES das rotas de envio e de link de
@@ -1922,6 +1961,51 @@ test('a mesma faixa privada abre para quem tem a conta', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Fita Caseira' })).toBeVisible();
   // Sem slug e sem param: a URL de faixa própria não conta o que ela é.
   await expect(page).toHaveURL('/t/_11111111111141118111111111111111');
+});
+
+test('a faixa pública aparece e toca para o visitante, na frente da lista', async ({ page }) => {
+  await blockAudius(page);
+  semearPublica(page);
+  await page.goto('/login');
+  await skipSplash(page);
+  await page.getByRole('button', { name: /continuar como visitante/ }).click();
+
+  // `^01`: na frente do catálogo, como o acervo entra para quem tem conta.
+  const linha = page.getByRole('button', { name: /^01 Aberta ao Mundo/ });
+  await expect(linha).toBeVisible();
+  // Para o visitante ela é sempre de outra pessoa, e a linha diz de quem.
+  await expect(page.getByText('[de thiago]')).toBeVisible();
+  await expect(page.getByText(/\+ acervo \(1\)/)).toBeVisible();
+  // O catálogo de sempre continua logo atrás.
+  await expect(page.getByRole('button', { name: /Maré Baixa/ })).toBeVisible();
+
+  // Toca pela rota que não pede sessão — a do acervo responderia 401.
+  const audio = page.waitForRequest('**/api/publicas/*/audio');
+  await linha.click();
+  await audio;
+  // `▶` no lugar do número é a marca da linha que está tocando.
+  await expect(page.getByRole('button', { name: /^▶ Aberta ao Mundo/ })).toBeVisible();
+
+  // Publicar não dá ao visitante os recortes de quem tem conta.
+  await page.goto('/library');
+  await expect(page.getByRole('button', { name: '--compartilhadas' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '--acervo' })).toHaveCount(0);
+});
+
+test('o link de uma faixa pública abre sem login; o de uma privada continua fechado', async ({
+  page,
+}) => {
+  await blockAudius(page);
+  semearPublica(page);
+  await page.goto(LINK_PUBLICA);
+  await skipSplash(page);
+  await expect(page.getByRole('heading', { name: 'Aberta ao Mundo' })).toBeVisible();
+  await expect(page).toHaveURL(LINK_PUBLICA);
+
+  // Com uma pública na lista, a privada segue sem dizer nada.
+  await page.goto('/t/_11111111111141118111111111111111');
+  await expect(page.getByText(/faixa privada/)).toBeVisible();
+  expect(await page.content()).not.toContain('Fita Caseira');
 });
 
 test('compartilhar entrega o link da faixa', async ({ page, context }) => {

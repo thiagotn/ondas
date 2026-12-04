@@ -34,6 +34,12 @@ export interface Conta {
   maxUploadBytes?: number;
 }
 
+/**
+ * Quem ouve uma faixa: só o dono, qualquer CONTA, ou qualquer pessoa (inclusive
+ * sem login). `publica` só existe por aqui — o dono não chega a ela sozinho.
+ */
+export type Visibilidade = 'privada' | 'todos' | 'publica';
+
 export interface Faixa {
   id: string;
   titulo: string;
@@ -42,7 +48,7 @@ export interface Faixa {
   tipo: string;
   audioBytes: number;
   capaBytes: number;
-  visibilidade: 'privada' | 'todos';
+  visibilidade: Visibilidade;
   criadaEm: string;
   donoId: string;
   donoEmail: string;
@@ -204,6 +210,8 @@ export const api = {
   faixas: (ordem: 'tamanho' | 'recentes') =>
     pedir<{ faixas: Faixa[] }>('GET', '/faixas' + q({ ordem })).then((r) => r.faixas),
   apagarFaixa: (id: string) => pedir<unknown>('DELETE', `/faixas/${id}`),
+  definirVisibilidade: (id: string, visibilidade: Visibilidade) =>
+    pedir<{ visibilidade: Visibilidade }>('PATCH', `/faixas/${id}`, { visibilidade }),
 
   ingestoes: (status?: string) =>
     pedir<{ ingestoes: Ingestao[] }>('GET', '/ingestoes' + q({ status })).then((r) => r.ingestoes),

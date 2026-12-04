@@ -13,8 +13,10 @@ export async function compartilhar(track: Track): Promise<void> {
   const url = trackUrl(track, location.origin, prefixoDe(idioma()));
   const ui = uiStore.getState();
   // O link de faixa própria abre só para quem tem a conta. Avisar na hora de
-  // copiar evita a pessoa descobrir isso pelo amigo que recebeu.
-  const recado = t(track.source === 'acervo' ? 'share.linkCopiado' : 'share.linkCopiadoSimples');
+  // copiar evita a pessoa descobrir isso pelo amigo que recebeu. A exceção é a
+  // faixa que o admin publicou: o link dela abre para qualquer um.
+  const fechada = track.source === 'acervo' && !track.publica;
+  const recado = t(fechada ? 'share.linkCopiado' : 'share.linkCopiadoSimples');
 
   if (navigator.share) {
     try {

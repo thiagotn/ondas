@@ -5,7 +5,7 @@ import { fmtBytes } from '../formato';
 import { t } from '../i18n';
 import { Busca, useLista } from '../lista';
 import { Estado, Segmentos, useAcao, useDados } from '../ui';
-import { LISTA_DE_FAIXAS, TabelaDeFaixas } from './Conta';
+import { LISTA_DE_FAIXAS, TabelaDeFaixas, VISIBILIDADES } from './Conta';
 
 /** O teto de `GET /admin/faixas` — o servidor corta aqui. */
 const LIMITE = 200;
@@ -15,13 +15,9 @@ const ORDENS = [
   { valor: 'tamanho', chave: 'faixas.maiores' },
 ] as const;
 
-const VISIBILIDADES = [
-  { valor: '', chave: 'faixas.todas' },
-  { valor: 'privada', chave: 'faixas.visDono' },
-  { valor: 'todos', chave: 'faixas.visTodos' },
-] as const;
+const FILTROS = [{ valor: '', chave: 'faixas.todas' }, ...VISIBILIDADES] as const;
 
-type Visibilidade = (typeof VISIBILIDADES)[number]['valor'];
+type Filtro = (typeof FILTROS)[number]['valor'];
 
 export function Faixas() {
   const [params, setParams] = useSearchParams();
@@ -33,9 +29,7 @@ export function Faixas() {
   const acao = useAcao();
 
   const brutoVis = params.get('vis') ?? '';
-  const vis: Visibilidade = VISIBILIDADES.some((v) => v.valor === brutoVis)
-    ? (brutoVis as Visibilidade)
-    : '';
+  const vis: Filtro = FILTROS.some((v) => v.valor === brutoVis) ? (brutoVis as Filtro) : '';
   const recorte = vis ? (dados ?? []).filter((f) => f.visibilidade === vis) : dados;
   const lista = useLista(recorte, LISTA_DE_FAIXAS);
 
@@ -56,7 +50,7 @@ export function Faixas() {
         />
         <Segmentos
           rotulo={t('faixas.filtroVisibilidade')}
-          opcoes={VISIBILIDADES.map((v) => ({ valor: v.valor, rotulo: t(v.chave) }))}
+          opcoes={FILTROS.map((v) => ({ valor: v.valor, rotulo: t(v.chave) }))}
           valor={vis}
           aoMudar={(v) =>
             setParams((antes) => {
@@ -92,6 +86,9 @@ export function Faixas() {
           comDono
           ocupado={acao.ocupado}
           aoApagar={(f) => void acao.rodar(() => api.apagarFaixa(f.id)).then(() => recarregar())}
+          aoMudarVisibilidade={(f, v) =>
+            void acao.rodar(() => api.definirVisibilidade(f.id, v)).then(() => recarregar())
+          }
         />
       </Estado>
     </section>

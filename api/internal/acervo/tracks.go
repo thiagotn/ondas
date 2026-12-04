@@ -35,8 +35,9 @@ type Track struct {
 	// Forma de onda medida na ingestão. Vazia nas faixas anteriores a ela e
 	// nas que o ffmpeg não conseguiu medir.
 	Peaks string
-	// `privada` ou `todos` (migração 0007). `todos` é regra viva: vale para
-	// qualquer conta, inclusive as criadas depois da publicação.
+	// `privada`, `todos` (migração 0007) ou `publica` (0016). `todos` é regra
+	// viva: vale para qualquer conta, inclusive as criadas depois da
+	// publicação. `publica` vale também para quem não tem login.
 	Visibilidade string
 	CreatedAt    time.Time
 }
@@ -77,7 +78,7 @@ const colunas = `id, user_id, title, artist, genre, duration_s, audio_key, audio
 // Os nomes vêm qualificados com `tracks.` para o fragmento poder entrar em
 // consulta com subconsulta sem ambiguidade.
 const condicaoAudivel = `(tracks.user_id = $1
-		OR tracks.visibilidade = 'todos'
+		OR tracks.visibilidade IN ('todos', 'publica')
 		OR EXISTS (SELECT 1 FROM track_shares s
 		            WHERE s.track_id = tracks.id AND s.user_id = $1))`
 
@@ -96,7 +97,7 @@ func scan(row pgx.Row) (*Track, error) {
 }
 
 // Listar devolve tudo que este usuário pode ouvir: as dele, as marcadas `todos`
-// e as que lhe foram concedidas.
+// ou `publica` e as que lhe foram concedidas.
 //
 // O dono vem por SUBCONSULTA e não por JOIN de propósito. `tracks` e `users`
 // têm `id` e `created_at` com o mesmo nome, então um JOIN obrigaria a qualificar
@@ -147,6 +148,70 @@ func (r *Tracks) PorIDAudivel(ctx context.Context, userID, id string) (*Track, e
 	return scan(r.pool.QueryRow(ctx,
 		`SELECT `+colunas+` FROM tracks WHERE tracks.id = $2 AND `+condicaoAudivel,
 		userID, id))
+}
+
+// condicaoPublica é o direito de ouvir de quem NÃO TEM CONTA. Não há `$1`: sem
+// usuário, a única coisa que abre uma faixa é ela ter sido publicada.
+//
+// Fragmento único pelo mesmo motivo de `condicaoAudivel` — a lista do visitante
+// e o redirect assinado dele não podem divergir.
+const condicaoPublica = `tracks.visibilidade = 'publica'`
+
+// ListarPublicas devolve as faixas abertas a qualquer pessoa. `Minha` sai
+// sempre falso: não há ninguém na frente da lista para ser dono dela.
+func (r *Tracks) ListarPublicas(ctx context.Context) ([]Visivel, error) {
+	linhas, err := r.pool.Query(ctx, `
+		SELECT `+colunas+`,
+		       coalesce((SELECT u.name FROM users u WHERE u.id = tracks.user_id), '')
+		  FROM tracks
+		 WHERE `+condicaoPublica+`
+		 ORDER BY created_at DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer linhas.Close()
+
+	saida := []Visivel{}
+	for linhas.Next() {
+		var v Visivel
+		t := &v.Track
+		if err := linhas.Scan(&t.ID, &t.UserID, &t.Title, &t.Artist, &t.Genre, &t.DurS,
+			&t.AudioKey, &t.AudioType, &t.SizeBytes, &t.ArtKey, &t.ArtThumbKey, &t.Peaks,
+			&t.Visibilidade, &t.CreatedAt, &v.DonoNome); err != nil {
+			return nil, err
+		}
+		saida = append(saida, v)
+	}
+	return saida, linhas.Err()
+}
+
+// PorIDPublica é o `PorIDAudivel` de quem não tem conta. Faixa que não é
+// `publica` devolve `ErrNaoEncontrada`, igual à que não existe: um estranho não
+// aprende, pela diferença entre as respostas, que aquele uuid é de alguém.
+func (r *Tracks) PorIDPublica(ctx context.Context, id string) (*Track, error) {
+	return scan(r.pool.QueryRow(ctx,
+		`SELECT `+colunas+` FROM tracks WHERE tracks.id = $1 AND `+condicaoPublica, id))
+}
+
+// DefinirVisibilidadePeloAdmin grava qualquer um dos três degraus, em faixa de
+// qualquer conta. É o ÚNICO caminho que escreve `publica`.
+//
+// Sem filtro de dono, ao contrário de tudo mais neste arquivo: quem chama é o
+// painel, que já passou por `exigirAdmin`. Devolve o título para o registro de
+// eventos, e a visibilidade ANTERIOR para ele dizer de onde a faixa saiu.
+func (r *Tracks) DefinirVisibilidadePeloAdmin(ctx context.Context, id, vis string) (titulo, anterior string, err error) {
+	err = r.pool.QueryRow(ctx, `
+		UPDATE tracks t SET visibilidade = $2
+		  FROM (SELECT id, visibilidade FROM tracks WHERE id = $1 FOR UPDATE) antes
+		 WHERE t.id = antes.id
+		RETURNING t.title, antes.visibilidade`, id, vis).Scan(&titulo, &anterior)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", ErrNaoEncontrada
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("admin: visibilidade: %w", err)
+	}
+	return titulo, anterior, nil
 }
 
 type Nova struct {

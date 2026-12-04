@@ -47,31 +47,44 @@ type trackJSON struct {
 	// É `users.name` e NUNCA o e-mail: a tela precisa de um rótulo, e o e-mail
 	// de uma pessoa não é da outra.
 	Owner string `json:"owner,omitempty"`
-	// `privada` ou `todos`, e só sai na faixa própria — visibilidade é escolha
+	// `privada`, `todos` ou `publica`, e só sai na faixa própria — visibilidade é escolha
 	// do dono, e para quem recebeu ela não significa nada acionável.
 	Visibilidade string `json:"visibilidade,omitempty"`
+	// Verdadeiro quando a faixa é aberta a quem não tem login (migração 0016).
+	// Sai para QUALQUER um que a receba, ao contrário de `visibilidade`: não é
+	// a escolha do dono sendo contada a terceiros, é o fato de que o link dela
+	// abre para todo mundo — e a PWA precisa dele para não dizer "só você abre
+	// esta faixa" ao copiar o link.
+	Publica bool `json:"publica,omitempty"`
 }
 
 // O prefixo evita colisão com os ids do Audius nas chaves de curtida, de
 // download offline e do cache (`/offline/<id>`).
 const prefixoID = "acervo:"
 
-func paraJSON(t acervo.Track) trackJSON {
+func paraJSON(t acervo.Track) trackJSON { return paraJSONEm(t, "/api/acervo/") }
+
+// paraJSONEm monta a faixa com as URLs sob `base`. São duas bases porque são
+// duas portas: `/api/acervo/` exige sessão, `/api/publicas/` não (ver
+// publicas.go). O `id` é o MESMO nas duas — é a mesma faixa, e é por ele que
+// curtida, link e cache a reconhecem.
+func paraJSONEm(t acervo.Track, base string) trackJSON {
 	j := trackJSON{
 		ID:      prefixoID + t.ID,
 		Title:   t.Title,
 		Artist:  t.Artist,
 		Genre:   t.Genre,
 		Dur:     t.DurS,
-		Stream:  "/api/acervo/" + t.ID + "/audio",
+		Stream:  base + t.ID + "/audio",
 		Peaks:   t.Peaks,
 		Premium: false,
+		Publica: t.Visibilidade == acervo.VisibilidadePublica,
 	}
 	if t.ArtKey != "" {
-		j.Art = "/api/acervo/" + t.ID + "/art"
+		j.Art = base + t.ID + "/art"
 	}
 	if t.ArtThumbKey != "" {
-		j.ArtThumb = "/api/acervo/" + t.ID + "/art?p=thumb"
+		j.ArtThumb = base + t.ID + "/art?p=thumb"
 	}
 	return j
 }
@@ -238,37 +251,52 @@ func (s *Server) listarAcervo(w http.ResponseWriter, r *http.Request) {
 // pausa), sempre na mesma URL: com o TTL de uma hora, um set de três parava de
 // responder no meio. A hora de folga é para quem pausa.
 func (s *Server) audio(w http.ResponseWriter, r *http.Request) {
-	s.redirecionarAssinadoPor(w, r,
+	s.redirecionarAudio(w, r, s.audivelPorSessao)
+}
+
+func (s *Server) arte(w http.ResponseWriter, r *http.Request) {
+	s.redirecionarArte(w, r, s.audivelPorSessao)
+}
+
+// buscaFaixa responde "este pedido pode ouvir esta faixa?" devolvendo a faixa
+// ou `acervo.ErrNaoEncontrada`. É o que muda entre as duas famílias de rota —
+// a do acervo, que tem sessão, e a de `/publicas`, que não tem — e é a ÚNICA
+// coisa que muda: assinar e redirecionar é o mesmo corpo para as duas.
+type buscaFaixa func(r *http.Request, id string) (*acervo.Track, error)
+
+// `PorIDAudivel` e não `PorID`: aqui o direito é OUVIR, não mexer. Com `PorID`
+// a faixa compartilhada apareceria na lista e morreria num 404 no play — o bug
+// que `TestFaixaDeTodosTocaParaAOutraConta` trava.
+func (s *Server) audivelPorSessao(r *http.Request, id string) (*acervo.Track, error) {
+	return s.tracks.PorIDAudivel(r.Context(), usuarioDe(r.Context()).ID, id)
+}
+
+func (s *Server) redirecionarAudio(w http.ResponseWriter, r *http.Request, busca buscaFaixa) {
+	s.redirecionarAssinadoPor(w, r, busca,
 		func(t *acervo.Track) string { return t.AudioKey },
 		func(t *acervo.Track) time.Duration { return time.Duration(t.DurS)*time.Second + time.Hour })
 }
 
-func (s *Server) arte(w http.ResponseWriter, r *http.Request) {
-	s.redirecionarAssinado(w, r, func(t *acervo.Track) string {
-		if r.URL.Query().Get("p") == "thumb" && t.ArtThumbKey != "" {
-			return t.ArtThumbKey
-		}
-		return t.ArtKey
-	})
-}
-
-func (s *Server) redirecionarAssinado(w http.ResponseWriter, r *http.Request, key func(*acervo.Track) string) {
-	s.redirecionarAssinadoPor(w, r, key, func(*acervo.Track) time.Duration { return 0 })
+func (s *Server) redirecionarArte(w http.ResponseWriter, r *http.Request, busca buscaFaixa) {
+	s.redirecionarAssinadoPor(w, r, busca,
+		func(t *acervo.Track) string {
+			if r.URL.Query().Get("p") == "thumb" && t.ArtThumbKey != "" {
+				return t.ArtThumbKey
+			}
+			return t.ArtKey
+		},
+		func(*acervo.Track) time.Duration { return 0 })
 }
 
 // redirecionarAssinadoPor é o redirect com a validade da assinatura escolhida
 // pela faixa. Zero (ou qualquer coisa abaixo do TTL) é o TTL configurado.
-func (s *Server) redirecionarAssinadoPor(w http.ResponseWriter, r *http.Request,
+func (s *Server) redirecionarAssinadoPor(w http.ResponseWriter, r *http.Request, busca buscaFaixa,
 	key func(*acervo.Track) string, validade func(*acervo.Track) time.Duration) {
-	user := usuarioDe(r.Context())
 	id, ok := idDaRota(w, r)
 	if !ok {
 		return
 	}
-	// `PorIDAudivel` e não `PorID`: aqui o direito é OUVIR, não mexer. Com
-	// `PorID` a faixa compartilhada apareceria na lista e morreria num 404 no
-	// play — o bug que `TestFaixaDeTodosTocaParaAOutraConta` trava.
-	t, err := s.tracks.PorIDAudivel(r.Context(), user.ID, id)
+	t, err := busca(r, id)
 	if errors.Is(err, acervo.ErrNaoEncontrada) {
 		escreverErro(w, http.StatusNotFound, "faixa não encontrada")
 		return
@@ -291,6 +319,8 @@ func (s *Server) redirecionarAssinadoPor(w http.ResponseWriter, r *http.Request,
 	}
 	// O redirect não pode ser guardado por ninguém: ele carrega uma assinatura
 	// com prazo, e um proxy que o cacheasse entregaria a URL a outra sessão.
+	// Vale também para `/publicas`: a faixa pode deixar de ser pública, e um
+	// 302 guardado continuaria abrindo a porta.
 	w.Header().Set("Cache-Control", "private, no-store")
 	http.Redirect(w, r, url, http.StatusFound)
 }

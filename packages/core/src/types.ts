@@ -44,6 +44,14 @@ export interface Track {
    */
   owner?: string;
   /**
+   * A faixa do acervo é aberta a qualquer pessoa, com ou sem conta — o admin a
+   * publicou. Só existe como `true`: ausente é o caso de toda outra faixa.
+   *
+   * Não decide quem ouve (isso é do servidor); serve para a tela não dizer
+   * "só você abre esta faixa" de um link que abre para todo mundo.
+   */
+  publica?: true;
+  /**
    * Forma de onda medida no áudio, um caractere por trecho (ver
    * `waveform.ts`). Só as faixas do acervo têm: do catálogo público o app
    * nunca baixa o arquivo inteiro, então não há o que medir. Ausente = barra

@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
+	"github.com/thiagotn/ondas/api/internal/acervo"
 	"github.com/thiagotn/ondas/api/internal/admin"
 )
 
@@ -213,6 +214,49 @@ func (s *Server) apagarFaixaPeloAdmin(w http.ResponseWriter, r *http.Request) {
 	slog.Info("admin: faixa apagada", "faixa", id, "dono", dono, "ip", clienteIP(r))
 	s.registrar(r, admin.Evento{Acao: "faixa.apagada", AlvoTipo: "faixa", AlvoID: id, AlvoRotulo: titulo})
 	escreverJSON(w, http.StatusOK, map[string]string{"status": "apagada"})
+}
+
+// definirVisibilidadePeloAdmin move uma faixa de qualquer conta na escada
+// privada → todos → publica.
+//
+// É o único caminho até `publica`: abrir áudio a quem não tem login é decisão
+// de quem administra a instância, e a rota do dono (`compartilhar`) recusa o
+// valor. Descer um degrau também passa por aqui, para o admin desfazer o que
+// fez sem depender do dono.
+func (s *Server) definirVisibilidadePeloAdmin(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if _, err := uuid.Parse(id); err != nil {
+		escreverErro(w, http.StatusNotFound, "faixa não encontrada")
+		return
+	}
+	var req struct {
+		Visibilidade string `json:"visibilidade"`
+	}
+	if !lerJSON(w, r, &req) {
+		return
+	}
+	if !acervo.VisibilidadeValidaParaAdmin(req.Visibilidade) {
+		escreverErro(w, http.StatusBadRequest, "visibilidade inválida")
+		return
+	}
+	titulo, anterior, err := s.tracks.DefinirVisibilidadePeloAdmin(r.Context(), id, req.Visibilidade)
+	if errors.Is(err, acervo.ErrNaoEncontrada) {
+		escreverErro(w, http.StatusNotFound, "faixa não encontrada")
+		return
+	}
+	if err != nil {
+		slog.Error("admin: visibilidade da faixa", "faixa", id, "erro", err)
+		escreverErro(w, http.StatusInternalServerError, "não foi possível compartilhar")
+		return
+	}
+	if anterior != req.Visibilidade {
+		slog.Info("admin: visibilidade da faixa", "faixa", id, "de", anterior, "para", req.Visibilidade, "ip", clienteIP(r))
+		s.registrar(r, admin.Evento{
+			Acao: "faixa.visibilidade", AlvoTipo: "faixa", AlvoID: id, AlvoRotulo: titulo,
+			Detalhe: anterior + " → " + req.Visibilidade,
+		})
+	}
+	escreverJSON(w, http.StatusOK, map[string]string{"visibilidade": req.Visibilidade})
 }
 
 func (s *Server) listarIngestoes(w http.ResponseWriter, r *http.Request) {

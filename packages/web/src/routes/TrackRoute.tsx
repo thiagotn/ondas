@@ -34,14 +34,23 @@ export function TrackRoute() {
   const { link } = useParams();
   const id = parseTrackToken(link);
   const user = useSession((st) => st.user);
-  const { data } = useCatalog();
+  const { data, isPending, isFetching } = useCatalog();
   const add = useAvulsas((st) => st.add);
 
   const doAcervo = !!id?.startsWith(PREFIXO_ACERVO);
-  // Faixa própria sem sessão para AQUI: nada é consultado, então não há
-  // metadado a vazar nem oráculo que confirme se aquele uuid existe.
-  const privada = doAcervo && !user;
-  const naLista = id && !privada ? data?.tracks.find((t) => t.id === id) : undefined;
+  const naLista = id ? data?.tracks.find((t) => t.id === id) : undefined;
+  // Faixa do acervo sem sessão só abre se estiver na lista — e a lista do
+  // visitante só tem, do acervo, o que o admin publicou. Fora dela a resposta
+  // é uma só, exista o uuid ou não: nada é consultado POR ID, então não há
+  // metadado a vazar nem oráculo que confirme se aquela faixa existe.
+  //
+  // Só dá para dizer "privada" depois que a lista chegou — e a lista FRESCA,
+  // não a do cache persistido: a faixa pode ter sido publicada depois da
+  // última visita, e recusar o link dela pelo que o aparelho lembrava seria
+  // mentir por alguns segundos.
+  const catalogoPendente = isPending || isFetching;
+  const esperandoLista = doAcervo && !user && !naLista && catalogoPendente;
+  const privada = doAcervo && !user && !naLista && !catalogoPendente;
 
   // Só id público é resolvido pela API externa. Faixa do acervo que não está
   // na lista é "não é sua, ou não existe" — e perguntar seria o vazamento.
@@ -79,6 +88,7 @@ export function TrackRoute() {
   }, [naLista]);
 
   if (!id) return <Aviso texto={t('faixa.linkInvalido')} />;
+  if (esperandoLista) return <Resolvendo id={id} user={user} />;
   if (privada) {
     return <Aviso texto={t('faixa.privadaAviso')} acao={t('ui.entrar')} />;
   }

@@ -57,8 +57,8 @@ export function useCatalog() {
 
   const query = useQuery<Catalog>({
     // A chave inclui o escopo: entrar ou sair troca de catálogo em vez de
-    // reaproveitar o anterior — e o cache persistido do visitante nunca
-    // guarda faixa do acervo.
+    // reaproveitar o anterior — e o cache persistido do visitante só guarda,
+    // do acervo, o que é público (ver `publicas` abaixo).
     queryKey: catalogKey(logado, publico),
     // Esperar a sessão ser restaurada evita buscar o catálogo de visitante e
     // logo depois o de logado, no boot de quem já tem conta.
@@ -75,8 +75,13 @@ export function useCatalog() {
           // A conta desligou o catálogo público: a lista é o acervo e nada
           // mais, e `loadCatalog` nem chega a pedir o trending.
           soAcervo: !publico,
-          // Sem sessão não há acervo, e nem vale pedir: a API responderia 401.
-          ...(logado ? { acervo: (s?: AbortSignal) => acervoClient.tracks(s) } : {}),
+          // Com sessão, o acervo é tudo que a conta pode ouvir. Sem sessão, é
+          // só o que o admin abriu a qualquer pessoa — outra rota, que não
+          // pede cookie; a do acervo responderia 401. As duas entram na frente
+          // da lista, e a falha de qualquer uma só a tira dali.
+          acervo: logado
+            ? (s?: AbortSignal) => acervoClient.tracks(s)
+            : (s?: AbortSignal) => acervoClient.publicas(s),
           onError: (err) => console.warn('[ondas] fonte do catálogo indisponível:', err),
         },
         { signal },

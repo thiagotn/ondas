@@ -162,6 +162,65 @@ const remoto = (tracks: Track[]): CatalogClient => ({ trending: async () => trac
 const semCache = async () => undefined;
 const nadaAGravar = async () => {};
 
+describe('AcervoCatalogClient.publicas', () => {
+  const publicaDaAPI = {
+    ...faixaDaAPI,
+    art: '/api/publicas/abb38f1b/art',
+    stream: '/api/publicas/abb38f1b/audio',
+    owner: 'thiago',
+    publica: true,
+  };
+
+  it('lê da rota que não pede sessão, e não da do acervo', async () => {
+    const fetchImpl = vi.fn(async () => resposta(200, { tracks: [publicaDaAPI] }));
+    const tracks = await new AcervoCatalogClient(fetchImpl as unknown as typeof fetch).publicas();
+
+    expect(fetchImpl).toHaveBeenCalledWith('/api/publicas', expect.anything());
+    expect(tracks[0]).toMatchObject({
+      // O id é o de sempre — é por ele que o link `/t/_…` acha a faixa.
+      id: faixaDaAPI.id,
+      stream: '/api/publicas/abb38f1b/audio',
+      source: 'acervo',
+      // Para o visitante não existe faixa "minha": o dono vem sempre.
+      owner: 'thiago',
+      publica: true,
+      premium: false,
+    });
+  });
+
+  it('`publica` só entra como true: o resto é ausência', async () => {
+    const fetchImpl = vi.fn(async () =>
+      resposta(200, {
+        tracks: [
+          { ...faixaDaAPI, id: 'acervo:a', publica: false },
+          { ...faixaDaAPI, id: 'acervo:b', publica: 'sim' },
+          { ...faixaDaAPI, id: 'acervo:c' },
+        ],
+      }),
+    );
+    const tracks = await new AcervoCatalogClient(fetchImpl as unknown as typeof fetch).tracks();
+    for (const t of tracks) expect(t).not.toHaveProperty('publica');
+  });
+
+  it('no catálogo do visitante, as públicas entram na frente e nunca são [pro]', async () => {
+    const fetchImpl = vi.fn(async () => resposta(200, { tracks: [publicaDaAPI] }));
+    const cliente = new AcervoCatalogClient(fetchImpl as unknown as typeof fetch);
+    const catalogo = await loadCatalog({
+      remote: { trending: async () => [], search: async () => [] } as unknown as CatalogClient,
+      readCache: async () => undefined,
+      writeCache: async () => {},
+      forceDemo: true,
+      acervo: (s) => cliente.publicas(s),
+    });
+
+    expect(catalogo.tracks[0]!.id).toBe(faixaDaAPI.id);
+    expect(catalogo.acervo).toBe(1);
+    expect(catalogo.source).toBe('demo');
+    // Sem sessão, e em qualquer posição: faixa pública não vira [pro].
+    for (const i of [0, 1, 2, 5]) expect(isLocked(catalogo.tracks[0]!, i, null)).toBe(false);
+  });
+});
+
 describe('loadCatalog com as duas fontes', () => {
   it('sem acervo, nada muda — a cadeia de 3 níveis continua igual', async () => {
     const cat = await loadCatalog({

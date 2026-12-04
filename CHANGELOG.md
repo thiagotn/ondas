@@ -8,6 +8,12 @@ têm versão e arquivo próprios: [`packages/admin/CHANGELOG.md`](./packages/adm
 página `/changelog` do app, nos três idiomas. Editar este arquivo à mão é trabalho que o
 próximo `pnpm release` desfaz.
 
+## 1.16.0 — 2026-12-04
+
+- faixas do acervo podem ser abertas a qualquer pessoa: as que o administrador publicar aparecem na frente da lista também para quem entra como visitante, e tocam sem login
+- o link de uma faixa pública abre para quem o recebe, com ou sem conta, e a prévia dele no WhatsApp e no Telegram mostra o título e a capa — o link de faixa privada continua sem dizer nada
+- ao copiar o link de uma faixa pública, o aviso deixa de dizer que só você a abre
+
 ## 1.15.3 — 2026-12-02
 
 - as teclas da tela de login funcionam assim que a tela abre: `g` entra como visitante, `c` leva ao pedido de conta, `t` abre os temas e `8` os idiomas — antes só valiam depois de um clique dentro da tela
