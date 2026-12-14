@@ -3,11 +3,13 @@ package com.thiagotn.ondas.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thiagotn.ondas.dados.CatalogoRepo
+import com.thiagotn.ondas.dados.Historico
 import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.ResultadoDoPedido
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dominio.Catalogo
 import com.thiagotn.ondas.dominio.SENHA_MINIMA
+import com.thiagotn.ondas.player.PlayerController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -33,6 +35,8 @@ class AppViewModel @Inject constructor(
     private val sessaoRepo: SessaoRepo,
     private val catalogoRepo: CatalogoRepo,
     private val prefs: Preferencias,
+    val player: PlayerController,
+    private val historico: Historico,
 ) : ViewModel() {
     val sessao = sessaoRepo.estado
 
@@ -57,8 +61,12 @@ class AppViewModel @Inject constructor(
 
     private suspend fun carregar() {
         try {
-            val catalogo = catalogoRepo.carregar(sessaoRepo.estado.value.usuario)
+            val usuario = sessaoRepo.estado.value.usuario
+            val catalogo = catalogoRepo.carregar(usuario)
             _catalogo.value = EstadoDoCatalogo(catalogo, carregando = false)
+            // O player anda pelo catálogo, e a retomada da última sessão espera por ele.
+            player.definirCatalogo(catalogo.faixas, usuario)
+            historico.aoMudarFaixas(catalogo.faixas, atualizando = false)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

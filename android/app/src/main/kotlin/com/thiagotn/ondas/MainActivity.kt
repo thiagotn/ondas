@@ -13,10 +13,24 @@ import com.thiagotn.ondas.app.AppViewModel
 import com.thiagotn.ondas.ui.telas.OndasRaiz
 import com.thiagotn.ondas.ui.tema.OndasTheme
 import com.thiagotn.ondas.ui.tema.acharTema
+import com.thiagotn.ondas.app.Maestro
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var maestro: Maestro
+
+    override fun onStart() {
+        super.onStart()
+        maestro.aoVoltarParaATela()
+    }
+
+    override fun onStop() {
+        maestro.aoSairDaTela()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

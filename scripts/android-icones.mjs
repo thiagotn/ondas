@@ -14,7 +14,7 @@ const ICONES = {
   Palette: ['regular'], User: ['regular'], CheckCircle: ['fill'], Heart: ['regular', 'fill'],
   DownloadSimple: ['regular'], CircleNotch: ['regular'], Pause: ['fill'], Play: ['fill'],
   Flame: ['regular', 'fill'], MagnifyingGlass: ['regular', 'fill'], Disc: ['regular', 'fill'],
-  ShareNetwork: ['regular'], SkipBack: ['fill'], SkipForward: ['fill'],
+  ShareNetwork: ['regular'], SkipBack: ['fill'], SkipForward: ['fill'], Shuffle: ['regular'], Repeat: ['regular'],
 };
 
 function paths(nome, peso) {

@@ -5,11 +5,18 @@ import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.dados.AudiusClient
 import com.thiagotn.ondas.dados.CacheEmArquivo
 import com.thiagotn.ondas.dados.CatalogoRepo
+import com.thiagotn.ondas.dados.Historico
+import com.thiagotn.ondas.dados.PlayerDoHistorico
 import com.thiagotn.ondas.dados.OndasApi
 import com.thiagotn.ondas.dados.PoteDeCookies
 import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dados.criarApi
+import com.thiagotn.ondas.player.ComandosDaSessao
+import com.thiagotn.ondas.player.ExoMotor
+import com.thiagotn.ondas.player.LigacaoComOServico
+import com.thiagotn.ondas.player.PlayerController
+import com.thiagotn.ondas.player.Rede
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,4 +55,32 @@ object Modulo {
     @Provides @Singleton
     fun catalogo(api: OndasApi, http: OkHttpClient, @ApplicationContext contexto: Context, sessao: SessaoRepo) =
         CatalogoRepo(api, AudiusClient(http), CacheEmArquivo(File(contexto.filesDir, "catalogo.json")), BuildConfig.API_BASE, sessao::expirou)
+
+    @Provides @Singleton
+    fun rede(@ApplicationContext contexto: Context) = Rede(contexto)
+
+    @Provides @Singleton
+    fun motor(@ApplicationContext contexto: Context, http: OkHttpClient) = ExoMotor(contexto, http)
+
+    @Provides @Singleton
+    fun player(motor: ExoMotor, rede: Rede, @ApplicationContext contexto: Context): PlayerController {
+        val servico = LigacaoComOServico(contexto)
+        val player = PlayerController(motor, temRede = { rede.tem }, aoComecar = servico::ligar)
+        motor.comandos = object : ComandosDaSessao {
+            override fun play() = player.pedirPlay()
+            override fun proxima() = player.passo(1)
+            override fun anterior() = player.passo(-1)
+        }
+        return player
+    }
+
+    @Provides @Singleton
+    fun historico(api: OndasApi, prefs: Preferencias, player: PlayerController, sessao: SessaoRepo): Historico {
+        val doPlayer = object : PlayerDoHistorico {
+            override fun armar(id: String, pos: Double) = player.armar(id, pos)
+            override fun armadoEm() = player.armadoEm()
+            override fun curId() = player.estado.value.curId
+        }
+        return Historico(api, prefs, doPlayer, logado = { sessao.estado.value.usuario != null }, aoExpirar = sessao::expirou)
+    }
 }

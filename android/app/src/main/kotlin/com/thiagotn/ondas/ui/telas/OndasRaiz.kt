@@ -1,6 +1,10 @@
 package com.thiagotn.ondas.ui.telas
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +28,9 @@ import com.thiagotn.ondas.app.CadastroViewModel
 import com.thiagotn.ondas.app.LoginViewModel
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.GENERO_TODOS
+import com.thiagotn.ondas.dominio.faixasDaBusca
+import com.thiagotn.ondas.dominio.faixasDaHome
+import com.thiagotn.ondas.player.Aviso
 import com.thiagotn.ondas.ui.componentes.AcaoDoTopo
 import com.thiagotn.ondas.ui.componentes.AccountSheet
 import com.thiagotn.ondas.ui.componentes.BottomNav
@@ -33,12 +40,15 @@ import com.thiagotn.ondas.ui.componentes.Icones
 import com.thiagotn.ondas.ui.componentes.Link
 import com.thiagotn.ondas.ui.componentes.Splash
 import com.thiagotn.ondas.ui.componentes.Texto
+import com.thiagotn.ondas.ui.componentes.Toast
 import com.thiagotn.ondas.ui.componentes.ThemePicker
 import com.thiagotn.ondas.ui.componentes.TomDoLink
 import com.thiagotn.ondas.ui.componentes.TopBar
 import com.thiagotn.ondas.ui.tema.Ondas
 import com.thiagotn.ondas.ui.tema.TEMAS
 import com.thiagotn.ondas.ui.vitrine.Vitrine
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 private enum class Folha { Temas, Conta }
 
@@ -84,10 +94,50 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     var termo by rememberSaveable { mutableStateOf("") }
     var folha by rememberSaveable { mutableStateOf<Folha?>(null) }
     var barrada by remember { mutableStateOf<Faixa?>(null) }
+    var cheio by rememberSaveable { mutableStateOf(false) }
+    var recado by remember { mutableStateOf<Aviso?>(null) }
     val usuario = sessao.usuario
+    val player = app.player
+    val tocando by player.estado.collectAsStateWithLifecycle()
     val caminhos = listOf(R.string.cwd_home, R.string.cwd_search, R.string.cwd_library).map { stringResource(it) }
-    // Tocar de verdade é a fase 3; por ora o toque só esbarra no que é [pro] para o visitante.
-    val aoTocar = { faixa: Faixa, trancada: Boolean -> if (trancada) barrada = faixa }
+    // Na primeira vez que o som vai sair, o Android 13+ pergunta se o app pode mostrar a notificação de mídia.
+    val pedirNotificacao = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    var jaPediu by rememberSaveable { mutableStateOf(false) }
+    val aoTocar = { faixa: Faixa ->
+        if (!jaPediu && Build.VERSION.SDK_INT >= 33) {
+            jaPediu = true
+            pedirNotificacao.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        player.tocar(faixa)
+    }
+    val acoes = remember(player) {
+        AcoesDoPlayer(
+            alternar = player::alternar, proxima = { player.passo(1) }, anterior = { player.passo(-1) },
+            buscar = { player.buscarFracao(it.toDouble()) },
+            alternarAleatorio = player::alternarAleatorio, alternarRepetir = player::alternarRepetir,
+        )
+    }
+
+    // A fila do player são as linhas que estão na tela, na ordem em que aparecem.
+    val naTela = remember(aba, genero, termo, catalogo.catalogo) {
+        val todas = catalogo.catalogo?.faixas.orEmpty()
+        when (aba) {
+            0 -> faixasDaHome(todas, genero)
+            1 -> faixasDaBusca(todas, termo)
+            else -> emptyList()
+        }.map { it.id }
+    }
+    LaunchedEffect(naTela) { player.definirFila(naTela) }
+    // Visitante tocou numa faixa [pro]: o player recusou e a tela explica.
+    LaunchedEffect(player) { player.barradas.collect { barrada = it } }
+    LaunchedEffect(player) {
+        player.avisos.collectLatest {
+            recado = it
+            delay(3_500)
+            recado = null
+        }
+    }
+    LaunchedEffect(tocando.faixa == null) { if (tocando.faixa == null) cheio = false }
 
     // Voltar numa aba que não é a primeira leva à primeira; na primeira, sai do app.
     BackHandler(enabled = aba != 0) { aba = 0 }
@@ -107,11 +157,13 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
             )
             Box(Modifier.weight(1f)) {
                 when (aba) {
-                    0 -> AbaEmAlta(catalogo, usuario, genero, { genero = it }, aoTocar, app::sair)
-                    1 -> AbaBuscar(catalogo, usuario, termo, { termo = it }, aoTocar, app::sair)
+                    0 -> AbaEmAlta(catalogo, usuario, genero, { genero = it }, tocando.curId, aoTocar, app::sair)
+                    1 -> AbaBuscar(catalogo, usuario, termo, { termo = it }, tocando.curId, aoTocar, app::sair)
                     else -> AbaBiblioteca(usuario, app::sair)
                 }
             }
+            recado?.let { Toast(textoDoAviso(it)) }
+            BarraDoPlayer(tocando, acoes) { cheio = true }
             BottomNav(
                 listOf(
                     Destino(Icones.Flame, Icones.FlameFill, caminhos[0]),
@@ -122,6 +174,10 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 // Tocar de novo em ~/em-alta recarrega o catálogo.
                 { if (it == aba && it == 0) app.recarregar() else aba = it },
             )
+        }
+        if (cheio) {
+            BackHandler { cheio = false }
+            PlayerCheio(tocando, acoes) { cheio = false }
         }
         when (folha) {
             Folha.Temas -> ThemePicker("ondas +list-themes", stringResource(R.string.atalho_temas), TEMAS, temaId, app::mudarTema, { folha = null })

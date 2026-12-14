@@ -57,7 +57,7 @@ private fun avisoDeVisitante(usuario: Usuario?, aoEntrar: () -> Unit): (@Composa
  * filtrada: filtrar por gênero não muda o que é [pro].
  */
 @Composable
-private fun Faixas(faixas: List<Faixa>, todas: List<Faixa>, usuario: Usuario?, aoTocar: (Faixa, Boolean) -> Unit) {
+private fun Faixas(faixas: List<Faixa>, todas: List<Faixa>, usuario: Usuario?, tocandoId: String?, aoTocar: (Faixa) -> Unit) {
     val rotulos = rotulosDaLinha()
     val posicao = todas.withIndex().associate { (i, f) -> f.id to i }
     TrackList {
@@ -66,7 +66,7 @@ private fun Faixas(faixas: List<Faixa>, todas: List<Faixa>, usuario: Usuario?, a
             val trancada = estaTrancada(f, noCatalogo, usuario)
             TrackRow(
                 numero = i + 1, titulo = f.titulo, artista = f.artista, genero = f.genero, duracao = fmtTempo(f.duracao.toDouble()),
-                rotulos = rotulos, aoTocar = { aoTocar(f, trancada) }, capa = capa(f.capaMini ?: f.capa),
+                rotulos = rotulos, aoTocar = { aoTocar(f) }, capa = capa(f.capaMini ?: f.capa), atual = f.id == tocandoId,
                 pro = ehPremium(f, noCatalogo), foraDeAlcance = trancada,
                 // Curtir e baixar chegam com a biblioteca e o offline (fases 4 e 5).
                 download = DownloadDaLinha.Nenhum,
@@ -85,7 +85,8 @@ fun AbaEmAlta(
     usuario: Usuario?,
     genero: String,
     aoMudarGenero: (String) -> Unit,
-    aoTocar: (Faixa, Boolean) -> Unit,
+    tocandoId: String?,
+    aoTocar: (Faixa) -> Unit,
     aoEntrar: () -> Unit,
 ) {
     val catalogo = estado.catalogo
@@ -109,7 +110,7 @@ fun AbaEmAlta(
         when {
             estado.carregando -> EmptyLine(stringResource(R.string.lista_carregando))
             estado.erro != null && catalogo == null -> FieldError(stringResource(R.string.ui_erro) + " " + LocalContext.current.textoDoErro(estado.erro))
-            faixas.isNotEmpty() -> Faixas(faixas, todas, usuario, aoTocar)
+            faixas.isNotEmpty() -> Faixas(faixas, todas, usuario, tocandoId, aoTocar)
             // Catálogo público desligado e nada no acervo: a saída é enviar, ou religar o catálogo.
             !mostraCatalogoPublico(usuario) && todas.isEmpty() -> EmptyLine(
                 if (podeEnviar(usuario)) {
@@ -130,7 +131,8 @@ fun AbaBuscar(
     usuario: Usuario?,
     termo: String,
     aoMudarTermo: (String) -> Unit,
-    aoTocar: (Faixa, Boolean) -> Unit,
+    tocandoId: String?,
+    aoTocar: (Faixa) -> Unit,
     aoEntrar: () -> Unit,
 ) {
     val todas = estado.catalogo?.faixas.orEmpty()
@@ -146,7 +148,7 @@ fun AbaBuscar(
         SearchBox(termo, aoMudarTermo, stringResource(R.string.busca_placeholder), contagem = if (q.isEmpty()) null else faixas.size)
         when {
             estado.carregando -> EmptyLine(stringResource(R.string.lista_carregando))
-            faixas.isNotEmpty() -> Faixas(faixas, todas, usuario, aoTocar)
+            faixas.isNotEmpty() -> Faixas(faixas, todas, usuario, tocandoId, aoTocar)
             q.isNotEmpty() -> EmptyLine(stringResource(R.string.vazio_busca, q))
             else -> EmptyLine(stringResource(R.string.vazio_nenhumaFaixa))
         }

@@ -1,6 +1,8 @@
 package com.thiagotn.ondas.dados
 
 import com.thiagotn.ondas.dominio.Faixa
+import com.thiagotn.ondas.dominio.ItemDoHistorico
+import com.thiagotn.ondas.dominio.Marcador
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.Usuario
 import com.thiagotn.ondas.dominio.slugDoGenero
@@ -19,6 +21,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 /**
  * O JSON da API. Ler é tolerante (campo novo no servidor não quebra o app); escrever é exato, porque
@@ -36,6 +39,12 @@ data class PedidoDeLogin(val email: String, val password: String)
 
 @Serializable
 data class PedidoDeCadastro(val name: String, val email: String, val password: String, val mensagem: String? = null)
+
+@Serializable
+data class RespostaDoMarcador(val marcador: Marcador? = null)
+
+@Serializable
+data class PedidoDeHistorico(val itens: List<ItemDoHistorico>)
 
 @Serializable
 data class ListaDeFaixas(val tracks: List<JsonObject>? = null)
@@ -60,6 +69,16 @@ interface OndasApi {
 
     @GET("api/publicas")
     suspend fun publicas(): Response<ListaDeFaixas>
+
+    /** Onde a pessoa parou, em qualquer aparelho. 404 = nunca tocou nada. */
+    @GET("api/playback")
+    suspend fun marcador(): Response<RespostaDoMarcador>
+
+    @PUT("api/playback")
+    suspend fun gravarMarcador(@Body marcador: Marcador): Response<ResponseBody>
+
+    @POST("api/history")
+    suspend fun registrarHistorico(@Body pedido: PedidoDeHistorico): Response<ResponseBody>
 }
 
 /** Uma recusa da API: `{error, code, params}`. O texto para a pessoa sai de `codigo`, no idioma do app. */
