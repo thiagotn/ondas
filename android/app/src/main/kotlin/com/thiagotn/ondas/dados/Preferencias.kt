@@ -24,8 +24,20 @@ interface GuardaDaSessao {
     suspend fun gravarVisitante(visitante: Boolean)
 }
 
+/** Textos pequenos guardados por chave (o `kv` da PWA): o espelho do marcador, a fila do histórico. */
+interface GuardaDeTexto {
+    suspend fun ler(chave: String): String?
+    suspend fun gravar(chave: String, valor: String?)
+}
+
 /** O que o app guarda no aparelho: o espelho do usuário, o modo visitante, o tema e os cookies. */
-class Preferencias(private val contexto: Context, private val escopo: CoroutineScope) : GuardaDaSessao {
+class Preferencias(private val contexto: Context, private val escopo: CoroutineScope) : GuardaDaSessao, GuardaDeTexto {
+    override suspend fun ler(chave: String): String? = contexto.armazem.data.first()[stringPreferencesKey("kv.$chave")]
+
+    override suspend fun gravar(chave: String, valor: String?) {
+        contexto.armazem.edit { if (valor == null) it.remove(stringPreferencesKey("kv.$chave")) else it[stringPreferencesKey("kv.$chave")] = valor }
+    }
+
     private val chaveUsuario = stringPreferencesKey("usuario")
     private val chaveVisitante = booleanPreferencesKey("visitante")
     private val chaveTema = stringPreferencesKey("tema")

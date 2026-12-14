@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos que só o app Android tem. Na PWA esta frase está fixa no componente, fora do catálogo. -->
+<!-- Textos que só o app Android tem. Não vêm do catálogo do core. -->
 <resources>
     <string name="lista_carregando" formatted="false">⠋ loading metadata…</string>
+    <!-- As legendas dos controles do player: na PWA são teclas, aqui são botões. -->
+    <string name="controle_anterior" formatted="false">previous</string>
+    <string name="controle_pausar" formatted="false">pause</string>
+    <string name="controle_tocar" formatted="false">play</string>
+    <string name="controle_proxima" formatted="false">next</string>
+    <string name="controle_fechar" formatted="false">[close]</string>
 </resources>

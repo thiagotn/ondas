@@ -1,0 +1,116 @@
+package com.thiagotn.ondas.ui.telas
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.thiagotn.ondas.R
+import com.thiagotn.ondas.dominio.Faixa
+import com.thiagotn.ondas.dominio.Origem
+import com.thiagotn.ondas.dominio.decodificarPicos
+import com.thiagotn.ondas.dominio.fmtTempo
+import com.thiagotn.ondas.player.Aviso
+import com.thiagotn.ondas.player.EstadoDoPlayer
+import com.thiagotn.ondas.ui.componentes.BufferPanel
+import com.thiagotn.ondas.ui.componentes.ControlButton
+import com.thiagotn.ondas.ui.componentes.FullPlayer
+import com.thiagotn.ondas.ui.componentes.Icones
+import com.thiagotn.ondas.ui.componentes.MiniPlayer
+import com.thiagotn.ondas.ui.componentes.ModoDoPlayer
+import com.thiagotn.ondas.ui.componentes.WaveTimes
+import com.thiagotn.ondas.ui.componentes.Waveform
+import com.thiagotn.ondas.ui.tema.Espaco
+
+/** O que a pessoa faz com o player, da barra mini ou do player cheio. */
+class AcoesDoPlayer(
+    val alternar: () -> Unit,
+    val proxima: () -> Unit,
+    val anterior: () -> Unit,
+    val buscar: (Float) -> Unit,
+    val alternarAleatorio: () -> Unit,
+    val alternarRepetir: () -> Unit,
+)
+
+/** Os picos da faixa (acervo) ou `null`: sem eles a onda sai lisa, como nas faixas do Audius. */
+@Composable
+private fun picosDe(faixa: Faixa): FloatArray? =
+    remember(faixa.id, faixa.picos) { decodificarPicos(faixa.picos)?.map { it.toFloat() }?.toFloatArray() }
+
+private val EstadoDoPlayer.fracao: Float get() = if (dur > 0) (t / dur).toFloat().coerceIn(0f, 1f) else 0f
+
+private val EstadoDoPlayer.modo: ModoDoPlayer
+    get() = when {
+        esperando -> ModoDoPlayer.Buf
+        tocando -> ModoDoPlayer.Play
+        else -> ModoDoPlayer.Pause
+    }
+
+@Composable
+fun textoDoAviso(aviso: Aviso): String = stringResource(
+    when (aviso) {
+        Aviso.StreamIndisponivel -> R.string.toast_streamIndisponivel
+        Aviso.SemRede -> R.string.toast_semRede
+        Aviso.PlayerDesistiu -> R.string.toast_playerDesistiu
+        Aviso.NadaParaTocar -> R.string.toast_nadaParaTocar
+        Aviso.Retomando -> R.string.toast_retomando
+        Aviso.Continuando -> R.string.toast_continuando
+    },
+)
+
+/** A barra do que está tocando, acima da navegação. Deslizar troca de faixa; tocar abre o player cheio. */
+@Composable
+fun BarraDoPlayer(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoAbrir: () -> Unit) {
+    val faixa = estado.faixa ?: return
+    val parado = estado.modo == ModoDoPlayer.Pause
+    MiniPlayer(
+        titulo = faixa.titulo, artista = faixa.artista, modo = estado.modo,
+        posicao = fmtTempo(estado.t), duracao = fmtTempo(estado.dur),
+        picos = picosDe(faixa), tocado = estado.fracao, buffer = estado.buf.toFloat(),
+        descricaoDoPlay = stringResource(if (parado) R.string.controle_tocar else R.string.controle_pausar),
+        descricaoDaOnda = stringResource(R.string.player_posicao),
+        aoAlternar = acoes.alternar, aoAbrir = aoAbrir, aoProxima = acoes.proxima, aoAnterior = acoes.anterior,
+    )
+}
+
+/** O player em tela cheia: capa, onda com arrasto, controles e o painel do buffer. */
+@Composable
+fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoFechar: () -> Unit) {
+    val faixa = estado.faixa ?: return
+    val parado = estado.modo == ModoDoPlayer.Pause
+    val adiante = (estado.buf * estado.dur - estado.t).coerceAtLeast(0.0)
+    FullPlayer(
+        rotulo = stringResource(R.string.player_agoraTocando), rotuloDoTitulo = stringResource(R.string.player_titulo),
+        titulo = faixa.titulo, artista = faixa.artista,
+        rotuloDeFechar = stringResource(R.string.controle_fechar), aoFechar = aoFechar, capa = capa(faixa.capa),
+        onda = {
+            Column(verticalArrangement = Arrangement.spacedBy(Espaco.e4)) {
+                Waveform(
+                    picosDe(faixa), estado.fracao, estado.buf.toFloat(), stringResource(R.string.player_posicao),
+                    altura = 72.dp, eco = true, duracaoSeg = estado.dur.toInt(), aoBuscar = acoes.buscar,
+                )
+                WaveTimes(fmtTempo(estado.t), fmtTempo(estado.dur))
+            }
+        },
+        controles = {
+            ControlButton(Icones.SkipBackFill, stringResource(R.string.controle_anterior), acoes.anterior)
+            ControlButton(
+                if (parado) Icones.PlayFill else Icones.PauseFill,
+                stringResource(if (parado) R.string.controle_tocar else R.string.controle_pausar),
+                acoes.alternar, ligado = !parado,
+            )
+            ControlButton(Icones.SkipForwardFill, stringResource(R.string.controle_proxima), acoes.proxima)
+            ControlButton(Icones.Shuffle, stringResource(R.string.atalho_aleatorio), acoes.alternarAleatorio, ligado = estado.aleatorio)
+            ControlButton(Icones.Repeat, stringResource(R.string.atalho_repetir), acoes.alternarRepetir, ligado = estado.repetir)
+        },
+        buffer = {
+            BufferPanel(
+                stringResource(R.string.conta_buffer), stringResource(R.string.player_fonte),
+                estado.fracao, (estado.buf.toFloat() - estado.fracao).coerceAtLeast(0f),
+                // Uma faixa do Audius é um stream; a do acervo também, até o offline (fase 5) existir.
+                stringResource(if (faixa.origem == Origem.Acervo || faixa.stream.isNotEmpty()) R.string.buffer_stream else R.string.buffer_previa, "${adiante.toInt()}s"),
+            )
+        },
+    )
+}

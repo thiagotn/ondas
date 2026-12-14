@@ -41,7 +41,8 @@ const CHECK = argv.includes('--check');
 
 /** Os módulos do core que este script lê. Nenhum deles importa valor de fora da lista. */
 const MODULOS = ['themes.ts', 'theme/oklab.ts', 'theme/tokens.ts', 'i18n/pt-BR.ts', 'i18n/en.ts', 'i18n/es.ts',
-  'i18n/motor.ts', 'access.ts', 'format.ts', 'catalog/demo.ts'];
+  'i18n/motor.ts', 'access.ts', 'format.ts', 'catalog/demo.ts', 'queue.ts', 'retomada.ts', 'waveform.ts',
+  'historico/marcador.ts'];
 
 async function carregarCore() {
   const tmp = mkdtempSync(join(tmpdir(), 'ondas-android-sync-'));
@@ -53,10 +54,11 @@ async function carregarCore() {
       writeFileSync(destino, stripTypeScriptTypes(readFileSync(join(CORE, m), 'utf8')));
     }
     const importar = (m) => import(pathToFileURL(join(tmp, m)).href);
-    const [temas, tokens, pt, en, es, acesso, formato, demo] = await Promise.all(
-      ['themes.js', 'theme/tokens.js', 'i18n/pt-BR.js', 'i18n/en.js', 'i18n/es.js', 'access.js', 'format.js', 'catalog/demo.js'].map(importar),
+    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador] = await Promise.all(
+      ['themes.js', 'theme/tokens.js', 'i18n/pt-BR.js', 'i18n/en.js', 'i18n/es.js', 'access.js', 'format.js', 'catalog/demo.js',
+        'queue.js', 'retomada.js', 'waveform.js', 'historico/marcador.js'].map(importar),
     );
-    return { acesso, formato, demo, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
+    return { acesso, formato, demo, fila, retomada, onda, marcador, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
       catalogos: { 'pt-BR': pt.PT_BR, en: en.EN, es: es.ES } };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -75,7 +77,7 @@ function temasJson({ THEMES, PADRAO, resolver }) {
  * escolhidas aqui; as saídas são as que o core dá HOJE. O teste `CasosDoCoreTest` roda as mesmas
  * entradas no porte e exige as mesmas saídas.
  */
-function casosJson({ acesso, formato, demo }) {
+function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador }) {
   const generos = ['Electronic', 'Hip-Hop/Rap', 'Lo-Fi', 'Música Brasileira', 'R&B/Soul', '', null, 'Drum & Bass', 'ambient', 'Pós-Punk 80'];
   const tempos = [0, 1, 59, 60, 61, 84, 363, 3599, 3600, 7325, 12.9, -5];
   const faixa = (premium) => ({ id: 'x', title: '', artist: '', genre: '', dur: 0, art: '', stream: '', ...(premium === null ? {} : { premium }) });
@@ -88,7 +90,70 @@ function casosJson({ acesso, formato, demo }) {
   const envio = [null, {}, { podeEnviar: true }, { podeEnviar: false }].map((s) => ({
     logado: s !== null, podeEnviar: s?.podeEnviar ?? null, saida: acesso.canUpload(s === null ? null : { name: 'a', ...s }),
   }));
+  // ── fila: seis faixas; sem marca, a 3ª e a 6ª são [pro] pela posição ──
+  const marcas = [null, null, null, true, false, null];
+  const catalogo = marcas.map((m, i) => ({ ...faixa(m), id: `t${i}` }));
+  const SORTEIOS = [0.95, 0.4, 0.05, 0.7, 0.2, 0.6];
+  const sorteador = () => { let i = 0; return () => SORTEIOS[i++ % SORTEIOS.length]; };
+  const passos = [];
+  for (const logado of [false, true]) for (const lista of [null, ['t4', 't1', 'zz', 't0', 't2'], ['zz']]) for (const cur of [-1, 0, 2, 4]) {
+    for (const shuffle of [false, true]) for (const repeat of [false, true]) {
+      const ctx = { tracks: catalogo, session: logado ? { name: 'a' } : null, cached: {}, shuffle, repeat, cur, ...(lista ? { fila: lista } : {}) };
+      const fim = fila.onEnded(ctx, sorteador());
+      passos.push({
+        logado, fila: lista, cur, shuffle, repeat,
+        proxima: fila.stepIndex(ctx, 1, sorteador()), anterior: fila.stepIndex(ctx, -1, sorteador()),
+        primeira: fila.firstPlayable(ctx), aoTerminar: fim.type === 'play' ? fim.index : fim.type,
+      });
+    }
+  }
+  const J = retomada.JANELA_DE_RETOMADA_MS;
+  const retomadas = [];
+  for (const pend of [null, { tipo: 'retomar', index: 2, em: 1000 }, { tipo: 'avancar', index: 0, em: 1000 }]) {
+    for (const agora of [1000, 1000 + J, 1001 + J]) for (const tocando of [false, true]) {
+      retomadas.push({ pendencia: pend, agora, tocando, saida: retomada.valeRetomar(pend, agora, tocando) });
+    }
+  }
+  // ── forma de onda ──
+  const textos = ['', 'A', '_', 'AZaz09-_', 'x!y', 'Af_'.repeat(70)];
+  const reamostras = [[[0, 1, 0.5, 0.25], 2], [[0, 1, 0.5, 0.25], 4], [[0.1, 0.9, 0.3], 7], [[0.2], 3], [[], 5], [[0.5, 0.6], 0],
+    [Array.from({ length: 200 }, (_, i) => ((i * 37) % 64) / 63), 120]];
+  // ── marcador de posição: uma sessão de escuta, amostra a amostra ──
+  const roteiro = [
+    ['a', 0, 200, false, false, 1000], ['a', 0, 200, true, true, 1100], ['a', 0.3, 200, true, false, 1400], ['a', 1.3, 200, true, false, 2400],
+    ['a', 3.2, 200, true, false, 4300], ['a', 5.1, 200, true, false, 6500], ['a', 7.0, 200, true, false, 8400], ['a', 90, 200, true, false, 8500],
+    ['a', 91.5, 200, true, false, 10000], ['a', 93.4, 200, true, false, 12000], ['a', 95, 200, true, true, 14000], ['a', 96.8, 200, true, false, 16000],
+    ['a', 98.5, 200, true, false, 18000], ['a', 100, 200, true, false, 19600], ['a', 101.9, 200, true, false, 21500], ['a', 103.8, 200, true, false, 23400],
+    ['a', 105.5, 200, true, false, 25100], ['a', 107.4, 200, true, false, 27000], ['a', 109.3, 200, true, false, 28900], ['a', 111.2, 200, true, false, 30800],
+    ['a', 113.1, 200, true, false, 32700], ['a', 115, 200, true, false, 34600], ['a', 116.9, 200, true, false, 36500], ['a', 118.8, 200, true, false, 38400],
+    ['a', 120.7, 200, true, false, 40300], ['a', 120.7, 200, false, false, 40400], ['a', 30, 200, false, false, 41000], ['b', 0, 40, true, false, 42000],
+    ['b', 1.9, 40, true, false, 43900], ['b', 3.8, 40, true, false, 45800], [null, 0, 0, false, false, 46000], [null, 0, 0, false, false, 47000],
+  ].map(([curId, t, dur, playing, waiting, agora]) => ({ curId, t, dur, playing, waiting, agora }));
+  let est = marcador.OBSERVADOR_VAZIO;
+  const observacoes = roteiro.map((a) => {
+    const r = marcador.observar(est, a);
+    est = r.estado;
+    return { amostra: a, efeitos: [...r.efeitos].sort(), estado: r.estado };
+  });
+  const restauracoes = [];
+  const m = (trackId) => ({ trackId, pos: 30, dur: 200, em: 5 });
+  for (const marc of [null, m('t1'), m('fora'), m('acervo:9')]) for (const curId of [null, 't0']) for (const deeplink of [false, true]) for (const atualizando of [false, true]) {
+    restauracoes.push({
+      marcador: marc?.trackId ?? null, curId, deeplink, atualizando,
+      saida: marcador.decidirRestauracao({ marcador: marc, curId, deeplink, ids: new Set(['t0', 't1']), atualizando }),
+    });
+  }
   return JSON.stringify({
+    fila: { sorteios: SORTEIOS, premium: marcas, casos: passos },
+    valeRetomar: retomadas,
+    decodificarPicos: textos.map((t) => ({ entrada: t, saida: onda.decodificarPicos(t) })),
+    reamostrarPicos: reamostras.map(([picos, barras]) => ({ picos, barras, saida: onda.reamostrarPicos(picos, barras) })),
+    barCount: [0, 10, 36, 37, 300, 599, 600, 601, 5000].map((l) => ({ entrada: l, saida: onda.barCount(l) })),
+    nivelLiso: onda.NIVEL_LISO,
+    observar: observacoes,
+    limiarDeEscuta: [0, 10, 59, 60, 61, 400].map((d) => ({ entrada: d, saida: marcador.limiarDeEscuta(d) })),
+    posicaoDeRetomada: [[0, 200], [4.9, 200], [5, 200], [100, 200], [190, 200], [190.1, 200], [50, 0], [8, 12]].map(([pos, dur]) => ({ pos, dur, saida: marcador.posicaoDeRetomada(pos, dur) })),
+    decidirRestauracao: restauracoes,
     slugGenre: generos.map((g) => ({ entrada: g, saida: formato.slugGenre(g) })),
     fmtTime: tempos.map((t) => ({ entrada: t, saida: formato.fmtTime(t) })),
     isPremium: premium,

@@ -134,6 +134,42 @@ Three choices that are not obvious:
   with the network up. A track outside the expected shape is dropped on its own, and
   `AudiusClientTest` keeps the real shape.
 
+## The player
+
+Three pieces, and the split between them is what keeps the rules testable without Android:
+
+- **`PlayerController`** conducts: it is the port of what `packages/web/src/app/controller.ts` does
+  with the queue, end of track, failures and resuming. It knows nothing about Android; it talks to a
+  `Motor` and publishes an `EstadoDoPlayer`. The pure rules underneath (`dominio/Fila.kt`,
+  `Marcador.kt`, `Onda.kt`) are ports of `queue.ts`, `retomada.ts`, `historico/marcador.ts` and
+  `waveform.ts`, and pass the same `casos.json` generated from the core.
+- **`ExoMotor`** is the real `Motor`: an ExoPlayer that fetches audio through the app's HTTP client,
+  so the session cookie goes along to `/api/acervo/{id}/audio` and the 302 to the file is followed.
+  A track with no `stream` (demo catalogue) falls back to simulated playback, as in the PWA.
+- **`PlaybackService`** is the system media session: notification, lock screen, headset and
+  Bluetooth. The player belongs to the app and outlives the service; the service starts the first
+  time sound is about to come out.
+
+What is not obvious:
+
+- **ExoPlayer plays one track at a time.** The ondas queue has rules its playlist does not: it walks
+  the rows on screen, skips what is [pro] for a visitor, and draws again at every step on shuffle.
+  The conductor decides what comes next, at the end of each track. The price is no gapless
+  transition between tracks.
+- **The notification's "next" and "previous" are borrowed.** With a single track, ExoPlayer would
+  say there is nowhere to go. The session gets a `ForwardingPlayer` that advertises both commands
+  and hands them to the conductor; play from outside goes through it too, because it may be the play
+  of an armed track.
+- **Failure is not an endless skip.** One error skips the track; three in a row with no sound and
+  the player stops, keeps what it wanted to play, and resumes on its own when the network or the
+  app comes back, for up to five minutes. After that the pending intent expires: nobody wants the
+  morning's music going off at night.
+- **`Maestro` lives with the process, not the screen.** It keeps the history observing the player
+  and the network reporting its return with the Activity closed. The position marker is stored on
+  the device first and uploaded after (`PUT /api/playback`); a track counts as listened at thirty
+  seconds (`POST /api/history`). On start, the newest marker between device and server leaves the
+  track armed, paused at that point.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -148,6 +184,11 @@ Three choices that are not obvious:
   comes in when there is something to query: library, queues and the offline index.
 - **No Navigation Compose for now.** Login, account request and three tabs fit in plain state; the
   navigation library comes in if the player and track links call for a back stack.
+- **The player does not yet fetch a public track that left trending.** If the marker points to an
+  Audius track no longer in the list, the PWA fetches it by id; the app, for now, starts with no resume.
+- **Like, download and share are not in the player or the notification yet.** They arrive with the
+  library, offline and upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
+  full player.
 
 ## What was discarded
 

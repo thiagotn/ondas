@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.ui.componentes.AboutSheet
 import com.thiagotn.ondas.ui.componentes.AccountSheet
 import com.thiagotn.ondas.ui.componentes.BottomNav
@@ -358,7 +357,7 @@ val MOSTRAS: List<Mostra> = listOf(
         AboutSheet(
             "ondas --about", "sobre",
             "ondas é um player de música com estética de terminal — a onda quebra, a lista é a tela, e tudo se faz com o polegar.",
-            "v${BuildConfig.VERSION_NAME} · android", "[changelog]", {}, fechar,
+            "v0.0.0 · android", "[changelog]", {}, fechar,
         )
     },
     Mostra("GesturesSheet", "Sheets", Forma.Sheet) { fechar ->

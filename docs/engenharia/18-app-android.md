@@ -132,6 +132,42 @@ Três escolhas que não são óbvias:
   de espelhos; um DTO estrito derrubava a lista inteira e o app caía no catálogo demo com a rede no
   ar. Uma faixa fora do formato é descartada sozinha, e `AudiusClientTest` guarda o formato real.
 
+## O player
+
+Três peças, e a divisão entre elas é o que deixa a regra testável sem Android:
+
+- **`PlayerController`** é a regência: o porte do que `packages/web/src/app/controller.ts` faz com
+  fila, fim de faixa, falhas e retomada. Não conhece Android; fala com um `Motor` e publica um
+  `EstadoDoPlayer`. As regras puras por baixo (`dominio/Fila.kt`, `Marcador.kt`, `Onda.kt`) são
+  portes de `queue.ts`, `retomada.ts`, `historico/marcador.ts` e `waveform.ts`, e passam nos mesmos
+  `casos.json` gerados do core.
+- **`ExoMotor`** é o `Motor` de verdade: um ExoPlayer que busca o áudio pelo cliente HTTP do app, de
+  modo que o cookie da sessão acompanha `/api/acervo/{id}/audio` e o 302 para o arquivo é seguido.
+  Faixa sem `stream` (catálogo demo) cai no playback simulado, como na PWA.
+- **`PlaybackService`** é a sessão de mídia do sistema: notificação, tela de bloqueio, fone e
+  Bluetooth. O player é do app e sobrevive ao serviço; o serviço sobe na primeira vez que o som vai
+  sair.
+
+O que não é óbvio:
+
+- **O ExoPlayer toca uma faixa por vez.** A fila do ondas tem regras que a playlist dele não tem:
+  anda pelas linhas que estão na tela, pula o que é [pro] para o visitante, sorteia a cada passo no
+  aleatório. Quem decide a próxima é a regência, no fim de cada faixa. O preço é não haver emenda
+  sem pausa entre faixas.
+- **"Próxima" e "anterior" da notificação são emprestadas.** Com uma faixa só, o ExoPlayer diria
+  que não há para onde ir. A sessão recebe um `ForwardingPlayer` que anuncia os dois comandos e os
+  entrega à regência; o play de fora também passa por ela, porque pode ser o play de uma faixa
+  armada.
+- **Falha não é pulo infinito.** Um erro pula a faixa; três seguidos sem som e o player para,
+  guarda o que queria tocar e retoma sozinho quando a rede volta ou o app volta para a frente, por
+  até cinco minutos. Depois disso a pendência vence: ninguém quer a música de manhã explodindo à
+  noite.
+- **O `Maestro` vive com o processo, não com a tela.** É ele que mantém o histórico observando o
+  player e a rede avisando da volta com a Activity fechada. O marcador de posição é guardado no
+  aparelho primeiro e sobe depois (`PUT /api/playback`); a faixa conta como ouvida aos trinta
+  segundos (`POST /api/history`). Na abertura, o marcador mais novo entre o aparelho e o servidor
+  deixa a faixa armada, parada no ponto.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -146,6 +182,10 @@ Três escolhas que não são óbvias:
   entra quando houver o que consultar: biblioteca, filas e o índice offline.
 - **Sem Navigation Compose por enquanto.** Login, pedido de conta e três abas cabem em estado
   simples; a biblioteca de navegação entra se o player e os links de faixa pedirem pilha de telas.
+- **O player ainda não busca uma faixa pública que saiu do em-alta.** Se o marcador aponta para uma
+  faixa do Audius que não está mais na lista, a PWA a busca pelo id; o app, por ora, abre sem retomada.
+- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Entram com a biblioteca,
+  o offline e o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
 
 ## O que foi descartado
 
