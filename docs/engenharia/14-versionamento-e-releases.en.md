@@ -99,7 +99,7 @@ The other half of the discipline is end-to-end: the smoke test opens `ondas --ab
 version comes from the package's `package.json`, not from a `'1.1.0'` pinned in the test — pinning
 it would break the test on the next delivery, which is exactly when it needs to keep holding.
 
-## Two lines: the product and the panel
+## More than one line: the product, the panel and the Android app
 
 On 23/11/2026 the project gained an admin panel, and it went into the note that already existed.
 Within two days the PWA's `/changelog` page had two whole versions — 1.13.0 and 1.15.0 — that changed
@@ -131,6 +131,33 @@ Two migration decisions, both debatable:
 
 The rule for which note to touch is about who SEES the change, not where the diff is: a new API route
 only the panel calls is a panel release.
+
+### The third line: the Android app
+
+On 14 Dec 2026 the Android app came in as a third line, for the same reason as the panel: it is
+another binary, with another pace, and whoever uses it should not see the version go up because of a
+PWA delivery.
+
+| | Android app |
+|---|---|
+| note | `android/release/notas.json` |
+| version | `android/gradle.properties`: `ondas.versionName` and `ondas.versionCode` |
+| generated file | `android/CHANGELOG.md` |
+| screen | `ondas --about` → `[release notes]` |
+
+Two differences from the other two lines:
+
+- **There is no `package.json`.** The destination is the file Gradle reads. `versionCode`, the
+  integer Android compares to tell which APK is newer, is derived from the version
+  (`major·10000 + minor·100 + patch`) instead of being a separately kept counter: that way there is
+  no second number to forget. The cost is that minor and patch go up to 99, and the script refuses
+  to go past that.
+- **The note ships inside the APK straight from the source.** Gradle includes `android/release/` as
+  an assets folder; there is no generated copy to fall out of sync.
+
+The sync test (`release.test.ts`) checks the line like the others. Since a commit touching only
+`android/` does not trigger the image workflow, the `Android` workflow runs `release.mjs --check`
+on its own.
 
 ## What SemVer means here
 

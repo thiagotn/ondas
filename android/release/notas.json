@@ -1,0 +1,129 @@
+[
+  {
+    "versao": "0.8.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "as notas de cada versão do app ficam em `ondas --about` → `[notas da versão]`, no idioma do app",
+        "en": "the notes for each app version are in `ondas --about` → `[release notes]`, in the app's language",
+        "es": "las notas de cada versión de la app están en `ondas --about` → `[notas de la versión]`, en el idioma de la app"
+      }
+    ]
+  },
+  {
+    "versao": "0.7.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "a conta se administra pelo app: renomear, trocar a senha, apagar a conta, ligar e desligar o catálogo público e ver quanto do acervo está ocupado",
+        "en": "the account is managed from the app: rename, change password, delete the account, turn the public catalog on and off, and see how much of the archive is in use",
+        "es": "la cuenta se administra desde la app: renombrar, cambiar la contraseña, borrar la cuenta, activar y desactivar el catálogo público y ver cuánto del archivo está ocupado"
+      },
+      {
+        "pt-BR": "tema, idioma e fundo seguem a conta: o que você escolhe aqui aparece nos outros aparelhos, e vice-versa",
+        "en": "theme, language and background follow the account: what you choose here shows up on your other devices, and vice versa",
+        "es": "tema, idioma y fondo siguen a la cuenta: lo que eliges aquí aparece en tus otros dispositivos, y viceversa"
+      },
+      {
+        "pt-BR": "fundo com a capa da faixa que toca ou uma imagem sua, com transparência e desfoque ajustáveis no seletor de temas",
+        "en": "background with the playing track's cover or an image of yours, with adjustable transparency and blur in the theme picker",
+        "es": "fondo con la portada de la pista que suena o una imagen tuya, con transparencia y desenfoque ajustables en el selector de temas"
+      },
+      {
+        "pt-BR": "o idioma do app pode ser escolhido em `ondas --about`, que também lista os gestos",
+        "en": "the app language can be chosen in `ondas --about`, which also lists the gestures",
+        "es": "el idioma de la app se puede elegir en `ondas --about`, que también lista los gestos"
+      }
+    ]
+  },
+  {
+    "versao": "0.6.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "enviar arquivos de áudio do aparelho para o acervo, com progresso",
+        "en": "upload audio files from the device to the archive, with progress",
+        "es": "subir archivos de audio del dispositivo al archivo, con progreso"
+      },
+      {
+        "pt-BR": "adicionar uma faixa por link: cole o link, ou compartilhe de outro app para o ondas",
+        "en": "add a track by link: paste the link, or share it from another app to ondas",
+        "es": "añadir una pista por enlace: pega el enlace o compártelo desde otra app a ondas"
+      },
+      {
+        "pt-BR": "apagar do acervo as faixas que você enviou",
+        "en": "delete from the archive the tracks you uploaded",
+        "es": "borrar del archivo las pistas que subiste"
+      },
+      {
+        "pt-BR": "curtir, baixar e compartilhar direto do player",
+        "en": "like, download and share straight from the player",
+        "es": "dar me gusta, descargar y compartir directo desde el reproductor"
+      }
+    ]
+  },
+  {
+    "versao": "0.5.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "baixar faixas para ouvir sem rede, e ver só elas em `--offline`",
+        "en": "download tracks to listen offline, and see just them in `--offline`",
+        "es": "descargar pistas para escuchar sin red, y ver solo esas en `--offline`"
+      },
+      {
+        "pt-BR": "o buffer guarda no aparelho a próxima faixa da fila enquanto a atual toca",
+        "en": "the buffer keeps the next track in the queue on the device while the current one plays",
+        "es": "el búfer guarda en el dispositivo la siguiente pista de la cola mientras suena la actual"
+      }
+    ]
+  },
+  {
+    "versao": "0.4.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "curtidas que funcionam sem rede e sobem quando ela volta",
+        "en": "likes that work offline and sync when the network returns",
+        "es": "me gusta que funcionan sin red y se sincronizan cuando vuelve"
+      },
+      {
+        "pt-BR": "playlists: criar, renomear, apagar, pôr e tirar faixas e mudar a ordem",
+        "en": "playlists: create, rename, delete, add and remove tracks, and reorder",
+        "es": "playlists: crear, renombrar, borrar, añadir y quitar pistas y cambiar el orden"
+      },
+      {
+        "pt-BR": "histórico do que você ouviu, com a opção de limpar",
+        "en": "history of what you listened to, with the option to clear it",
+        "es": "historial de lo que escuchaste, con la opción de limpiarlo"
+      }
+    ]
+  },
+  {
+    "versao": "0.3.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "o player toca com a tela apagada e em segundo plano, com controles na notificação e na tela de bloqueio",
+        "en": "the player keeps playing with the screen off and in the background, with controls in the notification and on the lock screen",
+        "es": "el reproductor suena con la pantalla apagada y en segundo plano, con controles en la notificación y en la pantalla de bloqueo"
+      },
+      {
+        "pt-BR": "o app retoma a faixa e a posição de onde você parou, em qualquer aparelho",
+        "en": "the app resumes the track and position where you left off, on any device",
+        "es": "la app retoma la pista y la posición donde lo dejaste, en cualquier dispositivo"
+      }
+    ]
+  },
+  {
+    "versao": "0.2.0",
+    "data": "2026-12-14",
+    "itens": [
+      {
+        "pt-BR": "primeira versão do app Android: login, pedido de conta, modo visitante, `~/em-alta` e `~/buscar` com o catálogo de verdade e os nove temas",
+        "en": "first version of the Android app: sign-in, account request, guest mode, `~/trending` and `~/search` with the real catalog, and the nine themes",
+        "es": "primera versión de la app Android: inicio de sesión, pedido de cuenta, modo visitante, `~/tendencias` y `~/buscar` con el catálogo real y los nueve temas"
+      }
+    ]
+  }
+]

@@ -68,8 +68,8 @@ describe('notas de versão', () => {
 /**
  * O ritual de entrega, travado por teste.
  *
- * São duas linhas, porque são dois sistemas: o produto (PWA + core) e o painel
- * de administração, cada um com a sua nota, o seu número e o seu CHANGELOG. De
+ * São três linhas, porque são três sistemas: o produto (PWA + core), o painel
+ * de administração e o app Android, cada um com a sua nota, o seu número e o seu CHANGELOG. De
  * cada nota `pnpm release` escreve a versão nos `package.json` da linha (é de
  * lá que sai o `__APP_VERSION__` que a tela mostra) e gera o `CHANGELOG.md`.
  * Esquecer de rodar o script deixa o app anunciando uma versão que a nota não
@@ -79,7 +79,7 @@ describe('notas de versão', () => {
  * o core não conhece. Por isso o formato dela também é conferido aqui — o
  * bloco de cima só alcança `RELEASES`, que é a do produto.
  */
-const LINHAS: { nome: string; notas: readonly Release[]; pacotes: string[]; changelog: string }[] = [
+const LINHAS: { nome: string; notas: readonly Release[]; pacotes: string[]; changelog: string; gradle?: string }[] = [
   {
     nome: 'produto',
     notas: RELEASES,
@@ -91,6 +91,14 @@ const LINHAS: { nome: string; notas: readonly Release[]; pacotes: string[]; chan
     notas: JSON.parse(doRepo('packages/admin/src/release/notas.json')) as Release[],
     pacotes: ['packages/admin/package.json'],
     changelog: 'packages/admin/CHANGELOG.md',
+  },
+  // O app Android não tem `package.json`: a versão dele vai para o arquivo que o Gradle lê.
+  {
+    nome: 'android',
+    notas: JSON.parse(doRepo('android/release/notas.json')) as Release[],
+    pacotes: [],
+    changelog: 'android/CHANGELOG.md',
+    gradle: 'android/gradle.properties',
   },
 ];
 
@@ -116,6 +124,15 @@ describe.each(LINHAS)('$nome: a nota, os pacotes e o CHANGELOG contam a mesma hi
       const { version } = JSON.parse(doRepo(caminho)) as { version: string };
       expect(version, caminho).toBe(linha.notas[0]!.versao);
     }
+  });
+
+  it('o `gradle.properties` da linha, quando há, está na versão do topo e com o versionCode que sai dela', () => {
+    if (!linha.gradle) return;
+    const texto = doRepo(linha.gradle);
+    const versao = linha.notas[0]!.versao;
+    const [maior, menor, patch] = versao.split('.').map(Number) as [number, number, number];
+    expect(texto).toMatch(new RegExp(`^ondas\\.versionName=${versao.replace(/\./g, '\\.')}$`, 'm'));
+    expect(texto).toMatch(new RegExp(`^ondas\\.versionCode=${maior * 10000 + menor * 100 + patch}$`, 'm'));
   });
 
   it('o CHANGELOG tem a entrada da versão de agora', () => {

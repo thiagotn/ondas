@@ -1,0 +1,107 @@
+name: Android
+
+# O app Android é um sistema à parte: tem a sua nota, a sua versão e o seu binário. Este workflow
+# só roda quando muda algo que o alcança — o próprio app, os dois scripts que escrevem nele, ou o
+# core, de onde saem os temas, os textos e os vetores de teste que o app confere.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'packages/core/src/**'
+      - 'scripts/android-sync.mjs'
+      - 'scripts/release.mjs'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'packages/core/src/**'
+      - 'scripts/android-sync.mjs'
+      - 'scripts/release.mjs'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Os dois scripts são Node puro, sem `pnpm install`: só precisam do Node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Temas, textos e vetores em sincronia com o core
+        run: node scripts/android-sync.mjs --check
+
+      # Este workflow é o único que roda num commit só de `android/`: a conferência da nota vem junto.
+      - name: Versão e CHANGELOG em sincronia com a nota
+        run: node scripts/release.mjs --check
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Lint e testes
+        run: ./gradlew lintDebug testDebugUnitTest --no-daemon
+        working-directory: android
+
+      - name: Telas iguais às gravadas
+        run: ./gradlew verifyRoborazziDebug --no-daemon
+        working-directory: android
+
+      # A chave só existe em push para a main e em execução manual: PR de fork não recebe segredo.
+      # Sem ela o APK sai sem assinatura, que serve para conferir que o release compila, e não instala.
+      - name: APK de release
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          ONDAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ONDAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ONDAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ondas.jks"
+            export ONDAS_KEYSTORE="$RUNNER_TEMP/ondas.jks"
+          else
+            echo "::warning::sem chave de assinatura: o APK deste build não é assinado e não instala"
+          fi
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/ondas.jks"
+          versao=$(sed -n 's/^ondas\.versionName=//p' gradle.properties)
+          mkdir -p "$RUNNER_TEMP/apk"
+          for apk in app/build/outputs/apk/release/*.apk; do
+            case "$apk" in
+              *unsigned*) cp "$apk" "$RUNNER_TEMP/apk/ondas-$versao-sem-assinatura.apk" ;;
+              *) cp "$apk" "$RUNNER_TEMP/apk/ondas-$versao.apk" ;;
+            esac
+          done
+          ls -l "$RUNNER_TEMP/apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ondas-android-apk
+          path: ${{ runner.temp }}/apk/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Guardar relatórios quando algo falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-relatorios
+          path: |
+            android/app/build/reports
+            android/app/build/outputs/roborazzi
+          retention-days: 7
