@@ -3,7 +3,10 @@ package com.thiagotn.ondas.app
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.R
+import com.thiagotn.ondas.dados.ArquivoParaEnviar
+import com.thiagotn.ondas.dados.Envios
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CatalogoRepo
 import com.thiagotn.ondas.dados.Falha
@@ -14,6 +17,8 @@ import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dominio.Catalogo
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.ItemDoHistorico
+import com.thiagotn.ondas.dominio.LinkAchado
+import com.thiagotn.ondas.dominio.acharLink
 import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.moverNaOrdem
 import com.thiagotn.ondas.dominio.SENHA_MINIMA
@@ -40,6 +45,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** O host do próprio ondas: o link de uma faixa daqui não é oferecido de volta como "link de música". */
+private val HOST_PROPRIO = BuildConfig.API_BASE.substringAfter("://").substringBefore('/')
+
 /** Um recado de passagem. Guarda a chave e os valores, não o texto: quem escreve é a tela, no idioma dela. */
 sealed interface Recado {
     data class Frase(@StringRes val id: Int, val valores: List<String> = emptyList()) : Recado
@@ -63,6 +71,7 @@ class AppViewModel @Inject constructor(
     private val historico: Historico,
     private val bibliotecaRepo: BibliotecaRepo,
     private val offlineRepo: OfflineRepo,
+    private val envios: Envios,
     rede: Rede,
 ) : ViewModel() {
     val sessao = sessaoRepo.estado
@@ -151,6 +160,75 @@ class AppViewModel @Inject constructor(
         val ligado = !_buffer.value
         _buffer.value = ligado
         viewModelScope.launch { prefs.gravar(CHAVE_DO_BUFFER, if (ligado) null else "0") }
+    }
+
+    // ── acervo: envio, link e remoção ──
+
+    /** A fila de envio: arquivos e links a caminho do acervo. */
+    val itensDeEnvio = envios.itens
+
+    private val _link = MutableStateFlow<LinkAchado?>(null)
+
+    /** Um link de música que chegou pelo "Compartilhar" e espera a pessoa decidir. */
+    val linkRecebido: StateFlow<LinkAchado?> = _link.asStateFlow()
+
+    // Depois dos campos: este bloco roda na hora.
+    init {
+        // Cada faixa que entra no acervo aparece na lista sem a pessoa pedir.
+        viewModelScope.launch { envios.prontos.collect { recarregar() } }
+    }
+
+    fun enviar(arquivos: List<ArquivoParaEnviar>) = envios.enviar(arquivos)
+
+    fun limparEnvios() = envios.limparConcluidos()
+
+    /** O texto que outro app compartilhou. Sem link de faixa nele, a tela diz que não achou. */
+    fun receberTexto(texto: String) {
+        val link = acharLink(texto, HOST_PROPRIO)
+        if (link == null) _recados.tryEmit(Recado.Frase(R.string.upload_semLink)) else _link.value = link
+    }
+
+    /** O link colado à mão em `[+ link]`. Devolve `false` se não havia link de faixa no texto. */
+    fun adicionarLinkColado(texto: String): Boolean {
+        val link = acharLink(texto, HOST_PROPRIO)
+        if (link == null) {
+            _recados.tryEmit(Recado.Frase(R.string.upload_semLink))
+            return false
+        }
+        envios.adicionarLink(link)
+        return true
+    }
+
+    fun aceitarLink() {
+        val link = _link.value ?: return
+        _link.value = null
+        envios.adicionarLink(link)
+        _recados.tryEmit(Recado.Frase(R.string.link_naFila))
+    }
+
+    /** `motivo`: a conta não pode enviar, e a tela explica por que o link não foi oferecido. */
+    fun ignorarLink(motivo: Recado? = null) {
+        _link.value = null
+        motivo?.let(_recados::tryEmit)
+    }
+
+    /** Apaga faixas do acervo. A faixa leva junto o que apontava para ela: curtida, playlist, download. */
+    fun apagarDoAcervo(ids: List<String>) {
+        viewModelScope.launch {
+            val (apagadas, falha) = bibliotecaRepo.apagarDoAcervo(ids)
+            if (apagadas.isNotEmpty()) {
+                val fora = apagadas.toSet()
+                if (player.estado.value.curId in fora) player.encerrar()
+                offlineRepo.esquecer(fora)
+                // A lista perde as linhas na hora; a releitura confirma.
+                _catalogo.update { e -> e.copy(catalogo = e.catalogo?.let { c -> c.copy(faixas = c.faixas.filter { it.id !in fora }, acervo = (c.acervo - fora.size).coerceAtLeast(0)) }) }
+                recarregar()
+            }
+            _recados.emit(
+                falha?.let { recadoDa(it, R.string.semRede_faixaNaoApagada) }
+                    ?: Recado.Plural(R.string.toast_faixasApagadas__one, R.string.toast_faixasApagadas__other, apagadas.size),
+            )
+        }
     }
 
     // ── biblioteca ──

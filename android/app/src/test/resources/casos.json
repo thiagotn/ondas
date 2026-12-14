@@ -1,4 +1,328 @@
 {
+  "elos": {
+    "proprio": "music.thiagotn.com",
+    "links": [
+      {
+        "texto": "olha isso https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s, que som!",
+        "saida": {
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "https://youtu.be/dQw4w9WgXcQ",
+        "saida": {
+          "url": "https://youtu.be/dQw4w9WgXcQ",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "https://youtu.be/curto",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1",
+        "saida": {
+          "url": "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+        "saida": {
+          "url": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "https://www.youtube.com/playlist?list=PL123",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://www.youtube.com/@canal",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://m.youtube.com/live/dQw4w9WgXcQ?feature=share",
+        "saida": {
+          "url": "https://m.youtube.com/live/dQw4w9WgXcQ?feature=share",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "HTTPS://YOUTU.BE/dQw4w9WgXcQ",
+        "saida": {
+          "url": "HTTPS://YOUTU.BE/dQw4w9WgXcQ",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      },
+      {
+        "texto": "https://soundcloud.com/artista/uma-faixa",
+        "saida": {
+          "url": "https://soundcloud.com/artista/uma-faixa",
+          "site": "soundcloud",
+          "host": "soundcloud.com"
+        },
+        "rotulo": "soundcloud.com/uma-faixa"
+      },
+      {
+        "texto": "https://soundcloud.com/artista/sets",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://soundcloud.com/artista",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://soundcloud.com/artista/sets/album",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://on.soundcloud.com/AbCdEf",
+        "saida": {
+          "url": "https://on.soundcloud.com/AbCdEf",
+          "site": "soundcloud",
+          "host": "soundcloud.com"
+        },
+        "rotulo": "soundcloud.com/AbCdEf"
+      },
+      {
+        "texto": "https://on.soundcloud.com/a/b",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://exemplo.com/audio/minha%20faixa.MP3?x=1",
+        "saida": {
+          "url": "https://exemplo.com/audio/minha%20faixa.MP3?x=1",
+          "site": "midia",
+          "host": "exemplo.com"
+        },
+        "rotulo": "exemplo.com/minha%20faixa.MP3"
+      },
+      {
+        "texto": "(https://exemplo.com/a.flac).",
+        "saida": {
+          "url": "https://exemplo.com/a.flac",
+          "site": "midia",
+          "host": "exemplo.com"
+        },
+        "rotulo": "exemplo.com/a.flac"
+      },
+      {
+        "texto": "https://exemplo.com/pagina.html",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "sem link nenhum",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "ftp://exemplo.com/a.mp3",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://music.thiagotn.com/t/artista-faixa-AbC123",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "https://music.thiagotn.com/arquivo.ogg",
+        "saida": {
+          "url": "https://music.thiagotn.com/arquivo.ogg",
+          "site": "midia",
+          "host": "music.thiagotn.com"
+        },
+        "rotulo": "music.thiagotn.com/arquivo.ogg"
+      },
+      {
+        "texto": "http://[::1",
+        "saida": null,
+        "rotulo": null
+      },
+      {
+        "texto": "veja \"https://youtu.be/dQw4w9WgXcQ\" e https://soundcloud.com/a/b",
+        "saida": {
+          "url": "https://youtu.be/dQw4w9WgXcQ",
+          "site": "youtube",
+          "host": "youtube.com"
+        },
+        "rotulo": "youtube.com/dQw4w9WgXcQ"
+      }
+    ],
+    "slug": [
+      {
+        "entrada": "Maré Baixa",
+        "saida": "mare-baixa"
+      },
+      {
+        "entrada": "  Céu de Sódio!!  ",
+        "saida": "ceu-de-sodio"
+      },
+      {
+        "entrada": "",
+        "saida": "faixa"
+      },
+      {
+        "entrada": "日本語",
+        "saida": "faixa"
+      },
+      {
+        "entrada": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "saida": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "entrada": "um-dois_três   QUATRO",
+        "saida": "um-dois-tres-quatro"
+      },
+      {
+        "entrada": "palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra palavra ",
+        "saida": "palavra-palavra-palavra-palavra-palavra-palavra-palavra"
+      }
+    ],
+    "caminho": [
+      {
+        "id": "AbC123",
+        "titulo": "Neon na Chuva",
+        "artista": "Kaio Ruas",
+        "acervo": false,
+        "saida": "/t/kaio-ruas-neon-na-chuva-AbC123"
+      },
+      {
+        "id": "acervo:0F8FAD5B-D9CB-469F-A165-70867728950E",
+        "titulo": "x",
+        "artista": "y",
+        "acervo": false,
+        "saida": "/t/_0f8fad5bd9cb469fa16570867728950e"
+      },
+      {
+        "id": "zz9",
+        "titulo": "",
+        "artista": "",
+        "acervo": false,
+        "saida": "/t/faixa-zz9"
+      },
+      {
+        "id": "3f2a",
+        "titulo": "do acervo sem prefixo",
+        "artista": "a",
+        "acervo": true,
+        "saida": "/t/_"
+      }
+    ],
+    "titulo": [
+      {
+        "entrada": "01 - Minha_Faixa.mp3",
+        "saida": "01 - Minha Faixa"
+      },
+      {
+        "entrada": "C:\\Users\\x\\Música\\ao  vivo.FLAC",
+        "saida": "ao vivo"
+      },
+      {
+        "entrada": "/sdcard/Download/sem extensao",
+        "saida": "sem extensao"
+      },
+      {
+        "entrada": "arquivo.tar.gz",
+        "saida": "arquivo.tar"
+      },
+      {
+        "entrada": ".mp3",
+        "saida": ""
+      },
+      {
+        "entrada": "nome.comextensaolonga",
+        "saida": "nome.comextensaolonga"
+      }
+    ],
+    "prazo": [
+      {
+        "entrada": 0,
+        "saida": 240000
+      },
+      {
+        "entrada": 1,
+        "saida": 240000
+      },
+      {
+        "entrada": 62914560,
+        "saida": 240000
+      },
+      {
+        "entrada": 62914561,
+        "saida": 480000
+      },
+      {
+        "entrada": 209715200,
+        "saida": 900000
+      },
+      {
+        "entrada": 5368709120,
+        "saida": 900000
+      }
+    ],
+    "lerCaminho": [
+      {
+        "entrada": "/t/kaio-ruas-neon-na-chuva-AbC123",
+        "saida": "AbC123"
+      },
+      {
+        "entrada": "/t/_0f8fad5bd9cb469fa16570867728950e",
+        "saida": "acervo:0f8fad5b-d9cb-469f-a165-70867728950e"
+      },
+      {
+        "entrada": "/t/AbC123/",
+        "saida": "AbC123"
+      },
+      {
+        "entrada": "/t/",
+        "saida": null
+      },
+      {
+        "entrada": "/t/a/b",
+        "saida": null
+      },
+      {
+        "entrada": "/x/AbC123",
+        "saida": null
+      },
+      {
+        "entrada": "/t/_curto",
+        "saida": null
+      },
+      {
+        "entrada": "/t/so-um-!!",
+        "saida": null
+      }
+    ]
+  },
   "curtidasEnfileirar": [
     {
       "ops": [],

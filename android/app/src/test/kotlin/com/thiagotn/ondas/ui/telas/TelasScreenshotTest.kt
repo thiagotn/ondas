@@ -17,7 +17,11 @@ import com.thiagotn.ondas.dados.ErroDaApi
 import com.thiagotn.ondas.dominio.Catalogo
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Fonte
+import com.thiagotn.ondas.dados.FaseDoEnvio
+import com.thiagotn.ondas.dados.ItemDeEnvio
 import com.thiagotn.ondas.dominio.ItemDoHistorico
+import com.thiagotn.ondas.dominio.LinkAchado
+import com.thiagotn.ondas.dominio.SiteDoLink
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.Recorte
@@ -94,9 +98,31 @@ private val TELAS: Map<String, @Composable () -> Unit> = mapOf(
     // Uma baixada, uma a caminho: o recorte mostra só a que já está no aparelho.
     "BibliotecaOffline" to { AbaBiblioteca(comAcervo, thiago.copy(offline = noAparelho), EstadoDaBiblioteca(Recorte.Offline), AcoesDaBiblioteca()) },
     "EmAltaBaixando" to { AbaEmAlta(comAcervo, thiago.copy(offline = noAparelho), "tudo", {}) },
-    "PlayerCheioLocal" to { PlayerCheio(tocandoAcervo, semAcoes, noAparelho) {} },
+    "PlayerCheioLocal" to { PlayerCheio(tocandoAcervo, semAcoes, noAparelho, curtida = true) {} },
     "Conta" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), true, noAparelho, {}, {}, {}) } },
     "ContaSemDownloads" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), false, EstadoOffline(), {}, {}, {}) } },
+    // O acervo de quem pode enviar: o link que chegou de outro app, as entradas e a fila em todos os estados.
+    "AcervoEnviando" to {
+        AbaBiblioteca(
+            comAcervo, thiago,
+            EstadoDaBiblioteca(
+                Recorte.Acervo, link = LinkAchado("https://youtu.be/dQw4w9WgXcQ", SiteDoLink.Youtube, "youtube.com"),
+                envios = listOf(
+                    ItemDeEnvio("1", "ao vivo no quintal", FaseDoEnvio.Enviando, 0.42f),
+                    ItemDeEnvio("2", "soundcloud.com/uma-faixa", FaseDoEnvio.Baixando),
+                    ItemDeEnvio("3", "ensaio de terça", FaseDoEnvio.Pronto),
+                    ItemDeEnvio("4", "gigante.wav", FaseDoEnvio.Erro, erro = ErroDaApi(413, "arquivo_grande_demais", mapOf("limite" to "50,0 MB"), "x")),
+                ),
+            ),
+            AcoesDaBiblioteca(),
+        )
+    },
+    "SelecaoDoAcervo" to {
+        Column {
+            Box(Modifier.weight(1f)) { AbaBiblioteca(comAcervo, thiago.copy(marcadas = setOf("acervo:1")), EstadoDaBiblioteca(Recorte.Acervo), AcoesDaBiblioteca()) }
+            BarraDeSelecao(1, naPlaylist = false, {}, {}, {}, {}, aoApagar = {})
+        }
+    },
     "BuscarVazio" to { AbaBuscar(demo, Lista(null, null), "nada disso", {}) },
 )
 

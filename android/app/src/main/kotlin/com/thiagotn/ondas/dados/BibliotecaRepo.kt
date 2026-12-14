@@ -152,6 +152,31 @@ class BibliotecaRepo(
     suspend fun remover(id: String, faixas: List<String>): Falha? = escrever { api.mudarItensDaPlaylist(id, MudancaDeItens(remove = faixas)) }
 
     /**
+     * Apaga faixas do acervo, uma a uma, e para na primeira que falhar. Devolve as que saíram e, se
+     * houve, a falha. A faixa leva junto as curtidas e os itens de playlist: a biblioteca é relida.
+     */
+    suspend fun apagarDoAcervo(ids: List<String>): Pair<List<String>, Falha?> {
+        val apagadas = mutableListOf<String>()
+        var falha: Falha? = null
+        for (id in ids) {
+            val r = pedir { api.removerDoAcervo(id) }
+            falha = when {
+                r == null -> Falha.SemRede
+                r.code() == 401 -> { aoExpirar(); Falha.SessaoExpirada }
+                !r.isSuccessful -> Falha.Recusa(erroDe(r, "falha_acervo", "o acervo respondeu ${r.code()}"))
+                else -> null
+            }
+            if (falha != null) break
+            apagadas += id
+        }
+        if (apagadas.isNotEmpty() && falha != Falha.SessaoExpirada) {
+            sincronizar()
+            carregarPlaylists()
+        }
+        return apagadas to falha
+    }
+
+    /**
      * A ordem nova vale na tela na hora e sobe depois de uma pausa: subir uma faixa cinco posições
      * são cinco toques e um pedido. `aoFalhar` é chamado se o servidor não aceitou; a lista volta a
      * ser a dele.

@@ -206,6 +206,29 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
 - **A linha de status só aparece sem rede**, que é quando importa saber o que ainda toca.
 - **Sair da conta não apaga os downloads**, como na PWA: são do aparelho.
 
+## O acervo e o envio
+
+- **Enviar arquivo** (`dados/Envios.kt`, porte de `acervo/upload.ts` e de `app/uploads.ts`): em
+  `--acervo`, `[+ arquivo]` abre o seletor de documentos do sistema (`audio/*`, vários de uma vez).
+  Cada arquivo pede a vaga à API, sobe os bytes direto para o armazenamento (por um cliente HTTP que
+  herda o do app; o pote de cookies só responde ao host da API, então a sessão não viaja), finaliza
+  e é acompanhado de 2 em 2 s até a faixa existir. Sobem um de cada vez; o prazo de acompanhamento é
+  o do core. Uma recusa `envio_nao_permitido` para a fila e relê a sessão.
+- **Faixa por link**: `[+ link]` abre uma folha para colar; e o app aparece no "Compartilhar" do
+  Android para `text/plain`. O texto recebido passa por `acharLink` (porte de `link.ts`, com os
+  vetores do core): se há link de faixa, a pessoa é levada a `--acervo` e um aviso pede confirmação
+  antes de `POST /api/acervo/ingest`; se não há, um recado diz isso. Visitante e conta sem envio
+  recebem o motivo em vez do aviso.
+- **Apagar do acervo**: quando todas as marcadas são faixas que a própria conta enviou, a barra de
+  seleção ganha `[apagar do acervo]`, com pergunta antes. A faixa apagada para de tocar, perde a
+  cópia offline e a biblioteca é relida.
+- **Compartilhar faixa**: o player cheio ganhou curtir, baixar e compartilhar. Compartilhar abre a
+  folha do sistema com o endereço `/t/…` da PWA (`caminhoDaFaixa`, porte de `share.ts`).
+- **O painel só existe para quem pode enviar.** Os outros veem o texto de sempre.
+- **Nada disso foi exercitado contra um armazenamento de verdade.** A API local não tem R2: o
+  caminho inteiro está coberto por testes com servidor falso (`EnviosTest`), e no emulador só se
+  viu a recusa "acervo não configurado" chegar à linha da fila.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -222,10 +245,15 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   simples; a biblioteca de navegação entra se o player e os links de faixa pedirem pilha de telas.
 - **O player ainda não busca uma faixa pública que saiu do em-alta.** Se o marcador aponta para uma
   faixa do Audius que não está mais na lista, a PWA a busca pelo id; o app, por ora, abre sem retomada.
-- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Curtir e baixar
-  já existem nas linhas da lista; compartilhar entra com o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
-- **`--acervo` vazio cita um botão de envio que ainda não há.** O texto é do core; o envio chega na
-  fase 6.
+- **Curtir, baixar e compartilhar não estão na notificação.** Estão nas linhas da lista e no
+  player cheio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
+- **Sem App Links para `/t/…`.** Abrir um link do ondas direto no app exige publicar
+  `/.well-known/assetlinks.json` em produção com a impressão digital da chave de assinatura, que só
+  existe na fase 8; é mudança em `packages/web` e no nginx, que a suíte não cobre.
+- **Sem ajuste de compartilhamento por faixa** (`PATCH /api/acervo/{id}/compartilhamento`): continua
+  só na PWA.
+- **O envio não sobrevive ao fim do processo.** Roda numa corrotina do app, sem WorkManager nem
+  notificação de progresso: fechar o app no meio interrompe o arquivo que subia.
 - **Dentro de uma playlist, a barra das marcadas não oferece `[+ playlist]`.** Com as setas de mover
   não cabe na largura do telefone; para copiar faixas de uma playlist para outra, marque-as fora dela.
 - **O download não usa WorkManager, o índice não está no Room e não há notificação de progresso.**

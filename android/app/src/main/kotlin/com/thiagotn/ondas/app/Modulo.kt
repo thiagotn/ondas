@@ -6,6 +6,7 @@ import com.thiagotn.ondas.dados.AudiusClient
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CacheEmArquivo
 import com.thiagotn.ondas.dados.CatalogoRepo
+import com.thiagotn.ondas.dados.Envios
 import com.thiagotn.ondas.dados.Historico
 import com.thiagotn.ondas.dados.PlayerDoHistorico
 import com.thiagotn.ondas.dados.OndasApi
@@ -13,6 +14,7 @@ import com.thiagotn.ondas.dados.PoteDeCookies
 import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dados.criarApi
+import com.thiagotn.ondas.dominio.podeEnviar
 import com.thiagotn.ondas.offline.OfflineRepo
 import com.thiagotn.ondas.offline.OfflineStore
 import com.thiagotn.ondas.player.ComandosDaSessao
@@ -61,6 +63,12 @@ object Modulo {
 
     @Provides @Singleton
     fun rede(@ApplicationContext contexto: Context) = Rede(contexto)
+
+    @Provides @Singleton
+    fun envios(api: OndasApi, http: OkHttpClient, sessao: SessaoRepo) = Envios(
+        api, http, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+        podeEnviar = { podeEnviar(sessao.estado.value.usuario) }, aoExpirar = sessao::expirou, aoPerderOEnvio = sessao::restaurar,
+    )
 
     @Provides @Singleton
     fun offlineStore(@ApplicationContext contexto: Context, http: OkHttpClient) = OfflineStore(File(contexto.filesDir, "offline"), http)

@@ -108,6 +108,14 @@ class OfflineRepo(private val store: OfflineStore, private val escopo: Coroutine
         }
     }
 
+    /** A faixa deixou de existir (foi apagada do acervo): o arquivo dela sai, sem aviso. */
+    suspend fun esquecer(ids: Collection<String>) {
+        val noAparelho = ids.filter { it in _estado.value.baixadas }
+        if (noAparelho.isEmpty()) return
+        withContext(Dispatchers.IO) { noAparelho.forEach(store::remover) }
+        _estado.update { it.copy(baixadas = it.baixadas - noAparelho.toSet()) }
+    }
+
     /** Apaga tudo o que foi baixado e diz quanto espaço voltou. */
     suspend fun limpar() {
         val antes = _estado.value.bytes

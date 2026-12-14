@@ -42,7 +42,11 @@ const CHECK = argv.includes('--check');
 /** Os módulos do core que este script lê. Nenhum deles importa valor de fora da lista. */
 const MODULOS = ['themes.ts', 'theme/oklab.ts', 'theme/tokens.ts', 'i18n/pt-BR.ts', 'i18n/en.ts', 'i18n/es.ts',
   'i18n/motor.ts', 'access.ts', 'format.ts', 'catalog/demo.ts', 'queue.ts', 'retomada.ts', 'waveform.ts',
-  'historico/marcador.ts', 'historico/fila.ts', 'likes/fila.ts', 'playlists/ordem.ts', 'i18n/index.ts', 'view.ts'];
+  'historico/marcador.ts', 'historico/fila.ts', 'likes/fila.ts', 'playlists/ordem.ts', 'i18n/index.ts', 'view.ts', 'share.ts', 'link.ts', 'catalog/acervo.ts', 'acervo/upload.ts'];
+
+// Módulo que o Node não consegue ler só tirando os tipos (usa `constructor(public x)`), e do qual
+// só o nome de uma classe é importado por quem interessa aqui: entra um substituto no lugar.
+const SUBSTITUTOS = { 'catalog/acervo.ts': 'export class AcervoError extends Error {}\n' };
 
 async function carregarCore() {
   const tmp = mkdtempSync(join(tmpdir(), 'ondas-android-sync-'));
@@ -51,15 +55,15 @@ async function carregarCore() {
     for (const m of MODULOS) {
       const destino = join(tmp, m.replace(/\.ts$/, '.js'));
       mkdirSync(dirname(destino), { recursive: true });
-      writeFileSync(destino, stripTypeScriptTypes(readFileSync(join(CORE, m), 'utf8')));
+      writeFileSync(destino, SUBSTITUTOS[m] ?? stripTypeScriptTypes(readFileSync(join(CORE, m), 'utf8')));
     }
     const importar = (m) => import(pathToFileURL(join(tmp, m)).href);
-    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao] = await Promise.all(
+    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida] = await Promise.all(
       ['themes.js', 'theme/tokens.js', 'i18n/pt-BR.js', 'i18n/en.js', 'i18n/es.js', 'access.js', 'format.js', 'catalog/demo.js',
         'queue.js', 'retomada.js', 'waveform.js', 'historico/marcador.js',
-        'historico/fila.js', 'likes/fila.js', 'playlists/ordem.js', 'view.js'].map(importar),
+        'historico/fila.js', 'likes/fila.js', 'playlists/ordem.js', 'view.js', 'share.js', 'link.js', 'acervo/upload.js'].map(importar),
     );
-    return { acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
+    return { acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
       catalogos: { 'pt-BR': pt.PT_BR, en: en.EN, es: es.ES } };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -78,7 +82,7 @@ function temasJson({ THEMES, PADRAO, resolver }) {
  * escolhidas aqui; as saídas são as que o core dá HOJE. O teste `CasosDoCoreTest` roda as mesmas
  * entradas no porte e exige as mesmas saídas.
  */
-function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao }) {
+function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida }) {
   const generos = ['Electronic', 'Hip-Hop/Rap', 'Lo-Fi', 'Música Brasileira', 'R&B/Soul', '', null, 'Drum & Bass', 'ambient', 'Pós-Punk 80'];
   const tempos = [0, 1, 59, 60, 61, 84, 363, 3599, 3600, 7325, 12.9, -5];
   const faixa = (premium) => ({ id: 'x', title: '', artist: '', genre: '', dur: 0, art: '', stream: '', ...(premium === null ? {} : { premium }) });
@@ -152,6 +156,32 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
       buffers.push({ logado, fila: lista, de, baixadas: guardadas, saida: fila.prefetchTarget(ctx, de) });
     }
   }
+  // ── link de música e endereço de faixa ──
+  const PROPRIO = 'music.thiagotn.com';
+  const comLink = [
+    'olha isso https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s, que som!', 'https://youtu.be/dQw4w9WgXcQ', 'https://youtu.be/curto',
+    'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1', 'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/playlist?list=PL123',
+    'https://www.youtube.com/@canal', 'https://m.youtube.com/live/dQw4w9WgXcQ?feature=share', 'HTTPS://YOUTU.BE/dQw4w9WgXcQ',
+    'https://soundcloud.com/artista/uma-faixa', 'https://soundcloud.com/artista/sets', 'https://soundcloud.com/artista', 'https://soundcloud.com/artista/sets/album',
+    'https://on.soundcloud.com/AbCdEf', 'https://on.soundcloud.com/a/b', 'https://exemplo.com/audio/minha%20faixa.MP3?x=1', '(https://exemplo.com/a.flac).',
+    'https://exemplo.com/pagina.html', 'sem link nenhum', '', 'ftp://exemplo.com/a.mp3', 'https://music.thiagotn.com/t/artista-faixa-AbC123',
+    'https://music.thiagotn.com/arquivo.ogg', 'http://[::1', 'veja "https://youtu.be/dQw4w9WgXcQ" e https://soundcloud.com/a/b',
+  ];
+  const links = comLink.map((texto) => { const saida = elo.acharLink(texto, PROPRIO); return { texto, saida, rotulo: saida ? elo.rotuloDoLink(saida) : null }; });
+  const paraSlug = ['Maré Baixa', '  Céu de Sódio!!  ', '', '日本語', 'a'.repeat(70), 'um-dois_três   QUATRO', 'palavra '.repeat(12)];
+  const paraCaminho = [
+    { id: 'AbC123', title: 'Neon na Chuva', artist: 'Kaio Ruas' }, { id: 'acervo:0F8FAD5B-D9CB-469F-A165-70867728950E', title: 'x', artist: 'y' },
+    { id: 'zz9', title: '', artist: '' }, { id: '3f2a', title: 'do acervo sem prefixo', artist: 'a', source: 'acervo' },
+  ];
+  const caminhos = ['/t/kaio-ruas-neon-na-chuva-AbC123', '/t/_0f8fad5bd9cb469fa16570867728950e', '/t/AbC123/', '/t/', '/t/a/b', '/x/AbC123', '/t/_curto', '/t/so-um-!!'];
+  const elos = {
+    proprio: PROPRIO, links,
+    slug: paraSlug.map((entrada) => ({ entrada, saida: partilha.slugify(entrada) })),
+    caminho: paraCaminho.map((f) => ({ id: f.id, titulo: f.title, artista: f.artist, acervo: f.source === 'acervo', saida: partilha.trackPath(f) })),
+    titulo: ['01 - Minha_Faixa.mp3', 'C:\\Users\\x\\Música\\ao  vivo.FLAC', '/sdcard/Download/sem extensao', 'arquivo.tar.gz', '.mp3', 'nome.comextensaolonga'].map((entrada) => ({ entrada, saida: subida.tituloDoArquivo(entrada) })),
+    prazo: [0, 1, 60 * 1024 * 1024, 60 * 1024 * 1024 + 1, 200 * 1024 * 1024, 5 * 1024 * 1024 * 1024].map((entrada) => ({ entrada, saida: subida.prazoDeAcompanhamento(entrada) })),
+    lerCaminho: caminhos.map((entrada) => ({ entrada, saida: partilha.parseTrackPath(entrada) })),
+  };
   // ── biblioteca ──
   const roteiros = [[], [['a', true]], [['a', true], ['a', false]], [['a', true], ['b', true], ['a', true]], [['a', false], ['b', true], ['c', false], ['b', false]]];
   const filasDeCurtidas = roteiros.map((ops) => ({ ops: ops.map(([id, curtir]) => ({ id, curtir })), saida: ops.reduce((f, [id, c]) => curtidas.enfileirar(f, id, c), curtidas.FILA_VAZIA) }));
@@ -188,6 +218,7 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
     logado: { recortes: visao.visibleLibrarySegments({ name: 'a' }), padrao: visao.defaultLibrarySegment({ name: 'a' }) },
   };
   return JSON.stringify({
+    elos,
     curtidasEnfileirar: filasDeCurtidas,
     curtidasAplicar: aplicacoes,
     curtidasSobra: sobras,
