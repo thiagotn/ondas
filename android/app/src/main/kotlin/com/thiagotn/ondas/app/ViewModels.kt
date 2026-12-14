@@ -5,7 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.R
+import android.net.Uri
+import com.thiagotn.ondas.dados.AparenciaRepo
 import com.thiagotn.ondas.dados.ArquivoParaEnviar
+import com.thiagotn.ondas.dados.ImagemDeFundo
+import com.thiagotn.ondas.dominio.OPACIDADE_AO_ENVIAR
+import com.thiagotn.ondas.dominio.OPACIDADE_MAX
+import com.thiagotn.ondas.dominio.Prefs
+import com.thiagotn.ondas.dominio.Uso
 import com.thiagotn.ondas.dados.Envios
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CatalogoRepo
@@ -72,6 +79,8 @@ class AppViewModel @Inject constructor(
     private val bibliotecaRepo: BibliotecaRepo,
     private val offlineRepo: OfflineRepo,
     private val envios: Envios,
+    private val aparenciaRepo: AparenciaRepo,
+    private val imagemDeFundo: ImagemDeFundo,
     rede: Rede,
 ) : ViewModel() {
     val sessao = sessaoRepo.estado
@@ -89,8 +98,20 @@ class AppViewModel @Inject constructor(
     /** O que a tela diz de passagem: o que deu certo, o que não deu e por quê. */
     val recados: SharedFlow<Recado> = _recados.asSharedFlow()
 
-    /** `null` até o disco responder: a primeira tela já nasce no tema da pessoa. */
-    val tema: StateFlow<String?> = prefs.tema.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** O que foi escolhido de aparência. `null` até o disco responder: a primeira tela já nasce no tema da pessoa. */
+    val aparencia: StateFlow<Prefs?> = aparenciaRepo.escolhas
+
+    /** O idioma trocou: a Activity nasce de novo para os textos mudarem. */
+    val idiomaMudou = aparenciaRepo.idiomaMudou
+
+    /** A imagem de fundo deste aparelho; a versão é `0` quando não há. */
+    val arquivoDoFundo = imagemDeFundo.arquivo
+    val versaoDoFundo = imagemDeFundo.versao
+
+    private val _uso = MutableStateFlow<Uso?>(null)
+
+    /** Quanto do acervo a conta ocupa. `null` enquanto o servidor não respondeu. */
+    val uso: StateFlow<Uso?> = _uso.asStateFlow()
 
     private val _catalogo = MutableStateFlow(EstadoDoCatalogo())
     val catalogo: StateFlow<EstadoDoCatalogo> = _catalogo.asStateFlow()
@@ -99,9 +120,13 @@ class AppViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { sessaoRepo.restaurar() }
-        // O catálogo depende de quem pergunta (acervo da conta, catálogo público ligado ou não).
+        viewModelScope.launch { aparenciaRepo.iniciar() }
+        // O uso do acervo é de uma conta: outra que entre não vê o número da anterior.
+        viewModelScope.launch { sessaoRepo.estado.map { it.usuario?.email }.distinctUntilChanged().collect { _uso.value = null } }
+        // O catálogo depende de quem pergunta (acervo da conta, catálogo público ligado ou não); renomear a
+        // conta ou trocar o tema dela muda o usuário, mas não a lista.
         viewModelScope.launch {
-            sessaoRepo.estado.filter { it.restaurada && !it.pedeLogin }.map { it.usuario }.distinctUntilChanged().collectLatest {
+            sessaoRepo.estado.filter { it.restaurada && !it.pedeLogin }.map { it.usuario?.let { u -> listOf(u.email ?: u.nome, u.publico, u.podeEnviar) } }.distinctUntilChanged().collectLatest {
                 _catalogo.value = EstadoDoCatalogo()
                 _ouvidas.value = emptyList()
                 carregar()
@@ -296,8 +321,63 @@ class AppViewModel @Inject constructor(
         bibliotecaRepo.mover(playlist.id, nova) { falha -> _recados.tryEmit(recadoDa(falha, R.string.semRede_ordemNaoSalva)) }
     }
 
-    fun mudarTema(id: String) {
-        viewModelScope.launch { prefs.gravarTema(id) }
+    // ── aparência ──
+
+    fun mudarTema(id: String) = aparenciaRepo.mudar(Prefs(tema = id))
+
+    fun mudarAparencia(mudanca: Prefs) = aparenciaRepo.mudar(mudanca)
+
+    /** A imagem escolhida vira o fundo; se ele estava opaco, ganha a transparência que a deixa aparecer. */
+    fun escolherImagemDeFundo(uri: Uri) {
+        viewModelScope.launch {
+            if (!imagemDeFundo.guardar(uri)) return@launch _recados.emit(Recado.Frase(R.string.toast_falhaLerImagem))
+            val opaco = (aparencia.value?.opacity ?: OPACIDADE_MAX) >= OPACIDADE_MAX
+            aparenciaRepo.mudar(Prefs(wall = "imagem", opacity = if (opaco) OPACIDADE_AO_ENVIAR else null))
+        }
+    }
+
+    // ── a conta administrando a si mesma ──
+
+    fun carregarUso() {
+        viewModelScope.launch { _uso.value = sessaoRepo.uso() }
+    }
+
+    /** Uma escrita na conta: `aoTerminar(null)` se deu certo, ou com o erro, que a folha mostra junto ao campo. */
+    private fun naConta(feito: Recado?, aoTerminar: (Throwable?) -> Unit, acao: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                acao()
+                feito?.let { _recados.emit(it) }
+                aoTerminar(null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aoTerminar(e)
+            }
+        }
+    }
+
+    fun renomearConta(nome: String, aoTerminar: (Throwable?) -> Unit) =
+        naConta(Recado.Frase(R.string.toast_nomeSalvo), aoTerminar) { sessaoRepo.renomear(nome) }
+
+    fun trocarSenha(atual: String, nova: String, aoTerminar: (Throwable?) -> Unit) =
+        naConta(Recado.Frase(R.string.toast_senhaTrocada), aoTerminar) { sessaoRepo.trocarSenha(atual, nova) }
+
+    /** Não tem volta. Os downloads ficam, como ao sair: são do aparelho. */
+    fun apagarConta(senha: String, aoTerminar: (Throwable?) -> Unit) = naConta(null, aoTerminar) { sessaoRepo.apagarConta(senha) }
+
+    /** Liga ou desliga o catálogo público na lista. Primeiro o servidor: se falha, a lista não muda sozinha. */
+    fun alternarCatalogoPublico() {
+        val usuario = sessao.value.usuario ?: return
+        viewModelScope.launch {
+            try {
+                sessaoRepo.definirPublico(usuario.publico == false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _recados.emit(Recado.Frase(R.string.toast_falhaCatalogo))
+            }
+        }
     }
 
     fun sair() {

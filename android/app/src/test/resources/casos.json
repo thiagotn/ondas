@@ -323,6 +323,304 @@
       }
     ]
   },
+  "prefs": {
+    "limites": {
+      "opacidadeMin": 0.3,
+      "opacidadeMax": 1,
+      "desfoqueMax": 40,
+      "opacidadeAoEnviar": 0.8
+    },
+    "ler": [
+      {
+        "entrada": null,
+        "saida": {}
+      },
+      {
+        "entrada": "texto",
+        "saida": {}
+      },
+      {
+        "entrada": {},
+        "saida": {}
+      },
+      {
+        "entrada": {
+          "tema": "dracula",
+          "idioma": "en",
+          "opacity": 0.55,
+          "blur": 12,
+          "wall": "imagem"
+        },
+        "saida": {
+          "tema": "dracula",
+          "idioma": "en",
+          "opacity": 0.55,
+          "blur": 12,
+          "wall": "imagem"
+        }
+      },
+      {
+        "entrada": {
+          "tema": "tema-que-nao-existe",
+          "idioma": "fr",
+          "wall": "video"
+        },
+        "saida": {}
+      },
+      {
+        "entrada": {
+          "opacity": 0.5499999999999999,
+          "blur": 12.6
+        },
+        "saida": {
+          "opacity": 0.55,
+          "blur": 13
+        }
+      },
+      {
+        "entrada": {
+          "opacity": 0.1,
+          "blur": -3
+        },
+        "saida": {
+          "opacity": 0.3,
+          "blur": 0
+        }
+      },
+      {
+        "entrada": {
+          "opacity": 7,
+          "blur": 900
+        },
+        "saida": {
+          "opacity": 1,
+          "blur": 40
+        }
+      },
+      {
+        "entrada": {
+          "opacity": "0.5",
+          "blur": null,
+          "tema": 3
+        },
+        "saida": {}
+      },
+      {
+        "entrada": {
+          "tema": "github-light",
+          "extra": true
+        },
+        "saida": {
+          "tema": "github-light"
+        }
+      },
+      {
+        "entrada": {
+          "opacity": 0.3
+        },
+        "saida": {
+          "opacity": 0.3
+        }
+      },
+      {
+        "entrada": {
+          "blur": 0,
+          "wall": "nenhum"
+        },
+        "saida": {
+          "blur": 0,
+          "wall": "nenhum"
+        }
+      },
+      {
+        "entrada": {
+          "idioma": "pt-BR",
+          "wall": "capa"
+        },
+        "saida": {
+          "idioma": "pt-BR",
+          "wall": "capa"
+        }
+      }
+    ],
+    "decidir": [
+      {
+        "conta": null,
+        "local": {
+          "tema": "dracula"
+        },
+        "pendente": {
+          "tema": "nord"
+        },
+        "adotado": false,
+        "saida": {
+          "subir": {},
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {},
+        "local": {},
+        "pendente": {},
+        "adotado": false,
+        "saida": {
+          "subir": {},
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {},
+        "local": {
+          "tema": "dracula",
+          "idioma": "en",
+          "opacity": 0.8
+        },
+        "pendente": {},
+        "adotado": false,
+        "saida": {
+          "subir": {
+            "tema": "dracula",
+            "idioma": "en",
+            "opacity": 0.8
+          },
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {},
+        "local": {
+          "tema": "dracula",
+          "idioma": "en"
+        },
+        "pendente": {},
+        "adotado": true,
+        "saida": {
+          "subir": {},
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {
+          "tema": "nord",
+          "blur": 10
+        },
+        "local": {
+          "tema": "dracula",
+          "blur": 10
+        },
+        "pendente": {},
+        "adotado": false,
+        "saida": {
+          "subir": {},
+          "aplicar": {
+            "tema": "nord"
+          }
+        }
+      },
+      {
+        "conta": {
+          "tema": "nord"
+        },
+        "local": {
+          "tema": "dracula",
+          "wall": "nenhum"
+        },
+        "pendente": {
+          "tema": "github-light"
+        },
+        "adotado": true,
+        "saida": {
+          "subir": {
+            "tema": "github-light"
+          },
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {
+          "tema": "nord",
+          "idioma": "es",
+          "opacity": 0.6,
+          "blur": 4,
+          "wall": "imagem"
+        },
+        "local": {},
+        "pendente": {},
+        "adotado": true,
+        "saida": {
+          "subir": {},
+          "aplicar": {
+            "tema": "nord",
+            "idioma": "es",
+            "opacity": 0.6,
+            "blur": 4,
+            "wall": "imagem"
+          }
+        }
+      },
+      {
+        "conta": {
+          "tema": "nord"
+        },
+        "local": {
+          "tema": "nord"
+        },
+        "pendente": {
+          "opacity": 0.5
+        },
+        "adotado": false,
+        "saida": {
+          "subir": {
+            "opacity": 0.5
+          },
+          "aplicar": {}
+        }
+      },
+      {
+        "conta": {
+          "tema": "tema-de-outra-versao"
+        },
+        "local": {
+          "tema": "dracula"
+        },
+        "pendente": {},
+        "adotado": false,
+        "saida": {
+          "subir": {
+            "tema": "dracula"
+          },
+          "aplicar": {}
+        }
+      }
+    ],
+    "wall": [
+      {
+        "wall": "capa",
+        "img": "",
+        "saida": "capa"
+      },
+      {
+        "wall": "imagem",
+        "img": "",
+        "saida": "capa"
+      },
+      {
+        "wall": "imagem",
+        "img": "x",
+        "saida": "imagem"
+      },
+      {
+        "wall": "nenhum",
+        "img": "",
+        "saida": "nenhum"
+      },
+      {
+        "wall": "nenhum",
+        "img": "x",
+        "saida": "nenhum"
+      }
+    ]
+  },
   "curtidasEnfileirar": [
     {
       "ops": [],

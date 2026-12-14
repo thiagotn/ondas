@@ -229,6 +229,29 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   caminho inteiro está coberto por testes com servidor falso (`EnviosTest`), e no emulador só se
   viu a recusa "acervo não configurado" chegar à linha da fila.
 
+## Conta, aparência e o resto
+
+- **A conta administra a si mesma** (`ondas whoami`): renomear, trocar a senha, apagar a conta
+  (pede a senha de novo), ligar e desligar o catálogo público, e a linha do acervo com o que a
+  conta ocupa contra a cota do plano. Cada uma das três primeiras abre a sua folha; a recusa do
+  servidor aparece junto ao campo, no idioma do app. O uso é pedido só quando a folha abre.
+- **A aparência segue a conta** (`dados/Aparencia.kt`, porte de `app/prefs.ts`): tema, idioma,
+  opacidade, desfoque e modo do fundo. `decidirPrefs` e `lePrefs` são portes testados contra
+  vetores do core. O aparelho guarda só o que foi escolhido nele e uma fila do que ainda não subiu;
+  a subida espera 800 ms depois do gesto, e a fila sobe de novo quando a rede volta. Visitante muda
+  só o aparelho. A fila de quem saiu é descartada, para não subir na próxima conta.
+- **Fundo** (`ondas +list-themes`): `--opacity`, `--blur` e `--wallpaper` no pé do seletor de
+  temas. A capa é a da faixa que toca; a imagem escolhida no seletor de fotos do sistema é reduzida
+  (lado maior de até 1280 px) e fica só no aparelho.
+- **Idioma por app**: escolhido em `ondas --about` → `[idioma]`, guardado num arquivo de leitura
+  imediata e aplicado em `attachBaseContext`; a Activity nasce de novo ao trocar. Sem escolha, vale
+  o do sistema.
+- **Sobre e gestos**: a marca na barra de cima abre `ondas --about` (versão do app, reportar bug,
+  gestos, idioma; em debug, a vitrine).
+- **Depois de uma queda**, a abertura seguinte mostra o `Desastre` com o resumo do erro e segue
+  quando a pessoa toca em continuar.
+- **Escala de fonte** limitada a 130% na Activity, como pede o design system.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -247,6 +270,17 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   faixa do Audius que não está mais na lista, a PWA a busca pelo id; o app, por ora, abre sem retomada.
 - **Curtir, baixar e compartilhar não estão na notificação.** Estão nas linhas da lista e no
   player cheio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
+- **A opacidade não desce de 0,60 no telefone.** A PWA vai até 0,30; aqui o texto fica sobre a
+  imagem sem os painéis translúcidos do navegador, e o design system pede o piso. Uma conta com
+  menos que isso é mostrada no piso, sem que o valor dela seja reescrito.
+- **Sem o degradê de reserva do fundo.** Sem capa à mão (catálogo demo), não há fundo.
+- **Antes do Android 12 o desfoque é aproximado**: não há desfoque de camada, então a imagem é
+  carregada pequena e esticada. Não foi visto num aparelho antigo.
+- **O idioma não aparece nos ajustes do sistema** ("idioma por app" do Android 13+): a escolha é só
+  dentro do app. A notificação de mídia continua no idioma do sistema.
+- **O sobre ainda não tem notas de versão**: o app ganha as suas na fase 8; até lá o link é o de
+  reportar bug.
+- **Apagar a conta não apaga os downloads**, como sair: são do aparelho.
 - **Sem App Links para `/t/…`.** Abrir um link do ondas direto no app exige publicar
   `/.well-known/assetlinks.json` em produção com a impressão digital da chave de assinatura, que só
   existe na fase 8; é mudança em `packages/web` e no nginx, que a suíte não cobre.

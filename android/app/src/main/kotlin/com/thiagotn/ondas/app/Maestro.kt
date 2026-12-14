@@ -1,5 +1,6 @@
 package com.thiagotn.ondas.app
 
+import com.thiagotn.ondas.dados.AparenciaRepo
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.Historico
 import com.thiagotn.ondas.dados.Preferencias
@@ -32,6 +33,7 @@ class Maestro @Inject constructor(
     private val rede: Rede,
     private val offline: OfflineRepo,
     private val prefs: Preferencias,
+    private val aparencia: AparenciaRepo,
 ) {
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -43,10 +45,13 @@ class Maestro @Inject constructor(
                 if (quem == null) player.encerrar()
                 // Curtidas e playlists são da conta: quem sai as leva, quem entra as traz.
                 escopo.launch { biblioteca.iniciar() }
+                // A aparência segue a conta: quem entra traz o tema, o idioma e o fundo que escolheu em outro aparelho.
+                escopo.launch { aparencia.aoChegarSessao(sessao.estado.value.usuario) }
                 historico.iniciar()
             }
         }
         escopo.launch { offline.iniciar() }
+        escopo.launch { aparencia.iniciar() }
         // O smart buffer: cada faixa que começa a tocar deixa a próxima guardada no aparelho.
         escopo.launch {
             player.estado.map { if (it.tocando) it.curId else null }.distinctUntilChanged().filterNotNull().collect {
@@ -58,6 +63,7 @@ class Maestro @Inject constructor(
             player.aoVoltarARede()
             escopo.launch { historico.subirPendente() }
             escopo.launch { biblioteca.sincronizar() }
+            escopo.launch { aparencia.subirPendente() }
         }
     }
 

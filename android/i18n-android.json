@@ -39,5 +39,10 @@
     "pt-BR": "toque para escolher · deslize para baixo para fechar",
     "en": "tap to choose · swipe down to close",
     "es": "toca para elegir · desliza hacia abajo para cerrar"
+  },
+  "sobre.texto1": {
+    "pt-BR": "ondas é um player de música com estética de terminal — a onda quebra, a lista é a tela, e tudo se faz com o polegar.",
+    "en": "ondas is a music player with a terminal aesthetic — the wave breaks, the list is the screen, and everything is done with your thumb.",
+    "es": "ondas es un reproductor de música con estética de terminal — la ola rompe, la lista es la pantalla, y todo se hace con el pulgar."
   }
 }

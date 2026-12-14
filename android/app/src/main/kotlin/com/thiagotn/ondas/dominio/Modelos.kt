@@ -35,7 +35,15 @@ data class Usuario(
     /** `false` = só o acervo, sem o catálogo público. */
     val publico: Boolean? = null,
     val podeEnviar: Boolean? = null,
+    /** A aparência que segue a conta. `null` = o servidor é de antes das preferências (ou o espelho é antigo). */
+    val prefs: Prefs? = null,
 )
+
+/** Quanto do acervo a conta ocupa, contra o que o plano dela dá. `bloqueia`: passar da cota recusa faixa nova. */
+@Serializable
+data class Uso(val usadoBytes: Long = 0, val cotaBytes: Long = 0, val bloqueia: Boolean = false) {
+    val acima: Boolean get() = usadoBytes > cotaBytes
+}
 
 enum class Fonte { Audius, Cache, DemoOffline, Demo, Acervo }
 

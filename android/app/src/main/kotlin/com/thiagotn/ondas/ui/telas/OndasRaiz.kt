@@ -2,10 +2,14 @@ package com.thiagotn.ondas.ui.telas
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +34,10 @@ import com.thiagotn.ondas.app.CadastroViewModel
 import com.thiagotn.ondas.app.LoginViewModel
 import com.thiagotn.ondas.app.Recado
 import com.thiagotn.ondas.dados.ArquivoDoAparelho
+import com.thiagotn.ondas.dados.idiomaEmUso
+import com.thiagotn.ondas.dominio.OPACIDADE_MAX
+import com.thiagotn.ondas.dominio.Prefs
+import com.thiagotn.ondas.dominio.SENHA_MINIMA
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.enderecoDaFaixa
@@ -45,7 +53,15 @@ import com.thiagotn.ondas.dominio.podeBaixar
 import com.thiagotn.ondas.offline.AvisoDoDownload
 import com.thiagotn.ondas.player.Aviso
 import com.thiagotn.ondas.ui.componentes.AcaoDoTopo
+import com.thiagotn.ondas.ui.componentes.AboutSheet
 import com.thiagotn.ondas.ui.componentes.AccountSheet
+import com.thiagotn.ondas.ui.componentes.GesturesSheet
+import com.thiagotn.ondas.ui.componentes.LangPicker
+import com.thiagotn.ondas.ui.componentes.Link
+import com.thiagotn.ondas.ui.componentes.OpcaoDeIdioma
+import com.thiagotn.ondas.ui.componentes.TomDoLink
+import com.thiagotn.ondas.ui.componentes.Wallpaper
+import com.thiagotn.ondas.ui.tema.Espaco
 import com.thiagotn.ondas.ui.componentes.BottomNav
 import com.thiagotn.ondas.ui.componentes.Destino
 import com.thiagotn.ondas.ui.componentes.Gate
@@ -64,7 +80,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
 
-private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear, Colar, Apagar }
+private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear, Colar, Apagar, Sobre, Gestos, Idioma, RenomearConta, Senha, ApagarConta }
+
+private const val BUGS = "https://github.com/thiagotn/ondas/issues/new/choose"
+private const val AUTOR = "thiagotn"
+
+/** Os três idiomas do app, cada um com o nome na própria língua. */
+private val IDIOMAS_DO_APP = listOf(OpcaoDeIdioma("pt-BR", "português (brasil)"), OpcaoDeIdioma("en", "english"), OpcaoDeIdioma("es", "español"))
 
 /**
  * O app inteiro abaixo do tema: abertura enquanto a sessão não é conhecida, a porta (login ou
@@ -117,6 +139,9 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     val offline by app.offline.collectAsStateWithLifecycle()
     val online by app.online.collectAsStateWithLifecycle()
     val buffer by app.buffer.collectAsStateWithLifecycle()
+    val aparencia by app.aparencia.collectAsStateWithLifecycle()
+    val versaoDoFundo by app.versaoDoFundo.collectAsStateWithLifecycle()
+    val uso by app.uso.collectAsStateWithLifecycle()
     // Visitante tocou em baixar: a tela explica que download é da conta.
     var semDownload by remember { mutableStateOf<Faixa?>(null) }
     var recorte by rememberSaveable { mutableStateOf(recortePadrao(usuario)) }
@@ -127,6 +152,7 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     val linkRecebido by app.linkRecebido.collectAsStateWithLifecycle()
     val bib = EstadoDaBiblioteca(recorte, biblioteca.playlists, abertaId, ouvidas, itensDeEnvio, linkRecebido)
     val contexto = LocalContext.current
+    val escolherImagem = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let(app::escolherImagemDeFundo) }
     val escolherArquivos = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { escolhidos ->
         if (escolhidos.isNotEmpty()) app.enviar(escolhidos.map { ArquivoDoAparelho(contexto.applicationContext, it) })
     }
@@ -226,10 +252,14 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
         if (genero != GENERO_TODOS && catalogo.catalogo?.faixas?.none { it.genero == genero } == true) genero = GENERO_TODOS
     }
 
-    Box(Modifier.fillMaxSize().background(Ondas.cores.bg)) {
+    val prefs = aparencia ?: Prefs()
+    // A capa do fundo é a da faixa que toca; sem nada tocando, a primeira da lista que tiver uma.
+    val capaDoFundo = tocando.faixa?.capa?.takeIf { it.isNotEmpty() } ?: catalogo.catalogo?.faixas?.firstOrNull { it.capa.isNotEmpty() }?.capa
+    Wallpaper(imagemDoFundo(prefs, app.arquivoDoFundo, versaoDoFundo, capaDoFundo), (prefs.opacity ?: OPACIDADE_MAX).toFloat()) {
+    Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TopBar(
-                "ondas — ${caminhos[aba]}", stringResource(R.string.atalho_sobre), { if (BuildConfig.DEBUG) aoAbrirVitrine() },
+                "ondas — ${caminhos[aba]}", stringResource(R.string.atalho_sobre), { folha = Folha.Sobre },
                 listOf(
                     AcaoDoTopo(Icones.Palette, stringResource(R.string.atalho_temas)) { folha = Folha.Temas },
                     AcaoDoTopo(Icones.User, stringResource(R.string.atalho_conta)) { if (usuario == null) app.sair() else folha = Folha.Conta },
@@ -287,10 +317,68 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
             PlayerCheio(tocando, acoes, offline, curtida = tocando.curId in biblioteca.curtidas) { cheio = false }
         }
         when (folha) {
-            Folha.Temas -> ThemePicker("ondas +list-themes", stringResource(R.string.atalho_temas), TEMAS, temaId, app::mudarTema, { folha = null })
-            Folha.Conta -> AccountSheet("ondas whoami", stringResource(R.string.conta_conta), { folha = null }) {
-                ConteudoDaConta(usuario, buffer, offline, app::alternarBuffer, app::limparDownloads) { folha = null; app.sair() }
+            Folha.Temas -> ThemePicker("ondas +list-themes", stringResource(R.string.atalho_temas), TEMAS, temaId, app::mudarTema, { folha = null }) {
+                AjustesDoFundo(prefs, versaoDoFundo != 0L, app::mudarAparencia) {
+                    escolherImagem.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
             }
+            Folha.Conta -> AccountSheet("ondas whoami", stringResource(R.string.conta_conta), { folha = null }) {
+                // O uso é uma soma no servidor: só é pedido quando alguém abre esta folha.
+                LaunchedEffect(Unit) { app.carregarUso() }
+                ConteudoDaConta(
+                    usuario, uso, buffer, offline,
+                    AcoesDaConta(
+                        renomear = { folha = Folha.RenomearConta }, trocarSenha = { folha = Folha.Senha }, apagar = { folha = Folha.ApagarConta },
+                        alternarCatalogo = app::alternarCatalogoPublico, alternarBuffer = app::alternarBuffer, limparDownloads = app::limparDownloads,
+                        sair = { folha = null; app.sair() },
+                    ),
+                )
+            }
+            Folha.RenomearConta -> FolhaDeCampos(
+                "ondas whoami --rename", stringResource(R.string.conta_renomear),
+                listOf(Campo("name:", stringResource(R.string.conta_nomeNovo), usuario?.nome.orEmpty())), stringResource(R.string.conta_salvar),
+                aoConfirmar = { v, fim -> app.renomearConta(v[0], fim) }, aoFechar = { folha = Folha.Conta }, senha = false,
+            )
+            Folha.Senha -> FolhaDeCampos(
+                "ondas passwd", stringResource(R.string.conta_trocarSenha),
+                listOf(Campo("old:", stringResource(R.string.conta_senhaAtual)), Campo("new:", stringResource(R.string.conta_senhaNova, SENHA_MINIMA.toString()))),
+                stringResource(R.string.conta_salvar),
+                aoConfirmar = { v, fim -> app.trocarSenha(v[0], v[1], fim) }, aoFechar = { folha = Folha.Conta },
+                valido = { v -> v[0].isNotEmpty() && v[1].length >= SENHA_MINIMA },
+            )
+            // Se deu certo não há para onde voltar: a sessão acabou e a tela é a de login.
+            Folha.ApagarConta -> FolhaDeCampos(
+                "ondas whoami --delete", stringResource(R.string.conta_apagarConta),
+                listOf(Campo("pass:", stringResource(R.string.conta_apagarSenha))), stringResource(R.string.conta_apagarDeVez),
+                aoConfirmar = { v, fim -> app.apagarConta(v[0], fim) }, aoFechar = { folha = Folha.Conta },
+                aviso = stringResource(R.string.conta_apagarAviso),
+            )
+            Folha.Sobre -> AboutSheet(
+                "ondas --about", stringResource(R.string.atalho_sobre),
+                stringResource(R.string.sobre_texto1) + "\n\n" + stringResource(R.string.sobre_texto2, AUTOR),
+                stringResource(R.string.sobre_versaoDoApp, BuildConfig.VERSION_NAME),
+                stringResource(R.string.sobre_reportar), { contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BUGS))) }, { folha = null },
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e16)) {
+                    Link(stringResource(R.string.sobre_gestos), { folha = Folha.Gestos })
+                    Link(stringResource(R.string.sobre_idioma), { folha = Folha.Idioma })
+                    if (BuildConfig.DEBUG) Link("[vitrine]", { folha = null; aoAbrirVitrine() }, tom = TomDoLink.Quieto)
+                }
+            }
+            Folha.Gestos -> GesturesSheet(
+                "ondas --help", stringResource(R.string.sobre_gestos),
+                listOf(
+                    R.string.gesto_toque to R.string.gesto_toque_faz, R.string.gesto_segurar to R.string.gesto_segurar_faz,
+                    R.string.gesto_onda to R.string.gesto_onda_faz, R.string.gesto_mini_lados to R.string.gesto_mini_lados_faz,
+                    R.string.gesto_mini_cima to R.string.gesto_mini_cima_faz, R.string.gesto_folha to R.string.gesto_folha_faz,
+                    R.string.gesto_aba to R.string.gesto_aba_faz, R.string.gesto_voltar to R.string.gesto_voltar_faz,
+                ).map { (gesto, faz) -> stringResource(gesto) to stringResource(faz) },
+                { folha = Folha.Sobre },
+            )
+            Folha.Idioma -> LangPicker(
+                "ondas +list-langs", stringResource(R.string.atalho_idiomas), IDIOMAS_DO_APP, contexto.idiomaEmUso(),
+                aoEscolher = { codigo -> folha = null; app.mudarAparencia(Prefs(idioma = codigo)) }, aoFechar = { folha = Folha.Sobre },
+            )
             Folha.Escolher -> PlaylistPicker(
                 "ondas playlist --add", stringResource(R.string.atalho_porNaPlaylist),
                 biblioteca.playlists.map { OpcaoDePlaylist(it.id, it.nome, plural(R.string.playlist_faixas__one, R.string.playlist_faixas__other, it.itens.size)) },
@@ -340,5 +428,6 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 aoEntrar = { barrada = null; app.sair() }, aoFechar = { barrada = null },
             )
         }
+    }
     }
 }

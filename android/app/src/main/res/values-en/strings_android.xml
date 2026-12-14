@@ -8,4 +8,28 @@
     <string name="controle_tocar" formatted="false">play</string>
     <string name="controle_proxima" formatted="false">next</string>
     <string name="controle_fechar" formatted="false">[close]</string>
+    <!-- Sobre, gestos, o aviso depois de uma queda e a conta. -->
+    <string name="sobre_versaoDoApp">v%1$s · android</string>
+    <string name="sobre_gestos" formatted="false">[gestures]</string>
+    <string name="sobre_idioma" formatted="false">[language]</string>
+    <string name="gesto_toque" formatted="false">tap</string>
+    <string name="gesto_toque_faz" formatted="false">play the track</string>
+    <string name="gesto_segurar" formatted="false">press and hold</string>
+    <string name="gesto_segurar_faz" formatted="false">mark the track for playlists</string>
+    <string name="gesto_onda" formatted="false">drag the wave</string>
+    <string name="gesto_onda_faz" formatted="false">jump to another point in the track</string>
+    <string name="gesto_mini_lados" formatted="false">mini ← →</string>
+    <string name="gesto_mini_lados_faz" formatted="false">next and previous</string>
+    <string name="gesto_mini_cima" formatted="false">mini ↑</string>
+    <string name="gesto_mini_cima_faz" formatted="false">open the full player</string>
+    <string name="gesto_folha" formatted="false">sheet ↓</string>
+    <string name="gesto_folha_faz" formatted="false">close whichever sheet is open</string>
+    <string name="gesto_aba" formatted="false">tab again</string>
+    <string name="gesto_aba_faz" formatted="false">on ~/trending, reload the list</string>
+    <string name="gesto_voltar" formatted="false">back</string>
+    <string name="gesto_voltar_faz" formatted="false">close whatever is on top; then clear the selection</string>
+    <string name="desastre_titulo" formatted="false">ondas closed unexpectedly last time</string>
+    <string name="desastre_consolo" formatted="false">your library and downloads are still on this device.</string>
+    <string name="desastre_continuar" formatted="false">[continue]</string>
+    <string name="conta_senhaOculta" formatted="false">••••••••</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.thiagotn.ondas.dados
 
+import com.thiagotn.ondas.dominio.Prefs
+import com.thiagotn.ondas.dominio.Uso
 import com.thiagotn.ondas.dominio.Usuario
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -152,5 +154,63 @@ class SessaoRepoTest {
         // E um terceiro não planta cookie no pote.
         pote.saveFromResponse("https://api.audius.co/".toHttpUrl(), listOf(okhttp3.Cookie.Builder().name("x").value("y").domain("api.audius.co").build()))
         assertEquals(0, pote.loadForRequest("https://api.audius.co/".toHttpUrl()).size)
+    }
+
+    private suspend fun logar() {
+        servidor.enqueue(json(200, """{"name":"thiago","email":"t@x.com","publico":true,"prefs":{"tema":"nord"}}"""))
+        repo.entrar("t@x.com", "segredo-1")
+        servidor.takeRequest()
+    }
+
+    @Test
+    fun `renomear e desligar o catalogo publico mandam so o seu campo e adotam o usuario que volta`() = runTest {
+        logar()
+        assertEquals(Prefs(tema = "nord"), repo.estado.value.usuario?.prefs)
+        servidor.enqueue(json(200, """{"name":"t. n.","email":"t@x.com","publico":true,"prefs":{}}"""))
+        servidor.enqueue(json(200, """{"name":"t. n.","email":"t@x.com","publico":false,"prefs":{}}"""))
+        repo.renomear("  t. n. ")
+        repo.definirPublico(false)
+        assertEquals("""PATCH /api/auth/conta {"name":"t. n."}""", servidor.takeRequest().let { "${it.method} ${it.url.encodedPath} ${it.body?.utf8()}" })
+        assertEquals("""PATCH /api/auth/prefs {"publico":false}""", servidor.takeRequest().let { "${it.method} ${it.url.encodedPath} ${it.body?.utf8()}" })
+        val esperado = Usuario("t. n.", "t@x.com", publico = false, prefs = Prefs())
+        assertEquals(esperado, repo.estado.value.usuario)
+        assertEquals(esperado, guarda.usuario)
+    }
+
+    @Test
+    fun `senha atual errada chega com o codigo, e a sessao continua`() = runTest {
+        logar()
+        servidor.enqueue(json(403, """{"error":"senha atual incorreta","code":"senha_atual_incorreta"}"""))
+        val erro = runCatching { repo.trocarSenha("errada", "nova-senha-1") }.exceptionOrNull() as ErroDaApi
+        assertEquals("senha_atual_incorreta", erro.codigo)
+        assertEquals("""POST /api/auth/senha {"atual":"errada","nova":"nova-senha-1"}""", servidor.takeRequest().let { "${it.method} ${it.url.encodedPath} ${it.body?.utf8()}" })
+        assertEquals("thiago", repo.estado.value.usuario?.nome)
+        servidor.enqueue(json(200, """{"status":"ok"}"""))
+        repo.trocarSenha("segredo-1", "nova-senha-1")
+    }
+
+    @Test
+    fun `apagar a conta pede a senha e, se deu certo, o aparelho esquece a sessao`() = runTest {
+        logar()
+        servidor.enqueue(json(403, """{"error":"senha atual incorreta","code":"senha_atual_incorreta"}"""))
+        assertEquals("senha_atual_incorreta", (runCatching { repo.apagarConta("errada") }.exceptionOrNull() as ErroDaApi).codigo)
+        assertEquals("thiago", repo.estado.value.usuario?.nome)
+        servidor.takeRequest()
+        servidor.enqueue(json(200, """{"status":"apagada"}"""))
+        repo.apagarConta("segredo-1")
+        assertEquals("""POST /api/auth/conta/apagar {"senha":"segredo-1"}""", servidor.takeRequest().let { "${it.method} ${it.url.encodedPath} ${it.body?.utf8()}" })
+        assertEquals(null, repo.estado.value.usuario)
+        assertEquals(null, guarda.usuario)
+        assertEquals(true, repo.estado.value.pedeLogin)
+    }
+
+    @Test
+    fun `o uso do acervo vem do servidor, e sem resposta nao ha numero`() = runTest {
+        logar()
+        servidor.enqueue(json(200, """{"usadoBytes":10,"cotaBytes":5,"bloqueia":true}"""))
+        assertEquals(Uso(10, 5, true), repo.uso())
+        assertEquals(true, repo.uso()?.acima ?: true)
+        servidor.enqueue(json(500, ""))
+        assertEquals(null, repo.uso())
     }
 }

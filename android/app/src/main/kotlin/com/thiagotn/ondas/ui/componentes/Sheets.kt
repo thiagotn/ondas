@@ -289,6 +289,8 @@ fun AboutSheet(
     aoAbrirChangelog: () -> Unit,
     aoFechar: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Outros caminhos que saem daqui: gestos, idioma. */
+    extras: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = Ondas.cores
     BottomSheet(rotulo, nomeAcessivel, aoFechar, modifier) {
@@ -297,6 +299,7 @@ fun AboutSheet(
             Texto(texto, estilo = Ondas.tipo.body.copy(textAlign = TextAlign.Center), cor = c.neutro400)
             Texto(versao, cor = c.neutro500)
             Link(rotuloDoChangelog, aoAbrirChangelog)
+            extras?.invoke(this)
         }
     }
 }

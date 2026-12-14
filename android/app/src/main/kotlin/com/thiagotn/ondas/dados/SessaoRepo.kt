@@ -96,6 +96,47 @@ class SessaoRepo(
         }
     }
 
+    /** O servidor devolveu o usuário de novo (renomear, preferências): o estado e o espelho acompanham. */
+    suspend fun adotar(usuario: Usuario) {
+        if (_estado.value.usuario == null) return
+        guarda.gravarUsuario(usuario)
+        _estado.update { it.copy(usuario = usuario) }
+    }
+
+    /** Uma resposta que traz o usuário. 401 = a sessão venceu ou a conta sumiu: volta ao login. */
+    private suspend fun usuarioDe(r: retrofit2.Response<kotlinx.serialization.json.JsonObject>, codigo: String, reserva: String): Usuario {
+        if (r.code() == 401) expirou()
+        if (!r.isSuccessful) throw erroDe(r, codigo, reserva)
+        return lerUsuario(r.body())?.also { adotar(it) } ?: throw ErroDaApi(r.code(), "resposta_inesperada", mensagem = "resposta inesperada do servidor")
+    }
+
+    suspend fun renomear(nome: String): Usuario = usuarioDe(api.renomearConta(NomeDaConta(nome.trim())), "falha_conta", "não foi possível salvar a conta")
+
+    /** Liga ou desliga o catálogo público na lista desta conta. Primeiro o servidor: se falha, nada muda na tela. */
+    suspend fun definirPublico(publico: Boolean): Usuario = usuarioDe(api.mudarPrefs(PedidoDePrefs(publico = publico)), "falha_prefs", "não foi possível salvar a preferência")
+
+    suspend fun trocarSenha(atual: String, nova: String) {
+        val r = api.trocarSenha(TrocaDeSenha(atual, nova))
+        if (r.code() == 401) expirou()
+        if (!r.isSuccessful) throw erroDe(r, "falha_conta", "não foi possível salvar a conta")
+    }
+
+    /** Apaga a conta e tudo o que é dela. Não tem volta; o aparelho esquece a sessão. */
+    suspend fun apagarConta(senha: String) {
+        val r = api.apagarConta(SenhaParaApagar(senha))
+        if (r.code() != 401 && !r.isSuccessful) throw erroDe(r, "falha_conta", "não foi possível apagar a conta")
+        expirou()
+    }
+
+    /** `null` sem rede ou com o servidor fora: a linha some em vez de mostrar um número velho. */
+    suspend fun uso(): com.thiagotn.ondas.dominio.Uso? = try {
+        api.uso().takeIf { it.isSuccessful }?.body()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
     /** O servidor respondeu 401 a quem se achava logado: a sessão venceu (30 dias, sem renovação). */
     suspend fun expirou() {
         if (_estado.value.usuario == null) return

@@ -11,6 +11,9 @@ import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import javax.inject.Inject
 
+/** Onde fica o resumo da última queda, até a pessoa ler. */
+fun bilheteDaQueda(contexto: android.content.Context) = java.io.File(contexto.filesDir, "queda.txt")
+
 @HiltAndroidApp
 class OndasApp : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var http: Lazy<OkHttpClient>
@@ -18,6 +21,12 @@ class OndasApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        // Uma queda deixa um bilhete: na próxima abertura o app diz o que houve em vez de fingir que nada aconteceu.
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, erro ->
+            runCatching { bilheteDaQueda(this).writeText(erro.toString().take(300)) }
+            anterior?.uncaughtException(thread, erro)
+        }
         maestro.ligar()
     }
 

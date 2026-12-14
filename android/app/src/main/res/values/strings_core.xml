@@ -296,7 +296,7 @@
     <string name="sobre_notas" formatted="false">[notas da versão]</string>
     <string name="sobre_bugs" formatted="false">bugs</string>
     <string name="sobre_reportar" formatted="false">[reportar um bug]</string>
-    <string name="sobre_texto1" formatted="false">ondas é um player de música com estética de terminal — a onda quebra, a lista é a tela, e tudo se faz pelo teclado.</string>
+    <string name="sobre_texto1" formatted="false">ondas é um player de música com estética de terminal — a onda quebra, a lista é a tela, e tudo se faz com o polegar.</string>
     <string name="sobre_texto2">um dos side projects de %1$s, feitos para estudar IA.</string>
     <string name="changelog_atual" formatted="false">[em uso]</string>
     <string name="toast_semRede" formatted="false">sem rede — o player retoma quando ela voltar</string>

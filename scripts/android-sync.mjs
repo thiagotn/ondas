@@ -42,11 +42,15 @@ const CHECK = argv.includes('--check');
 /** Os módulos do core que este script lê. Nenhum deles importa valor de fora da lista. */
 const MODULOS = ['themes.ts', 'theme/oklab.ts', 'theme/tokens.ts', 'i18n/pt-BR.ts', 'i18n/en.ts', 'i18n/es.ts',
   'i18n/motor.ts', 'access.ts', 'format.ts', 'catalog/demo.ts', 'queue.ts', 'retomada.ts', 'waveform.ts',
-  'historico/marcador.ts', 'historico/fila.ts', 'likes/fila.ts', 'playlists/ordem.ts', 'i18n/index.ts', 'view.ts', 'share.ts', 'link.ts', 'catalog/acervo.ts', 'acervo/upload.ts'];
+  'historico/marcador.ts', 'historico/fila.ts', 'likes/fila.ts', 'playlists/ordem.ts', 'i18n/index.ts', 'view.ts', 'share.ts', 'link.ts', 'catalog/acervo.ts', 'acervo/upload.ts', 'stores/ui.ts', 'prefs.ts'];
 
 // Módulo que o Node não consegue ler só tirando os tipos (usa `constructor(public x)`), e do qual
 // só o nome de uma classe é importado por quem interessa aqui: entra um substituto no lugar.
-const SUBSTITUTOS = { 'catalog/acervo.ts': 'export class AcervoError extends Error {}\n' };
+const SUBSTITUTOS = {
+  'catalog/acervo.ts': 'export class AcervoError extends Error {}\n',
+  // O store da interface importa o zustand; daqui só interessam os limites do fundo, lidos do próprio arquivo.
+  'stores/ui.ts': [...readFileSync(join(CORE, 'stores/ui.ts'), 'utf8').matchAll(/^export const [A-Z_]+ = [\d.]+;$/gm)].map((m) => m[0]).join('\n') + '\n',
+};
 
 async function carregarCore() {
   const tmp = mkdtempSync(join(tmpdir(), 'ondas-android-sync-'));
@@ -58,12 +62,12 @@ async function carregarCore() {
       writeFileSync(destino, SUBSTITUTOS[m] ?? stripTypeScriptTypes(readFileSync(join(CORE, m), 'utf8')));
     }
     const importar = (m) => import(pathToFileURL(join(tmp, m)).href);
-    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida] = await Promise.all(
+    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida, gosto, limites] = await Promise.all(
       ['themes.js', 'theme/tokens.js', 'i18n/pt-BR.js', 'i18n/en.js', 'i18n/es.js', 'access.js', 'format.js', 'catalog/demo.js',
         'queue.js', 'retomada.js', 'waveform.js', 'historico/marcador.js',
-        'historico/fila.js', 'likes/fila.js', 'playlists/ordem.js', 'view.js', 'share.js', 'link.js', 'acervo/upload.js'].map(importar),
+        'historico/fila.js', 'likes/fila.js', 'playlists/ordem.js', 'view.js', 'share.js', 'link.js', 'acervo/upload.js', 'prefs.js', 'stores/ui.js'].map(importar),
     );
-    return { acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
+    return { acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida, gosto, limites, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
       catalogos: { 'pt-BR': pt.PT_BR, en: en.EN, es: es.ES } };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -82,7 +86,7 @@ function temasJson({ THEMES, PADRAO, resolver }) {
  * escolhidas aqui; as saídas são as que o core dá HOJE. O teste `CasosDoCoreTest` roda as mesmas
  * entradas no porte e exige as mesmas saídas.
  */
-function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida }) {
+function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, partilha, elo, subida, gosto, limites }) {
   const generos = ['Electronic', 'Hip-Hop/Rap', 'Lo-Fi', 'Música Brasileira', 'R&B/Soul', '', null, 'Drum & Bass', 'ambient', 'Pós-Punk 80'];
   const tempos = [0, 1, 59, 60, 61, 84, 363, 3599, 3600, 7325, 12.9, -5];
   const faixa = (premium) => ({ id: 'x', title: '', artist: '', genre: '', dur: 0, art: '', stream: '', ...(premium === null ? {} : { premium }) });
@@ -182,6 +186,29 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
     prazo: [0, 1, 60 * 1024 * 1024, 60 * 1024 * 1024 + 1, 200 * 1024 * 1024, 5 * 1024 * 1024 * 1024].map((entrada) => ({ entrada, saida: subida.prazoDeAcompanhamento(entrada) })),
     lerCaminho: caminhos.map((entrada) => ({ entrada, saida: partilha.parseTrackPath(entrada) })),
   };
+  // ── preferências que seguem a conta ──
+  const brutas = [
+    null, 'texto', {}, { tema: 'dracula', idioma: 'en', opacity: 0.55, blur: 12, wall: 'imagem' }, { tema: 'tema-que-nao-existe', idioma: 'fr', wall: 'video' },
+    { opacity: 0.5499999999999999, blur: 12.6 }, { opacity: 0.1, blur: -3 }, { opacity: 7, blur: 900 }, { opacity: '0.5', blur: null, tema: 3 },
+    { tema: 'github-light', extra: true }, { opacity: 0.3 }, { blur: 0, wall: 'nenhum' }, { idioma: 'pt-BR', wall: 'capa' },
+  ];
+  const paraDecidir = [
+    { conta: undefined, local: { tema: 'dracula' }, pendente: { tema: 'nord' }, adotado: false },
+    { conta: {}, local: {}, pendente: {}, adotado: false },
+    { conta: {}, local: { tema: 'dracula', idioma: 'en', opacity: 0.8 }, pendente: {}, adotado: false },
+    { conta: {}, local: { tema: 'dracula', idioma: 'en' }, pendente: {}, adotado: true },
+    { conta: { tema: 'nord', blur: 10 }, local: { tema: 'dracula', blur: 10 }, pendente: {}, adotado: false },
+    { conta: { tema: 'nord' }, local: { tema: 'dracula', wall: 'nenhum' }, pendente: { tema: 'github-light' }, adotado: true },
+    { conta: { tema: 'nord', idioma: 'es', opacity: 0.6, blur: 4, wall: 'imagem' }, local: {}, pendente: {}, adotado: true },
+    { conta: { tema: 'nord' }, local: { tema: 'nord' }, pendente: { opacity: 0.5 }, adotado: false },
+    { conta: { tema: 'tema-de-outra-versao' }, local: { tema: 'dracula' }, pendente: {}, adotado: false },
+  ];
+  const prefs = {
+    limites: { opacidadeMin: limites.OPACITY_MIN, opacidadeMax: limites.OPACITY_MAX, desfoqueMax: limites.BLUR_MAX, opacidadeAoEnviar: limites.OPACITY_ON_UPLOAD },
+    ler: brutas.map((entrada) => ({ entrada, saida: gosto.lePrefs(entrada) })),
+    decidir: paraDecidir.map((e) => ({ conta: e.conta ?? null, local: e.local, pendente: e.pendente, adotado: e.adotado, saida: gosto.decidirPrefs(e) })),
+    wall: [['capa', ''], ['imagem', ''], ['imagem', 'x'], ['nenhum', ''], ['nenhum', 'x']].map(([wall, img]) => ({ wall, img, saida: gosto.wallEfetivo(wall, img) })),
+  };
   // ── biblioteca ──
   const roteiros = [[], [['a', true]], [['a', true], ['a', false]], [['a', true], ['b', true], ['a', true]], [['a', false], ['b', true], ['c', false], ['b', false]]];
   const filasDeCurtidas = roteiros.map((ops) => ({ ops: ops.map(([id, curtir]) => ({ id, curtir })), saida: ops.reduce((f, [id, c]) => curtidas.enfileirar(f, id, c), curtidas.FILA_VAZIA) }));
@@ -219,6 +246,7 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
   };
   return JSON.stringify({
     elos,
+    prefs,
     curtidasEnfileirar: filasDeCurtidas,
     curtidasAplicar: aplicacoes,
     curtidasSobra: sobras,
