@@ -144,6 +144,14 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
       saida: marcador.decidirRestauracao({ marcador: marc, curId, deeplink, ids: new Set(['t0', 't1']), atualizando }),
     });
   }
+  // ── smart buffer: a próxima faixa desbloqueada do caminho, se ainda não está no aparelho ──
+  const buffers = [];
+  for (const logado of [false, true]) for (const lista of [null, ['t4', 't1', 'zz', 't0', 't2'], ['zz']]) for (const de of [-1, 0, 2, 4, 5]) {
+    for (const guardadas of [[], ['t1'], ['t0', 't3', 't5']]) {
+      const ctx = { tracks: catalogo, session: logado ? { name: 'a' } : null, cached: Object.fromEntries(guardadas.map((id) => [id, true])), shuffle: false, repeat: false, cur: de, ...(lista ? { fila: lista } : {}) };
+      buffers.push({ logado, fila: lista, de, baixadas: guardadas, saida: fila.prefetchTarget(ctx, de) });
+    }
+  }
   // ── biblioteca ──
   const roteiros = [[], [['a', true]], [['a', true], ['a', false]], [['a', true], ['b', true], ['a', true]], [['a', false], ['b', true], ['c', false], ['b', false]]];
   const filasDeCurtidas = roteiros.map((ops) => ({ ops: ops.map(([id, curtir]) => ({ id, curtir })), saida: ops.reduce((f, [id, c]) => curtidas.enfileirar(f, id, c), curtidas.FILA_VAZIA) }));
@@ -186,7 +194,7 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvi
     moverNaOrdem: movimentos,
     historicoComAFila: juncoes,
     biblioteca,
-    fila: { sorteios: SORTEIOS, premium: marcas, casos: passos },
+    fila: { sorteios: SORTEIOS, premium: marcas, casos: passos, buffer: buffers },
     valeRetomar: retomadas,
     decodificarPicos: textos.map((t) => ({ entrada: t, saida: onda.decodificarPicos(t) })),
     reamostrarPicos: reamostras.map(([picos, barras]) => ({ picos, barras, saida: onda.reamostrarPicos(picos, barras) })),

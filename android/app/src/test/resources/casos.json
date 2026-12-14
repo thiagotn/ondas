@@ -1973,6 +1973,1058 @@
         "primeira": 0,
         "aoTerminar": "restart"
       }
+    ],
+    "buffer": [
+      {
+        "logado": false,
+        "fila": null,
+        "de": -1,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 0,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 2,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 4,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 5,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": null,
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": false,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": -1,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 0,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 2,
+        "baixadas": [],
+        "saida": 3
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 3
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 4,
+        "baixadas": [],
+        "saida": 5
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 5
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 5,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": null,
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [],
+        "saida": 2
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 2
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 2
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "t4",
+          "t1",
+          "zz",
+          "t0",
+          "t2"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 4
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": -1,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 0,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": 1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [],
+        "saida": 3
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 3
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 2,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [],
+        "saida": 5
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 5
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 4,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t1"
+        ],
+        "saida": 0
+      },
+      {
+        "logado": true,
+        "fila": [
+          "zz"
+        ],
+        "de": 5,
+        "baixadas": [
+          "t0",
+          "t3",
+          "t5"
+        ],
+        "saida": -1
+      }
     ]
   },
   "valeRetomar": [

@@ -15,6 +15,8 @@ import com.thiagotn.ondas.R
 import com.thiagotn.ondas.app.Recado
 import com.thiagotn.ondas.dados.ErroDaApi
 import com.thiagotn.ondas.dominio.Fonte
+import com.thiagotn.ondas.dominio.fmtMB
+import com.thiagotn.ondas.offline.AvisoDoDownload
 import com.thiagotn.ondas.ui.componentes.RotulosDaLinha
 
 /**
@@ -50,8 +52,9 @@ fun textoDaFonte(fonte: Fonte): String = stringResource(
 @Composable
 fun rotulosDaLinha(): RotulosDaLinha {
     val curtir = stringResource(R.string.atalho_curtir)
-    val baixar = stringResource(R.string.atalho_baixar)
-    return RotulosDaLinha(curtir, curtir, baixar, baixar, baixar, "pro", stringResource(R.string.player_agoraTocando))
+    // O leitor de tela ouve o estado, não só o gesto: "baixar", "baixando 42%", "arquivo local".
+    val baixar = stringResource(R.string.acao_baixar)
+    return RotulosDaLinha(curtir, curtir, baixar, baixar, stringResource(R.string.buffer_local), "pro", stringResource(R.string.player_agoraTocando))
 }
 
 /** A capa pela rede. Enquanto não chega (ou se falha), `null`: a linha mostra a marca no lugar. */
@@ -68,4 +71,15 @@ fun textoDoRecado(recado: Recado): String = when (recado) {
     is Recado.Frase -> stringResource(recado.id, *recado.valores.toTypedArray())
     is Recado.Plural -> stringResource(if (recado.n == 1) recado.um else recado.outros, recado.n.toString(), *recado.valores.toTypedArray())
     is Recado.Erro -> LocalContext.current.textoDoErro(recado.erro)
+}
+
+@Composable
+fun textoDoDownload(aviso: AvisoDoDownload): String = when (aviso) {
+    AvisoDoDownload.Salva -> stringResource(R.string.toast_salvaNoAparelho)
+    AvisoDoDownload.BufferSalvo -> stringResource(R.string.toast_bufferSalvo)
+    AvisoDoDownload.Removida -> stringResource(R.string.toast_removidaDoAparelho)
+    AvisoDoDownload.ConecteParaBaixar -> stringResource(R.string.toast_conecteParaBaixar)
+    AvisoDoDownload.SemEspaco -> stringResource(R.string.toast_semEspaco, "ondas whoami")
+    AvisoDoDownload.Falha -> stringResource(R.string.toast_falhaDownload)
+    is AvisoDoDownload.Apagados -> stringResource(R.string.toast_downloadsApagados, fmtMB(aviso.bytes))
 }

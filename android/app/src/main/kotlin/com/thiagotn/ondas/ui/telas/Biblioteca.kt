@@ -72,12 +72,11 @@ class AcoesDaBiblioteca(
     val limparHistorico: () -> Unit = {},
 )
 
-// Baixadas chegam com o offline (fase 5): até lá o recorte existe e está vazio.
-private fun marcasDe(b: EstadoDaBiblioteca, curtidas: Set<String>) = Marcas(curtidas, emptySet(), b.aberta?.itens, b.historico)
+private fun marcasDe(b: EstadoDaBiblioteca, curtidas: Set<String>, baixadas: Set<String>) = Marcas(curtidas, baixadas, b.aberta?.itens, b.historico)
 
 /** As faixas que a aba mostra. É também a fila do player enquanto ela está na tela. */
-fun faixasDaBiblioteca(todas: List<Faixa>, b: EstadoDaBiblioteca, curtidas: Set<String>): List<Faixa> =
-    if (b.noIndice) emptyList() else faixasDoRecorte(todas, b.recorte, marcasDe(b, curtidas))
+fun faixasDaBiblioteca(todas: List<Faixa>, b: EstadoDaBiblioteca, curtidas: Set<String>, baixadas: Set<String>): List<Faixa> =
+    if (b.noIndice) emptyList() else faixasDoRecorte(todas, b.recorte, marcasDe(b, curtidas, baixadas))
 
 @Composable
 fun nomeDoRecorte(recorte: Recorte): String = stringResource(
@@ -144,11 +143,12 @@ private fun AcaoComPergunta(acao: String, pergunta: String, aoConfirmar: () -> U
 fun AbaBiblioteca(estado: EstadoDoCatalogo, lista: Lista, bib: EstadoDaBiblioteca, acoes: AcoesDaBiblioteca) {
     val usuario = lista.usuario
     val todas = estado.catalogo?.faixas.orEmpty()
-    val faixas = faixasDaBiblioteca(todas, bib, lista.curtidas)
+    val baixadas = lista.offline.baixadas.keys
+    val faixas = faixasDaBiblioteca(todas, bib, lista.curtidas, baixadas)
     val aberta = bib.aberta
     val publicoDesligado = !mostraCatalogoPublico(usuario)
     // Marcas que apontam para faixas fora do catálogo de hoje: o texto de vazio e o comentário não podem mentir.
-    val escondidas = if (publicoDesligado || aberta != null) escondidasNoRecorte(bib.recorte, marcasDe(bib, lista.curtidas), todas) else 0
+    val escondidas = if (publicoDesligado || aberta != null) escondidasNoRecorte(bib.recorte, marcasDe(bib, lista.curtidas, baixadas), todas) else 0
     val itens = plural(R.string.prompt_itens__one, R.string.prompt_itens__other, faixas.size)
     val comentario = "# " + when {
         aberta != null -> itens + if (escondidas > 0) " · " + stringResource(R.string.prompt_foraDaLista, escondidas.toString()) else ""

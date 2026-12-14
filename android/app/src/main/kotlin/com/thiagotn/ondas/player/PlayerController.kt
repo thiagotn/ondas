@@ -5,6 +5,7 @@ import com.thiagotn.ondas.dominio.ContextoDaFila
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Pendencia
 import com.thiagotn.ondas.dominio.Usuario
+import com.thiagotn.ondas.dominio.alvoDoBuffer
 import com.thiagotn.ondas.dominio.aoTerminar
 import com.thiagotn.ondas.dominio.estaTrancada
 import com.thiagotn.ondas.dominio.indiceDaFaixa
@@ -82,8 +83,13 @@ class PlayerController(
     private val sorteio: () -> Double = Random::nextDouble,
     /** Chamado antes de o som começar: é a hora de subir o serviço de mídia. */
     private val aoComecar: () -> Unit = {},
+    /** O endereço do arquivo da faixa no aparelho, se ela foi baixada. */
+    private val arquivoLocal: (Faixa) -> String? = { null },
 ) : OuvinteDoMotor {
     private val _estado = MutableStateFlow(EstadoDoPlayer())
+
+    /** A faixa carregada toca do arquivo guardado no aparelho. */
+    private var doAparelho = false
     val estado: StateFlow<EstadoDoPlayer> = _estado.asStateFlow()
 
     private val _avisos = MutableSharedFlow<Aviso>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -108,6 +114,9 @@ class PlayerController(
     }
 
     private fun contexto() = _estado.value.let { ContextoDaFila(faixas, usuario, it.aleatorio, it.repetir, it.atual, fila) }
+
+    /** O que o smart buffer deve baixar agora: a próxima desbloqueada da fila, se ainda não está no aparelho. */
+    fun alvoDoBuffer(baixadas: Set<String>): Faixa? = faixas.getOrNull(alvoDoBuffer(contexto(), _estado.value.atual, baixadas))
 
     /** O catálogo mudou (entrou, saiu, o acervo chegou): a faixa atual é reancorada pelo id. */
     fun definirCatalogo(novas: List<Faixa>, quem: Usuario?) {
@@ -135,9 +144,12 @@ class PlayerController(
             _barradas.tryEmit(faixa)
             return
         }
-        _estado.update { it.copy(atual = indice, faixa = faixa, t = inicio, dur = faixa.duracao.toDouble(), buf = 0.0, tocando = true, esperando = true) }
+        // Baixada toca do arquivo: sem rede, e com o buffer inteiro desde o primeiro instante.
+        val local = if (faixa.stream.isNotEmpty()) arquivoLocal(faixa) else null
+        doAparelho = local != null
+        _estado.update { it.copy(atual = indice, faixa = faixa, t = inicio, dur = faixa.duracao.toDouble(), buf = if (local != null) 1.0 else 0.0, tocando = true, esperando = true) }
         aoComecar()
-        motor.carregar(faixa)
+        motor.carregar(if (local != null) faixa.copy(stream = local) else faixa)
         if (inicio > 0) motor.buscar(inicio)
         motor.tocar()
     }
@@ -263,7 +275,8 @@ class PlayerController(
         if (dur > 0) _estado.update { it.copy(dur = dur) }
     }
 
-    override fun buffer(fracao: Double) = _estado.update { it.copy(buf = fracao.coerceIn(0.0, 1.0)) }
+    // O arquivo do aparelho está inteiro ali: o quanto o motor já leu dele não é notícia para a tela.
+    override fun buffer(fracao: Double) = _estado.update { it.copy(buf = if (doAparelho) 1.0 else fracao.coerceIn(0.0, 1.0)) }
 
     override fun esperando(esperando: Boolean) = _estado.update { it.copy(esperando = esperando) }
 

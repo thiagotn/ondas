@@ -188,6 +188,24 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   a faixa.
 - **A fila do player continua sendo o que está na tela**: o recorte aberto, ou a playlist na ordem dela.
 
+## O offline
+
+- **O índice é a pasta.** Cada faixa baixada é um arquivo em `filesDir/offline`, com o id escapado no
+  nome. O que está no aparelho é o que a pasta lista na abertura; não há tabela ao lado para
+  divergir dela. O download grava num arquivo provisório e só troca o nome no fim, então o que tem
+  nome de faixa está sempre inteiro, e a sobra de um download interrompido sai na abertura seguinte.
+- **O download usa o cliente HTTP do app**, pela mesma razão do player: o cookie acompanha o áudio do
+  acervo e o 302 para o arquivo é seguido. Tem os dois vigias da PWA (15 s até a resposta começar,
+  20 s entre pedaços), sem os quais uma conexão que morre calada deixaria a linha em `baixando` para
+  sempre.
+- **Baixada toca do arquivo.** A regência pergunta pelo arquivo antes de carregar a faixa e entrega o
+  endereço dele ao motor; a tela continua mostrando a faixa de verdade, com o buffer cheio.
+- **O smart buffer é o mesmo download, calado.** Cada faixa que começa a tocar deixa guardada a
+  próxima desbloqueada da fila (o `prefetchTarget` do core, portado e testado contra ele). Não avisa
+  quando falha, porque ninguém pediu; só com conta, e desliga em `ondas whoami`.
+- **A linha de status só aparece sem rede**, que é quando importa saber o que ainda toca.
+- **Sair da conta não apaga os downloads**, como na PWA: são do aparelho.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -204,12 +222,17 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   simples; a biblioteca de navegação entra se o player e os links de faixa pedirem pilha de telas.
 - **O player ainda não busca uma faixa pública que saiu do em-alta.** Se o marcador aponta para uma
   faixa do Audius que não está mais na lista, a PWA a busca pelo id; o app, por ora, abre sem retomada.
-- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Curtir já existe nas
-  linhas da lista; baixar e compartilhar entram com o offline e o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
-- **`--offline` existe e está vazio, e `--acervo` vazio cita um botão de envio que ainda não há.** Os
-  dois recortes são do core; o que os enche chega com o offline (fase 5) e o envio (fase 6).
+- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Curtir e baixar
+  já existem nas linhas da lista; compartilhar entra com o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
+- **`--acervo` vazio cita um botão de envio que ainda não há.** O texto é do core; o envio chega na
+  fase 6.
 - **Dentro de uma playlist, a barra das marcadas não oferece `[+ playlist]`.** Com as setas de mover
   não cabe na largura do telefone; para copiar faixas de uma playlist para outra, marque-as fora dela.
+- **O download não usa WorkManager, o índice não está no Room e não há notificação de progresso.**
+  O download roda numa corrotina do processo: com a música tocando o serviço de mídia mantém o
+  processo vivo, que é o caso do smart buffer. Um download pedido à mão com o app fechado e sem
+  música pode ser interrompido pelo sistema; a sobra é limpa e o toque seguinte recomeça. O
+  WorkManager entra se isso incomodar no uso.
 
 ## O que foi descartado
 

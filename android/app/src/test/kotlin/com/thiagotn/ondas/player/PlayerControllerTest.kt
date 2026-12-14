@@ -17,7 +17,8 @@ private class MotorFalso : Motor {
     override var ouvinte: OuvinteDoMotor? = null
     val chamadas = mutableListOf<String>()
     override var pausado = true
-    override fun carregar(faixa: Faixa) { chamadas += "carregar ${faixa.id}"; pausado = true }
+    var fonte = ""
+    override fun carregar(faixa: Faixa) { chamadas += "carregar ${faixa.id}"; fonte = faixa.stream; pausado = true }
     override fun tocar() { chamadas += "tocar"; pausado = false }
     override fun pausar() { chamadas += "pausar"; pausado = true; ouvinte?.tocando(false) }
     override fun buscar(segundos: Double) { chamadas += "buscar $segundos" }
@@ -31,7 +32,8 @@ class PlayerControllerTest {
     private var relogio = 1_000L
     private var rede = true
     private var servico = 0
-    private val player = PlayerController(motor, { rede }, { relogio }, { 0.0 }, { servico++ })
+    private val noAparelho = mutableMapOf<String, String>()
+    private val player = PlayerController(motor, { rede }, { relogio }, { 0.0 }, { servico++ }, { noAparelho[it.id] })
 
     // Sem marca de premium, a 3ª (t2) é [pro] pela posição: trancada para visitante.
     private val catalogo = (0..4).map { Faixa("t$it", "faixa $it", "x", "g", 100 + it, stream = "s$it") }
@@ -51,6 +53,29 @@ class PlayerControllerTest {
         motor.soa()
         assertTrue(player.estado.value.tocando)
         assertFalse(player.estado.value.esperando)
+    }
+
+    @Test
+    fun `faixa baixada toca do arquivo, com o buffer cheio, e a tela continua mostrando a faixa de verdade`() {
+        carregado()
+        noAparelho["t1"] = "file:///offline/t1"
+        player.tocar(1)
+        assertEquals("file:///offline/t1", motor.fonte)
+        motor.ouvinte?.buffer(0.2) // o motor diz quanto leu do arquivo; a tela continua com o buffer cheio
+        assertEquals(1.0, player.estado.value.buf, 0.0)
+        assertEquals("s1", player.estado.value.faixa?.stream)
+        player.tocar(0)
+        assertEquals("s0", motor.fonte)
+        assertEquals(0.0, player.estado.value.buf, 0.0)
+    }
+
+    @Test
+    fun `o alvo do buffer e a proxima da fila que ainda nao esta no aparelho`() {
+        carregado()
+        player.definirFila(listOf("t3", "t1", "t0"))
+        player.tocar(1)
+        assertEquals("t0", player.alvoDoBuffer(emptySet())?.id)
+        assertEquals(null, player.alvoDoBuffer(setOf("t0")))
     }
 
     @Test

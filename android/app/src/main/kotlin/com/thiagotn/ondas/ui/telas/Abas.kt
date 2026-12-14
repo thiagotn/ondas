@@ -23,6 +23,7 @@ import com.thiagotn.ondas.dominio.mostraCatalogoPublico
 import com.thiagotn.ondas.dominio.opcoesDeGenero
 import com.thiagotn.ondas.dominio.podeEnviar
 import com.thiagotn.ondas.dominio.termoDigitado
+import com.thiagotn.ondas.offline.EstadoOffline
 import com.thiagotn.ondas.ui.componentes.DownloadDaLinha
 import com.thiagotn.ondas.ui.componentes.EmptyLine
 import com.thiagotn.ondas.ui.componentes.FieldError
@@ -58,9 +59,11 @@ data class Lista(
     val tocandoId: String? = null,
     val curtidas: Set<String> = emptySet(),
     val marcadas: Set<String> = emptySet(),
+    val offline: EstadoOffline = EstadoOffline(),
     val aoTocar: (Faixa) -> Unit = {},
     val aoCurtir: (Faixa) -> Unit = {},
     val aoMarcar: (Faixa) -> Unit = {},
+    val aoBaixar: (Faixa) -> Unit = {},
     val aoEntrar: () -> Unit = {},
 )
 
@@ -85,8 +88,12 @@ internal fun Faixas(faixas: List<Faixa>, todas: List<Faixa>, lista: Lista) {
                 pro = noCatalogo != null && ehPremium(f, noCatalogo),
                 foraDeAlcance = noCatalogo != null && estaTrancada(f, noCatalogo, lista.usuario),
                 indisponivel = noCatalogo == null,
-                // Baixar chega com o offline (fase 5).
-                download = DownloadDaLinha.Nenhum,
+                download = when {
+                    f.id in lista.offline.baixadas -> DownloadDaLinha.Baixada
+                    f.id in lista.offline.baixando -> DownloadDaLinha.Baixando((lista.offline.baixando.getValue(f.id) * 100).toInt())
+                    else -> DownloadDaLinha.Disponivel
+                },
+                aoBaixar = { lista.aoBaixar(f) },
                 // Marcar serve às playlists, que são da conta.
                 aoSegurar = if (lista.usuario != null) ({ lista.aoMarcar(f) }) else null,
                 aoCurtir = { lista.aoCurtir(f) },

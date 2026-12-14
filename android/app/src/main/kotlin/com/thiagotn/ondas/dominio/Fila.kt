@@ -67,6 +67,24 @@ fun aoTerminar(ctx: ContextoDaFila, sorteio: () -> Double = Random::nextDouble):
     return if (proxima < 0) AoTerminar.Parar else AoTerminar.Tocar(proxima)
 }
 
+/**
+ * O alvo do smart buffer: a próxima faixa desbloqueada do caminho, a partir de `de`. -1 quando ela
+ * já está no aparelho (não há o que baixar) ou quando não há próxima. Não olha o aleatório: o
+ * sorteio só acontece na hora de tocar.
+ */
+fun alvoDoBuffer(ctx: ContextoDaFila, de: Int, baixadas: Set<String>): Int {
+    val indices = caminho(ctx)
+    val n = indices.size
+    val atual = indices.indexOf(de)
+    for (k in 1 until n) {
+        val j = indices[(atual + k + n) % n]
+        val f = ctx.faixas[j]
+        if (estaTrancada(f, j, ctx.usuario)) continue
+        return if (f.id in baixadas) -1 else j
+    }
+    return -1
+}
+
 /** Onde a faixa ficou na lista nova; -1 se saiu dela. O índice muda quando o acervo entra ou sai da frente. */
 fun indiceDaFaixa(faixas: List<Faixa>, id: String?): Int = if (id == null) -1 else faixas.indexOfFirst { it.id == id }
 

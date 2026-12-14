@@ -11,6 +11,7 @@ import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.decodificarPicos
 import com.thiagotn.ondas.dominio.fmtTempo
+import com.thiagotn.ondas.offline.EstadoOffline
 import com.thiagotn.ondas.player.Aviso
 import com.thiagotn.ondas.player.EstadoDoPlayer
 import com.thiagotn.ondas.ui.componentes.BufferPanel
@@ -76,8 +77,10 @@ fun BarraDoPlayer(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoAbrir: () -> U
 
 /** O player em tela cheia: capa, onda com arrasto, controles e o painel do buffer. */
 @Composable
-fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoFechar: () -> Unit) {
+fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOffline = EstadoOffline(), aoFechar: () -> Unit) {
     val faixa = estado.faixa ?: return
+    val baixada = faixa.id in offline.baixadas
+    val baixando = offline.baixando[faixa.id]
     val parado = estado.modo == ModoDoPlayer.Pause
     val adiante = (estado.buf * estado.dur - estado.t).coerceAtLeast(0.0)
     FullPlayer(
@@ -108,8 +111,12 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoFechar: () -> Un
             BufferPanel(
                 stringResource(R.string.conta_buffer), stringResource(R.string.player_fonte),
                 estado.fracao, (estado.buf.toFloat() - estado.fracao).coerceAtLeast(0f),
-                // Uma faixa do Audius é um stream; a do acervo também, até o offline (fase 5) existir.
-                stringResource(if (faixa.origem == Origem.Acervo || faixa.stream.isNotEmpty()) R.string.buffer_stream else R.string.buffer_previa, "${adiante.toInt()}s"),
+                when {
+                    baixada -> stringResource(R.string.buffer_local)
+                    baixando != null -> stringResource(R.string.buffer_baixando, (baixando * 100).toInt().toString())
+                    else -> stringResource(if (faixa.origem == Origem.Acervo || faixa.stream.isNotEmpty()) R.string.buffer_stream else R.string.buffer_previa, "${adiante.toInt()}s")
+                },
+                local = baixada,
             )
         },
     )
