@@ -3,6 +3,7 @@ package com.thiagotn.ondas.app
 import android.content.Context
 import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.dados.AudiusClient
+import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CacheEmArquivo
 import com.thiagotn.ondas.dados.CatalogoRepo
 import com.thiagotn.ondas.dados.Historico
@@ -73,6 +74,13 @@ object Modulo {
         }
         return player
     }
+
+    // Na thread principal: curtir, agendar a subida e adotar a resposta nunca se atropelam.
+    @Provides @Singleton
+    fun biblioteca(api: OndasApi, prefs: Preferencias, sessao: SessaoRepo) = BibliotecaRepo(
+        api, prefs, logado = { sessao.estado.value.usuario != null }, aoExpirar = sessao::expirou,
+        escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+    )
 
     @Provides @Singleton
     fun historico(api: OndasApi, prefs: Preferencias, player: PlayerController, sessao: SessaoRepo): Historico {

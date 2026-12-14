@@ -12,6 +12,7 @@ import coil3.compose.rememberAsyncImagePainter
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.thiagotn.ondas.R
+import com.thiagotn.ondas.app.Recado
 import com.thiagotn.ondas.dados.ErroDaApi
 import com.thiagotn.ondas.dominio.Fonte
 import com.thiagotn.ondas.ui.componentes.RotulosDaLinha
@@ -60,4 +61,11 @@ fun capa(url: String?): Painter? {
     val pintor = rememberAsyncImagePainter(url)
     val estado by pintor.state.collectAsState()
     return if (estado is AsyncImagePainter.State.Success) pintor else null
+}
+
+@Composable
+fun textoDoRecado(recado: Recado): String = when (recado) {
+    is Recado.Frase -> stringResource(recado.id, *recado.valores.toTypedArray())
+    is Recado.Plural -> stringResource(if (recado.n == 1) recado.um else recado.outros, recado.n.toString(), *recado.valores.toTypedArray())
+    is Recado.Erro -> LocalContext.current.textoDoErro(recado.erro)
 }

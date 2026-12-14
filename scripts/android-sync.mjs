@@ -42,7 +42,7 @@ const CHECK = argv.includes('--check');
 /** Os módulos do core que este script lê. Nenhum deles importa valor de fora da lista. */
 const MODULOS = ['themes.ts', 'theme/oklab.ts', 'theme/tokens.ts', 'i18n/pt-BR.ts', 'i18n/en.ts', 'i18n/es.ts',
   'i18n/motor.ts', 'access.ts', 'format.ts', 'catalog/demo.ts', 'queue.ts', 'retomada.ts', 'waveform.ts',
-  'historico/marcador.ts'];
+  'historico/marcador.ts', 'historico/fila.ts', 'likes/fila.ts', 'playlists/ordem.ts', 'i18n/index.ts', 'view.ts'];
 
 async function carregarCore() {
   const tmp = mkdtempSync(join(tmpdir(), 'ondas-android-sync-'));
@@ -54,11 +54,12 @@ async function carregarCore() {
       writeFileSync(destino, stripTypeScriptTypes(readFileSync(join(CORE, m), 'utf8')));
     }
     const importar = (m) => import(pathToFileURL(join(tmp, m)).href);
-    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador] = await Promise.all(
+    const [temas, tokens, pt, en, es, acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao] = await Promise.all(
       ['themes.js', 'theme/tokens.js', 'i18n/pt-BR.js', 'i18n/en.js', 'i18n/es.js', 'access.js', 'format.js', 'catalog/demo.js',
-        'queue.js', 'retomada.js', 'waveform.js', 'historico/marcador.js'].map(importar),
+        'queue.js', 'retomada.js', 'waveform.js', 'historico/marcador.js',
+        'historico/fila.js', 'likes/fila.js', 'playlists/ordem.js', 'view.js'].map(importar),
     );
-    return { acesso, formato, demo, fila, retomada, onda, marcador, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
+    return { acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao, THEMES: temas.THEMES, PADRAO: temas.DEFAULT_THEME_ID, resolver: tokens.themeResolvedColors,
       catalogos: { 'pt-BR': pt.PT_BR, en: en.EN, es: es.ES } };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -77,7 +78,7 @@ function temasJson({ THEMES, PADRAO, resolver }) {
  * escolhidas aqui; as saídas são as que o core dá HOJE. O teste `CasosDoCoreTest` roda as mesmas
  * entradas no porte e exige as mesmas saídas.
  */
-function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador }) {
+function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador, ouvidas, curtidas, ordem, visao }) {
   const generos = ['Electronic', 'Hip-Hop/Rap', 'Lo-Fi', 'Música Brasileira', 'R&B/Soul', '', null, 'Drum & Bass', 'ambient', 'Pós-Punk 80'];
   const tempos = [0, 1, 59, 60, 61, 84, 363, 3599, 3600, 7325, 12.9, -5];
   const faixa = (premium) => ({ id: 'x', title: '', artist: '', genre: '', dur: 0, art: '', stream: '', ...(premium === null ? {} : { premium }) });
@@ -143,7 +144,48 @@ function casosJson({ acesso, formato, demo, fila, retomada, onda, marcador }) {
       saida: marcador.decidirRestauracao({ marcador: marc, curId, deeplink, ids: new Set(['t0', 't1']), atualizando }),
     });
   }
+  // ── biblioteca ──
+  const roteiros = [[], [['a', true]], [['a', true], ['a', false]], [['a', true], ['b', true], ['a', true]], [['a', false], ['b', true], ['c', false], ['b', false]]];
+  const filasDeCurtidas = roteiros.map((ops) => ({ ops: ops.map(([id, curtir]) => ({ id, curtir })), saida: ops.reduce((f, [id, c]) => curtidas.enfileirar(f, id, c), curtidas.FILA_VAZIA) }));
+  const F = (add, remove) => ({ add, remove });
+  const aplicacoes = [[['x', 'y'], F([], [])], [['x', 'y'], F(['z', 'x'], ['y'])], [[], F(['a', 'b'], ['c'])], [['a', 'b', 'c'], F([], ['a', 'c'])]]
+    .map(([ids, f]) => ({ ids, fila: f, saida: curtidas.aplicarFila(ids, f) }));
+  const sobras = [[F(['a', 'b'], ['c']), F(['a'], ['c'])], [F(['a'], []), F([], [])], [F(['a'], ['b']), F(['a'], ['b'])], [F(['a', 'd'], ['b']), F(['x'], ['b', 'y'])]]
+    .map(([atual, enviada]) => ({ atual, enviada, saida: curtidas.semOQueSubiu(atual, enviada) }));
+  const movimentos = [[['a', 'b', 'c'], 'b', 1], [['a', 'b', 'c'], 'b', -1], [['a', 'b', 'c'], 'a', -1], [['a', 'b', 'c'], 'c', 1], [['a', 'b', 'c'], 'z', 1], [['a'], 'a', 1], [[], 'a', -1]]
+    .map(([ids, id, dir]) => ({ ids, id, dir, saida: ordem.moverNaOrdem(ids, id, dir) }));
+  const I = (trackId, em) => ({ trackId, titulo: 't-' + trackId, artista: 'x', dur: 10, em });
+  const juncoes = [[[I('a', 5), I('b', 3)], []], [[I('a', 5), I('b', 3)], [I('b', 9), I('c', 4)]], [[], [I('a', 1), I('a', 2)]], [[I('a', 5)], [I('a', 5)]]]
+    .map(([servidor, pend]) => ({ servidor, fila: pend, saida: ouvidas.comAFila(servidor, pend) }));
+  const T = (id, source, owner) => ({ id, title: id, artist: 'x', genre: 'g', dur: 10, art: '', stream: 's', ...(source ? { source } : {}), ...(owner ? { owner } : {}) });
+  const acervoMisto = [T('acervo:1', 'acervo'), T('acervo:2', 'acervo', 'ana'), T('p1'), T('p2'), T('acervo:3', 'acervo'), T('p3')];
+  const marcasDeCurtida = { p2: true, 'acervo:1': true, sumiu: true };
+  const marcasDeCache = { p3: true, 'acervo:2': true, fora1: true, fora2: true };
+  const listaDaPlaylist = ['p3', 'nao-esta', 'acervo:1', 'p1'];
+  const ouvidasAgora = [I('p2', 9), I('saiu', 8), I('acervo:3', 7)];
+  const recortes = visao.LIBRARY_SEGMENTS.map((seg) => {
+    const marks = { liked: marcasDeCurtida, cached: marcasDeCache, playlist: listaDaPlaylist };
+    return {
+      seg,
+      visiveis: visao.visibleTracks({ tracks: acervoMisto, tab: 'library', q: '', genre: 'tudo', seg, ...marks, historico: ouvidasAgora }).map((t) => t.id),
+      escondidas: visao.hiddenInSegment(seg, marks, acervoMisto),
+    };
+  });
+  const biblioteca = {
+    faixas: acervoMisto.map((t) => ({ id: t.id, acervo: t.source === 'acervo', dono: t.owner ?? null })),
+    curtidas: Object.keys(marcasDeCurtida), baixadas: Object.keys(marcasDeCache), playlist: listaDaPlaylist, historico: ouvidasAgora,
+    recortes,
+    ordem: visao.LIBRARY_SEGMENTS,
+    visitante: { recortes: visao.visibleLibrarySegments(null), padrao: visao.defaultLibrarySegment(null) },
+    logado: { recortes: visao.visibleLibrarySegments({ name: 'a' }), padrao: visao.defaultLibrarySegment({ name: 'a' }) },
+  };
   return JSON.stringify({
+    curtidasEnfileirar: filasDeCurtidas,
+    curtidasAplicar: aplicacoes,
+    curtidasSobra: sobras,
+    moverNaOrdem: movimentos,
+    historicoComAFila: juncoes,
+    biblioteca,
     fila: { sorteios: SORTEIOS, premium: marcas, casos: passos },
     valeRetomar: retomadas,
     decodificarPicos: textos.map((t) => ({ entrada: t, saida: onda.decodificarPicos(t) })),

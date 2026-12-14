@@ -52,11 +52,11 @@
     <string name="vazio_playlistsSemConta" formatted="false">playlists require a login.</string>
     <string name="vazio_playlistDecaida__one">%1$s track from this playlist is not in today’s catalog — public tracks leave %2$s over time; archive ones stay.</string>
     <string name="vazio_playlistDecaida__other">%1$s tracks from this playlist are not in today’s catalog — public tracks leave %2$s over time; archive ones stay.</string>
-    <string name="vazio_playlistAberta">empty — hold a track in the list (or press v) to select, then use [%1$s].</string>
-    <string name="vazio_nenhumaPlaylist" formatted="false">no playlists — hold a track in the list (or press v) to select, and create the first one.</string>
+    <string name="vazio_playlistAberta">empty — press and hold a track in the list to mark it, then use [%1$s].</string>
+    <string name="vazio_nenhumaPlaylist" formatted="false">no playlists — press and hold a track in the list to mark it, and create the first one.</string>
     <string name="vazio_compartilhadas" formatted="false">empty — nobody has shared a track with you yet.</string>
     <string name="vazio_compartilhadasSemConta" formatted="false">shared tracks require a login.</string>
-    <string name="vazio_offline" formatted="false">empty — download tracks [d] or turn on the buffer to listen offline.</string>
+    <string name="vazio_offline" formatted="false">empty — download tracks or turn on the buffer to listen offline.</string>
     <string name="vazio_offlineSemConta" formatted="false">offline downloads require a login.</string>
     <string name="vazio_historico" formatted="false">empty — what you listen to shows up here.</string>
     <string name="vazio_historicoSemConta" formatted="false">history requires a login.</string>
@@ -217,7 +217,7 @@
     <string name="acervo_apagarPergunta__other">delete %1$s tracks from your archive? this cannot be undone</string>
     <string name="playlist_subir" formatted="false">Move up in the playlist</string>
     <string name="playlist_descer" formatted="false">Move down in the playlist</string>
-    <string name="playlist_rodapeSeletor" formatted="false">j/k move · enter choose · esc close</string>
+    <string name="playlist_rodapeSeletor" formatted="false">tap to choose · swipe down to close</string>
     <string name="busca_placeholder" formatted="false">track, artist or #genre</string>
     <string name="busca_aria" formatted="false">Search track, artist or genre</string>
     <string name="splash_pular" formatted="false">skip intro</string>

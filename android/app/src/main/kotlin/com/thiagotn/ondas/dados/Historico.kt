@@ -8,6 +8,7 @@ import com.thiagotn.ondas.dominio.Marcador
 import com.thiagotn.ondas.dominio.Observador
 import com.thiagotn.ondas.dominio.Restauracao
 import com.thiagotn.ondas.dominio.decidirRestauracao
+import com.thiagotn.ondas.dominio.historicoComAFila
 import com.thiagotn.ondas.dominio.marcadorDaAmostra
 import com.thiagotn.ondas.dominio.observar
 import com.thiagotn.ondas.dominio.posicaoDeRetomada
@@ -112,6 +113,23 @@ class Historico(
             if (r.code() == 401) return aoExpirar()
             if (r.isSuccessful) gravarFila(filaAtual() - enviada.toSet())
         }
+    }
+
+    /** O que a conta ouviu, com o que ainda não subiu por cima. `null` = não deu para ler (sem rede). */
+    suspend fun listar(): List<ItemDoHistorico>? {
+        if (!logado()) return emptyList()
+        val r = pedir { api.historico() } ?: return null
+        if (r.code() == 401) { aoExpirar(); return emptyList() }
+        if (!r.isSuccessful) return null
+        return historicoComAFila(r.body()?.itens.orEmpty(), filaAtual())
+    }
+
+    /** Apaga o histórico da conta. `false` = não deu (sem rede). */
+    suspend fun limpar(): Boolean {
+        val r = pedir { api.limparHistorico() } ?: return false
+        if (r.code() == 401) { aoExpirar(); return false }
+        if (r.isSuccessful) gravarFila(emptyList())
+        return r.isSuccessful
     }
 
     /** A rede voltou, ou o app abriu: sobe o que ficou para trás. */

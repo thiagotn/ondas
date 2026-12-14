@@ -26,8 +26,12 @@ import com.thiagotn.ondas.R
 import com.thiagotn.ondas.app.AppViewModel
 import com.thiagotn.ondas.app.CadastroViewModel
 import com.thiagotn.ondas.app.LoginViewModel
+import com.thiagotn.ondas.app.Recado
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.GENERO_TODOS
+import com.thiagotn.ondas.dominio.Recorte
+import com.thiagotn.ondas.dominio.recortePadrao
+import com.thiagotn.ondas.dominio.recortesVisiveis
 import com.thiagotn.ondas.dominio.faixasDaBusca
 import com.thiagotn.ondas.dominio.faixasDaHome
 import com.thiagotn.ondas.player.Aviso
@@ -38,6 +42,8 @@ import com.thiagotn.ondas.ui.componentes.Destino
 import com.thiagotn.ondas.ui.componentes.Gate
 import com.thiagotn.ondas.ui.componentes.Icones
 import com.thiagotn.ondas.ui.componentes.Link
+import com.thiagotn.ondas.ui.componentes.OpcaoDePlaylist
+import com.thiagotn.ondas.ui.componentes.PlaylistPicker
 import com.thiagotn.ondas.ui.componentes.Splash
 import com.thiagotn.ondas.ui.componentes.Texto
 import com.thiagotn.ondas.ui.componentes.Toast
@@ -49,8 +55,9 @@ import com.thiagotn.ondas.ui.tema.TEMAS
 import com.thiagotn.ondas.ui.vitrine.Vitrine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.merge
 
-private enum class Folha { Temas, Conta }
+private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear }
 
 /**
  * O app inteiro abaixo do tema: abertura enquanto a sessão não é conhecida, a porta (login ou
@@ -95,8 +102,17 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     var folha by rememberSaveable { mutableStateOf<Folha?>(null) }
     var barrada by remember { mutableStateOf<Faixa?>(null) }
     var cheio by rememberSaveable { mutableStateOf(false) }
-    var recado by remember { mutableStateOf<Aviso?>(null) }
+    // Um recado de passagem: um `Aviso` do player ou um `Recado` da biblioteca.
+    var recado by remember { mutableStateOf<Any?>(null) }
     val usuario = sessao.usuario
+    val biblioteca by app.biblioteca.collectAsStateWithLifecycle()
+    val ouvidas by app.ouvidas.collectAsStateWithLifecycle()
+    var recorte by rememberSaveable { mutableStateOf(recortePadrao(usuario)) }
+    var abertaId by rememberSaveable { mutableStateOf<String?>(null) }
+    // As faixas marcadas (segurar uma linha): atravessam as abas, para marcar em ~/em-alta e guardar em --playlists.
+    var marcadas by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val bib = EstadoDaBiblioteca(recorte, biblioteca.playlists, abertaId, ouvidas)
+    val aberta = if (aba == 2) bib.aberta else null
     val player = app.player
     val tocando by player.estado.collectAsStateWithLifecycle()
     val caminhos = listOf(R.string.cwd_home, R.string.cwd_search, R.string.cwd_library).map { stringResource(it) }
@@ -119,19 +135,38 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     }
 
     // A fila do player são as linhas que estão na tela, na ordem em que aparecem.
-    val naTela = remember(aba, genero, termo, catalogo.catalogo) {
+    val naTela = remember(aba, genero, termo, catalogo.catalogo, bib, biblioteca.curtidas) {
         val todas = catalogo.catalogo?.faixas.orEmpty()
         when (aba) {
             0 -> faixasDaHome(todas, genero)
             1 -> faixasDaBusca(todas, termo)
-            else -> emptyList()
+            else -> faixasDaBiblioteca(todas, bib, biblioteca.curtidas)
         }.map { it.id }
     }
+    val lista = Lista(
+        usuario, tocando.curId, biblioteca.curtidas, marcadas.toSet(), aoTocar,
+        aoCurtir = { app.curtir(it.id) },
+        aoMarcar = { f -> marcadas = if (f.id in marcadas) marcadas - f.id else marcadas + f.id },
+        aoEntrar = app::sair,
+    )
+    val acoesDaBiblioteca = AcoesDaBiblioteca(
+        // Tocar de novo em --playlists com uma aberta volta ao índice.
+        mudarRecorte = { recorte = it; abertaId = null },
+        abrirPlaylist = { abertaId = it },
+        novaPlaylist = { folha = Folha.Nomear },
+        renomear = { folha = Folha.Renomear },
+        apagar = { aberta?.let(app::apagarPlaylist); abertaId = null; marcadas = emptyList() },
+        limparHistorico = app::limparHistorico,
+    )
+    // Quem sai da conta com um recorte que é só dela volta para um que existe.
+    LaunchedEffect(usuario == null) { if (recorte !in recortesVisiveis(usuario)) recorte = recortePadrao(usuario) }
+    // O histórico é lido quando se olha para ele.
+    LaunchedEffect(aba, recorte) { if (aba == 2 && recorte == Recorte.History) app.carregarHistorico() }
     LaunchedEffect(naTela) { player.definirFila(naTela) }
     // Visitante tocou numa faixa [pro]: o player recusou e a tela explica.
     LaunchedEffect(player) { player.barradas.collect { barrada = it } }
     LaunchedEffect(player) {
-        player.avisos.collectLatest {
+        merge(player.avisos, app.recados).collectLatest {
             recado = it
             delay(3_500)
             recado = null
@@ -141,6 +176,8 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
 
     // Voltar numa aba que não é a primeira leva à primeira; na primeira, sai do app.
     BackHandler(enabled = aba != 0) { aba = 0 }
+    BackHandler(enabled = aberta != null) { abertaId = null }
+    BackHandler(enabled = marcadas.isNotEmpty()) { marcadas = emptyList() }
     // Um gênero que sumiu do catálogo novo não pode deixar a lista vazia sem saída.
     LaunchedEffect(catalogo.catalogo) {
         if (genero != GENERO_TODOS && catalogo.catalogo?.faixas?.none { it.genero == genero } == true) genero = GENERO_TODOS
@@ -157,12 +194,25 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
             )
             Box(Modifier.weight(1f)) {
                 when (aba) {
-                    0 -> AbaEmAlta(catalogo, usuario, genero, { genero = it }, tocando.curId, aoTocar, app::sair)
-                    1 -> AbaBuscar(catalogo, usuario, termo, { termo = it }, tocando.curId, aoTocar, app::sair)
-                    else -> AbaBiblioteca(usuario, app::sair)
+                    0 -> AbaEmAlta(catalogo, lista, genero, { genero = it })
+                    1 -> AbaBuscar(catalogo, lista, termo, { termo = it })
+                    else -> AbaBiblioteca(catalogo, lista, bib, acoesDaBiblioteca)
                 }
             }
-            recado?.let { Toast(textoDoAviso(it)) }
+            if (marcadas.isNotEmpty()) {
+                BarraDeSelecao(
+                    marcadas.size, naPlaylist = aberta != null,
+                    aoMover = { dir -> aberta?.let { app.moverNaPlaylist(it, marcadas.first(), dir) } },
+                    aoAdicionar = { folha = Folha.Escolher },
+                    aoTirar = { aberta?.let { app.tirarDaPlaylist(it, marcadas) }; marcadas = emptyList() },
+                    aoLimpar = { marcadas = emptyList() },
+                )
+            }
+            when (val r = recado) {
+                is Aviso -> Toast(textoDoAviso(r))
+                is Recado -> Toast(textoDoRecado(r))
+                else -> Unit
+            }
             BarraDoPlayer(tocando, acoes) { cheio = true }
             BottomNav(
                 listOf(
@@ -186,6 +236,29 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 usuario?.email?.let { Texto(it, cor = Ondas.cores.neutro400) }
                 Link(stringResource(R.string.ui_sair), { folha = null; app.sair() }, tom = TomDoLink.Perigo)
             }
+            Folha.Escolher -> PlaylistPicker(
+                "ondas playlist --add", stringResource(R.string.atalho_porNaPlaylist),
+                biblioteca.playlists.map { OpcaoDePlaylist(it.id, it.nome, plural(R.string.playlist_faixas__one, R.string.playlist_faixas__other, it.itens.size)) },
+                stringResource(R.string.playlist_nova),
+                aoEscolher = { id ->
+                    biblioteca.playlists.firstOrNull { it.id == id }?.let { app.adicionarAPlaylist(it, marcadas) }
+                    marcadas = emptyList()
+                    folha = null
+                },
+                aoCriar = { folha = Folha.Nomear },
+                aoFechar = { folha = null },
+            )
+            Folha.Nomear -> FolhaDoNome(
+                "ondas playlist --new", stringResource(R.string.playlist_nome), "", stringResource(R.string.playlist_nome), stringResource(R.string.playlist_adicionar),
+                aoConfirmar = { nome -> app.criarPlaylist(nome, marcadas); marcadas = emptyList(); folha = null },
+                aoFechar = { folha = null },
+            )
+            Folha.Renomear -> FolhaDoNome(
+                "ondas playlist --rename", stringResource(R.string.playlist_novoNome), aberta?.nome.orEmpty(), stringResource(R.string.playlist_novoNome),
+                stringResource(R.string.playlist_renomear),
+                aoConfirmar = { nome -> aberta?.let { app.renomearPlaylist(it, nome) }; folha = null },
+                aoFechar = { folha = null },
+            )
             null -> Unit
         }
         barrada?.let { faixa ->

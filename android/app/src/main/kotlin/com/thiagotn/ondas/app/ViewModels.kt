@@ -1,21 +1,31 @@
 package com.thiagotn.ondas.app
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thiagotn.ondas.R
+import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CatalogoRepo
+import com.thiagotn.ondas.dados.Falha
 import com.thiagotn.ondas.dados.Historico
 import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.ResultadoDoPedido
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dominio.Catalogo
+import com.thiagotn.ondas.dominio.ItemDoHistorico
+import com.thiagotn.ondas.dominio.Playlist
+import com.thiagotn.ondas.dominio.moverNaOrdem
 import com.thiagotn.ondas.dominio.SENHA_MINIMA
 import com.thiagotn.ondas.player.PlayerController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -25,6 +35,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** Um recado de passagem. Guarda a chave e os valores, não o texto: quem escreve é a tela, no idioma dela. */
+sealed interface Recado {
+    data class Frase(@StringRes val id: Int, val valores: List<String> = emptyList()) : Recado
+
+    /** O plural do core: só `1` é singular. O número é o primeiro valor da frase. */
+    data class Plural(@StringRes val um: Int, @StringRes val outros: Int, val n: Int, val valores: List<String> = emptyList()) : Recado
+
+    data class Erro(val erro: Throwable) : Recado
+}
 
 /** `carregando` = primeira carga, ainda sem nada; `atualizando` = há lista na tela e outra a caminho. */
 data class EstadoDoCatalogo(val catalogo: Catalogo? = null, val carregando: Boolean = true, val atualizando: Boolean = false, val erro: Throwable? = null)
@@ -37,8 +57,22 @@ class AppViewModel @Inject constructor(
     private val prefs: Preferencias,
     val player: PlayerController,
     private val historico: Historico,
+    private val bibliotecaRepo: BibliotecaRepo,
 ) : ViewModel() {
     val sessao = sessaoRepo.estado
+
+    /** Curtidas e playlists da conta. */
+    val biblioteca = bibliotecaRepo.estado
+
+    private val _ouvidas = MutableStateFlow<List<ItemDoHistorico>>(emptyList())
+
+    /** O histórico da conta, do mais recente para o mais antigo. */
+    val ouvidas: StateFlow<List<ItemDoHistorico>> = _ouvidas.asStateFlow()
+
+    private val _recados = MutableSharedFlow<Recado>(extraBufferCapacity = 8)
+
+    /** O que a tela diz de passagem: o que deu certo, o que não deu e por quê. */
+    val recados: SharedFlow<Recado> = _recados.asSharedFlow()
 
     /** `null` até o disco responder: a primeira tela já nasce no tema da pessoa. */
     val tema: StateFlow<String?> = prefs.tema.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -54,6 +88,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             sessaoRepo.estado.filter { it.restaurada && !it.pedeLogin }.map { it.usuario }.distinctUntilChanged().collectLatest {
                 _catalogo.value = EstadoDoCatalogo()
+                _ouvidas.value = emptyList()
                 carregar()
             }
         }
@@ -78,6 +113,71 @@ class AppViewModel @Inject constructor(
         if (recarga?.isActive == true || _catalogo.value.carregando) return
         _catalogo.update { it.copy(atualizando = true, erro = null) }
         recarga = viewModelScope.launch { carregar() }
+    }
+
+    // ── biblioteca ──
+
+    fun curtir(id: String) {
+        viewModelScope.launch { if (!bibliotecaRepo.alternarCurtida(id)) _recados.emit(Recado.Frase(R.string.toast_curtirExigeConta)) }
+    }
+
+    fun carregarHistorico() {
+        viewModelScope.launch { historico.listar()?.let { _ouvidas.value = it } }
+    }
+
+    fun limparHistorico() {
+        viewModelScope.launch {
+            if (historico.limpar()) {
+                _ouvidas.value = emptyList()
+                _recados.emit(Recado.Frase(R.string.toast_historicoLimpo))
+            } else {
+                _recados.emit(Recado.Frase(R.string.semRede_historicoNaoLimpo))
+            }
+        }
+    }
+
+    private fun recadoDa(falha: Falha, @StringRes semRede: Int): Recado = when (falha) {
+        is Falha.Recusa -> Recado.Erro(falha.erro)
+        Falha.SessaoExpirada -> Recado.Frase(R.string.toast_sessaoExpirada)
+        Falha.SemRede -> Recado.Frase(semRede)
+    }
+
+    /** Uma escrita de playlist: diz o que deu certo, ou por que não deu. */
+    private fun escrever(@StringRes semRede: Int, feito: Recado, acao: suspend () -> Falha?) {
+        viewModelScope.launch { _recados.emit(acao()?.let { recadoDa(it, semRede) } ?: feito) }
+    }
+
+    /** Cria a playlist e, se há faixas marcadas, já nasce com elas dentro. */
+    fun criarPlaylist(nome: String, faixas: List<String>) {
+        viewModelScope.launch {
+            bibliotecaRepo.criarPlaylist(nome)?.let { return@launch _recados.emit(recadoDa(it, R.string.semRede_playlistNaoCriada)) }
+            val nova = bibliotecaRepo.estado.value.playlists.firstOrNull { it.nome == nome }
+            if (faixas.isEmpty() || nova == null) return@launch _recados.emit(Recado.Frase(R.string.toast_playlistCriada, listOf(nome)))
+            _recados.emit(bibliotecaRepo.adicionar(nova.id, faixas)?.let { recadoDa(it, R.string.semRede_faixasNaoEntraram) } ?: paraPlaylist(faixas.size, nome))
+        }
+    }
+
+    private fun paraPlaylist(n: Int, nome: String) = Recado.Plural(R.string.toast_faixasParaPlaylist__one, R.string.toast_faixasParaPlaylist__other, n, listOf(nome))
+
+    fun adicionarAPlaylist(playlist: Playlist, faixas: List<String>) =
+        escrever(R.string.semRede_faixasNaoEntraram, paraPlaylist(faixas.size, playlist.nome)) { bibliotecaRepo.adicionar(playlist.id, faixas) }
+
+    fun tirarDaPlaylist(playlist: Playlist, faixas: List<String>) = escrever(
+        R.string.semRede_faixasNaoSairam,
+        Recado.Plural(R.string.toast_faixasTiradas__one, R.string.toast_faixasTiradas__other, faixas.size),
+    ) { bibliotecaRepo.remover(playlist.id, faixas) }
+
+    fun renomearPlaylist(playlist: Playlist, nome: String) =
+        escrever(R.string.semRede_nomeNaoMudou, Recado.Frase(R.string.toast_playlistRenomeada, listOf(nome))) { bibliotecaRepo.renomearPlaylist(playlist.id, nome) }
+
+    fun apagarPlaylist(playlist: Playlist) =
+        escrever(R.string.semRede_playlistNaoApagada, Recado.Frase(R.string.toast_playlistApagada, listOf(playlist.nome))) { bibliotecaRepo.apagarPlaylist(playlist.id) }
+
+    /** Sobe ou desce uma faixa na playlist. Na ponta, nada acontece. */
+    fun moverNaPlaylist(playlist: Playlist, faixa: String, dir: Int) {
+        val nova = moverNaOrdem(playlist.itens, faixa, dir)
+        if (nova == playlist.itens) return
+        bibliotecaRepo.mover(playlist.id, nova) { falha -> _recados.tryEmit(recadoDa(falha, R.string.semRede_ordemNaoSalva)) }
     }
 
     fun mudarTema(id: String) {

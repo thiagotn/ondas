@@ -52,11 +52,11 @@
     <string name="vazio_playlistsSemConta" formatted="false">las listas exigen iniciar sesión.</string>
     <string name="vazio_playlistDecaida__one">%1$s pista de esta lista no está en el catálogo de hoy — las pistas públicas salen de %2$s con el tiempo; las del archivo se quedan.</string>
     <string name="vazio_playlistDecaida__other">%1$s pistas de esta lista no están en el catálogo de hoy — las pistas públicas salen de %2$s con el tiempo; las del archivo se quedan.</string>
-    <string name="vazio_playlistAberta">vacío — mantén pulsada una pista de la lista (o pulsa v) para marcar, y usa [%1$s].</string>
-    <string name="vazio_nenhumaPlaylist" formatted="false">ninguna lista — mantén pulsada una pista de la lista (o pulsa v) para marcar, y crea la primera.</string>
+    <string name="vazio_playlistAberta">vacío — mantén pulsada una pista de la lista para marcarla y usa [%1$s].</string>
+    <string name="vazio_nenhumaPlaylist" formatted="false">ninguna playlist — mantén pulsada una pista de la lista para marcarla y crea la primera.</string>
     <string name="vazio_compartilhadas" formatted="false">vacío — nadie ha compartido una pista contigo todavía.</string>
     <string name="vazio_compartilhadasSemConta" formatted="false">las compartidas exigen iniciar sesión.</string>
-    <string name="vazio_offline" formatted="false">vacío — descarga pistas [d] o activa el búfer para oír sin red.</string>
+    <string name="vazio_offline" formatted="false">vacío — descarga pistas o activa el búfer para escuchar sin red.</string>
     <string name="vazio_offlineSemConta" formatted="false">las descargas offline exigen iniciar sesión.</string>
     <string name="vazio_historico" formatted="false">vacío — lo que escuches aparece aquí.</string>
     <string name="vazio_historicoSemConta" formatted="false">el historial exige iniciar sesión.</string>
@@ -217,7 +217,7 @@
     <string name="acervo_apagarPergunta__other">¿borrar %1$s pistas del archivo? no se puede deshacer</string>
     <string name="playlist_subir" formatted="false">Subir en la lista</string>
     <string name="playlist_descer" formatted="false">Bajar en la lista</string>
-    <string name="playlist_rodapeSeletor" formatted="false">j/k navegar · enter elegir · esc cerrar</string>
+    <string name="playlist_rodapeSeletor" formatted="false">toca para elegir · desliza hacia abajo para cerrar</string>
     <string name="busca_placeholder" formatted="false">pista, artista o #género</string>
     <string name="busca_aria" formatted="false">Buscar pista, artista o género</string>
     <string name="splash_pular" formatted="false">saltar intro</string>

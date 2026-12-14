@@ -1,6 +1,8 @@
 package com.thiagotn.ondas.dados
 
 import com.thiagotn.ondas.dominio.Faixa
+import com.thiagotn.ondas.dominio.FilaDeCurtidas
+import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.Marcador
 import com.thiagotn.ondas.dominio.Origem
@@ -20,7 +22,10 @@ import retrofit2.Response
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.DELETE
+import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.PUT
 
 /**
@@ -41,10 +46,23 @@ data class PedidoDeLogin(val email: String, val password: String)
 data class PedidoDeCadastro(val name: String, val email: String, val password: String, val mensagem: String? = null)
 
 @Serializable
+data class RespostaDeCurtidas(val ids: List<String>? = null)
+
+@Serializable
+data class RespostaDePlaylists(val playlists: List<Playlist>? = null)
+
+@Serializable
+data class NomeDePlaylist(val nome: String)
+
+/** Só vai no corpo o que foi pedido: os campos ausentes ficam `null` e não são escritos. */
+@Serializable
+data class MudancaDeItens(val add: List<String>? = null, val remove: List<String>? = null, val ordem: List<String>? = null)
+
+@Serializable
 data class RespostaDoMarcador(val marcador: Marcador? = null)
 
 @Serializable
-data class PedidoDeHistorico(val itens: List<ItemDoHistorico>)
+data class PedidoDeHistorico(val itens: List<ItemDoHistorico> = emptyList())
 
 @Serializable
 data class ListaDeFaixas(val tracks: List<JsonObject>? = null)
@@ -79,6 +97,34 @@ interface OndasApi {
 
     @POST("api/history")
     suspend fun registrarHistorico(@Body pedido: PedidoDeHistorico): Response<ResponseBody>
+
+    @GET("api/history")
+    suspend fun historico(): Response<PedidoDeHistorico>
+
+    @DELETE("api/history")
+    suspend fun limparHistorico(): Response<ResponseBody>
+
+    @GET("api/likes")
+    suspend fun curtidas(): Response<RespostaDeCurtidas>
+
+    @PATCH("api/likes")
+    suspend fun aplicarCurtidas(@Body fila: FilaDeCurtidas): Response<RespostaDeCurtidas>
+
+    // Toda escrita em playlist devolve a lista inteira de playlists, já no estado novo.
+    @GET("api/playlists")
+    suspend fun playlists(): Response<RespostaDePlaylists>
+
+    @POST("api/playlists")
+    suspend fun criarPlaylist(@Body pedido: NomeDePlaylist): Response<RespostaDePlaylists>
+
+    @PATCH("api/playlists/{id}")
+    suspend fun renomearPlaylist(@Path("id") id: String, @Body pedido: NomeDePlaylist): Response<RespostaDePlaylists>
+
+    @DELETE("api/playlists/{id}")
+    suspend fun apagarPlaylist(@Path("id") id: String): Response<RespostaDePlaylists>
+
+    @PATCH("api/playlists/{id}/itens")
+    suspend fun mudarItensDaPlaylist(@Path("id") id: String, @Body mudanca: MudancaDeItens): Response<RespostaDePlaylists>
 }
 
 /** Uma recusa da API: `{error, code, params}`. O texto para a pessoa sai de `codigo`, no idioma do app. */

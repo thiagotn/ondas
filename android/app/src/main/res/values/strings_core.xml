@@ -52,11 +52,11 @@
     <string name="vazio_playlistsSemConta" formatted="false">playlists exigem login.</string>
     <string name="vazio_playlistDecaida__one">%1$s faixa desta playlist não está no catálogo de hoje — faixa pública sai de %2$s com o tempo; a do acervo fica.</string>
     <string name="vazio_playlistDecaida__other">%1$s faixas desta playlist não estão no catálogo de hoje — faixa pública sai de %2$s com o tempo; a do acervo fica.</string>
-    <string name="vazio_playlistAberta">vazio — segure uma faixa na lista (ou tecle v) para marcar, e use [%1$s].</string>
-    <string name="vazio_nenhumaPlaylist" formatted="false">nenhuma playlist — segure uma faixa na lista (ou tecle v) para marcar, e crie a primeira.</string>
+    <string name="vazio_playlistAberta">vazio — segure uma faixa na lista para marcar, e use [%1$s].</string>
+    <string name="vazio_nenhumaPlaylist" formatted="false">nenhuma playlist — segure uma faixa na lista para marcar, e crie a primeira.</string>
     <string name="vazio_compartilhadas" formatted="false">vazio — ninguém compartilhou faixa com você ainda.</string>
     <string name="vazio_compartilhadasSemConta" formatted="false">compartilhadas exigem login.</string>
-    <string name="vazio_offline" formatted="false">vazio — baixe faixas [d] ou ative o buffer para ouvir sem rede.</string>
+    <string name="vazio_offline" formatted="false">vazio — baixe faixas ou ative o buffer para ouvir sem rede.</string>
     <string name="vazio_offlineSemConta" formatted="false">downloads offline exigem login.</string>
     <string name="vazio_historico" formatted="false">vazio — o que você ouvir aparece aqui.</string>
     <string name="vazio_historicoSemConta" formatted="false">o histórico exige login.</string>
@@ -217,7 +217,7 @@
     <string name="acervo_apagarPergunta__other">apagar %1$s faixas do acervo? não tem volta</string>
     <string name="playlist_subir" formatted="false">Subir na playlist</string>
     <string name="playlist_descer" formatted="false">Descer na playlist</string>
-    <string name="playlist_rodapeSeletor" formatted="false">j/k navegar · enter escolher · esc fechar</string>
+    <string name="playlist_rodapeSeletor" formatted="false">toque para escolher · deslize para baixo para fechar</string>
     <string name="busca_placeholder" formatted="false">faixa, artista ou #gênero</string>
     <string name="busca_aria" formatted="false">Buscar faixa, artista ou gênero</string>
     <string name="splash_pular" formatted="false">pular abertura</string>

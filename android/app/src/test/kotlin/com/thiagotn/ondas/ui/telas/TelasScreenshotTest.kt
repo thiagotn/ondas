@@ -2,6 +2,7 @@ package com.thiagotn.ondas.ui.telas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -15,7 +16,10 @@ import com.thiagotn.ondas.dados.ErroDaApi
 import com.thiagotn.ondas.dominio.Catalogo
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Fonte
+import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.Origem
+import com.thiagotn.ondas.dominio.Playlist
+import com.thiagotn.ondas.dominio.Recorte
 import com.thiagotn.ondas.dominio.Usuario
 import com.thiagotn.ondas.dominio.faixasDemo
 import com.thiagotn.ondas.player.EstadoDoPlayer
@@ -31,6 +35,9 @@ private val minha = Faixa("acervo:1", "gravação de ensaio", "thiago", "acervo"
 private val demo = EstadoDoCatalogo(Catalogo(faixasDemo(), Fonte.DemoOffline), carregando = false)
 private val comAcervo = EstadoDoCatalogo(Catalogo(listOf(minha) + faixasDemo(), Fonte.Audius, acervo = 1), carregando = false)
 
+private val thiago = Lista(Usuario("thiago"))
+private val playlists = listOf(Playlist("p1", "manhã de sábado", listOf("demo2", "sumiu", "demo5", "acervo:1")), Playlist("p2", "para correr", listOf("demo1")), Playlist("p3", "vazia"))
+
 private val semAcoes = AcoesDoPlayer({}, {}, {}, {}, {}, {})
 private val comPicos = minha.copy(picos = "AEIMQUYcgkosw048_840wsokgcYUQMIEA".repeat(6))
 private val tocandoAcervo = EstadoDoPlayer(atual = 0, faixa = comPicos, t = 71.0, dur = 187.0, buf = 0.62, tocando = true, aleatorio = true)
@@ -43,18 +50,44 @@ private val TELAS: Map<String, @Composable () -> Unit> = mapOf(
     },
     "Cadastro" to { TelaDeCadastro(EstadoDoCadastro(), {}, {}, {}) },
     "CadastroRecebido" to { TelaDeCadastro(EstadoDoCadastro(recebido = true), {}, {}, {}) },
-    "EmAltaCarregando" to { AbaEmAlta(EstadoDoCatalogo(), null, "tudo", {}, null, {}, {}) },
-    "EmAltaVisitante" to { AbaEmAlta(demo, null, "tudo", {}, null, {}, {}) },
-    "EmAltaLogadoGenero" to { AbaEmAlta(comAcervo, Usuario("thiago"), "techno", {}, "demo9", {}, {}) },
+    "EmAltaCarregando" to { AbaEmAlta(EstadoDoCatalogo(), Lista(null, null), "tudo", {}) },
+    "EmAltaVisitante" to { AbaEmAlta(demo, Lista(null, null), "tudo", {}) },
+    "EmAltaLogadoGenero" to { AbaEmAlta(comAcervo, Lista(Usuario("thiago"), "demo9"), "techno", {}) },
     "EmAltaSoAcervoVazio" to {
-        AbaEmAlta(EstadoDoCatalogo(Catalogo(emptyList(), Fonte.Acervo), carregando = false), Usuario("thiago", publico = false), "tudo", {}, null, {}, {})
+        AbaEmAlta(EstadoDoCatalogo(Catalogo(emptyList(), Fonte.Acervo), carregando = false), Lista(Usuario("thiago", publico = false), null), "tudo", {})
     },
-    "BuscarSugestoes" to { AbaBuscar(demo, Usuario("thiago"), "", {}, null, {}, {}) },
-    "BuscarResultados" to { AbaBuscar(demo, null, "#techno", {}, null, {}, {}) },
+    "BuscarSugestoes" to { AbaBuscar(demo, Lista(Usuario("thiago"), null), "", {}) },
+    "BuscarResultados" to { AbaBuscar(demo, Lista(null, null), "#techno", {}) },
     "PlayerMini" to { Box(Modifier.fillMaxWidth()) { BarraDoPlayer(tocandoAcervo, semAcoes) {} } },
     "PlayerCheio" to { PlayerCheio(tocandoAcervo, semAcoes) {} },
     "PlayerCheioSemPicos" to { PlayerCheio(esperandoAudius, semAcoes) {} },
-    "BuscarVazio" to { AbaBuscar(demo, null, "nada disso", {}, null, {}, {}) },
+    "BibliotecaCurtidas" to { AbaBiblioteca(comAcervo, thiago.copy(curtidas = setOf("acervo:1", "demo3", "demo7")), EstadoDaBiblioteca(Recorte.Liked), AcoesDaBiblioteca()) },
+    "BibliotecaVisitante" to { AbaBiblioteca(demo, Lista(null), EstadoDaBiblioteca(Recorte.Liked), AcoesDaBiblioteca()) },
+    "BibliotecaPlaylists" to { AbaBiblioteca(comAcervo, thiago, EstadoDaBiblioteca(Recorte.Playlists, playlists), AcoesDaBiblioteca()) },
+    "BibliotecaSemPlaylists" to { AbaBiblioteca(comAcervo, thiago, EstadoDaBiblioteca(Recorte.Playlists), AcoesDaBiblioteca()) },
+    // Uma faixa marcada e uma que saiu do catálogo: a barra oferece mover e tirar, e o comentário conta a que falta.
+    "PlaylistAberta" to {
+        Column {
+            Box(Modifier.weight(1f)) { AbaBiblioteca(comAcervo, thiago.copy(marcadas = setOf("demo5"), tocandoId = "demo2"), EstadoDaBiblioteca(Recorte.Playlists, playlists, "p1"), AcoesDaBiblioteca()) }
+            BarraDeSelecao(1, naPlaylist = true, {}, {}, {}, {})
+        }
+    },
+    "SelecaoForaDePlaylist" to {
+        Column {
+            Box(Modifier.weight(1f)) { AbaEmAlta(comAcervo, thiago.copy(marcadas = setOf("demo1", "demo2")), "tudo", {}) }
+            BarraDeSelecao(2, naPlaylist = false, {}, {}, {}, {})
+        }
+    },
+    // O histórico guarda o retrato do que saiu do catálogo: aparece, apagado.
+    "BibliotecaHistorico" to {
+        AbaBiblioteca(
+            comAcervo, thiago,
+            EstadoDaBiblioteca(Recorte.History, historico = listOf(ItemDoHistorico("demo4", "x", "y", 1, 3), ItemDoHistorico("saiu", "faixa que saiu do em-alta", "alguém", 201, 2), ItemDoHistorico("acervo:1", "x", "y", 1, 1))),
+            AcoesDaBiblioteca(),
+        )
+    },
+    "BibliotecaAcervoVazio" to { AbaBiblioteca(demo, Lista(Usuario("ana", podeEnviar = false)), EstadoDaBiblioteca(Recorte.Acervo), AcoesDaBiblioteca()) },
+    "BuscarVazio" to { AbaBuscar(demo, Lista(null, null), "nada disso", {}) },
 )
 
 /** As telas da fase 2 com dados fixos, no tema escuro padrão e no claro. */
