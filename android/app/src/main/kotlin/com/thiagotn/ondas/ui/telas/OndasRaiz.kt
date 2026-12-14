@@ -34,6 +34,9 @@ import com.thiagotn.ondas.dominio.recortePadrao
 import com.thiagotn.ondas.dominio.recortesVisiveis
 import com.thiagotn.ondas.dominio.faixasDaBusca
 import com.thiagotn.ondas.dominio.faixasDaHome
+import com.thiagotn.ondas.dominio.fmtTempo
+import com.thiagotn.ondas.dominio.podeBaixar
+import com.thiagotn.ondas.offline.AvisoDoDownload
 import com.thiagotn.ondas.player.Aviso
 import com.thiagotn.ondas.ui.componentes.AcaoDoTopo
 import com.thiagotn.ondas.ui.componentes.AccountSheet
@@ -41,14 +44,12 @@ import com.thiagotn.ondas.ui.componentes.BottomNav
 import com.thiagotn.ondas.ui.componentes.Destino
 import com.thiagotn.ondas.ui.componentes.Gate
 import com.thiagotn.ondas.ui.componentes.Icones
-import com.thiagotn.ondas.ui.componentes.Link
 import com.thiagotn.ondas.ui.componentes.OpcaoDePlaylist
 import com.thiagotn.ondas.ui.componentes.PlaylistPicker
 import com.thiagotn.ondas.ui.componentes.Splash
-import com.thiagotn.ondas.ui.componentes.Texto
+import com.thiagotn.ondas.ui.componentes.StatusLine
 import com.thiagotn.ondas.ui.componentes.Toast
 import com.thiagotn.ondas.ui.componentes.ThemePicker
-import com.thiagotn.ondas.ui.componentes.TomDoLink
 import com.thiagotn.ondas.ui.componentes.TopBar
 import com.thiagotn.ondas.ui.tema.Ondas
 import com.thiagotn.ondas.ui.tema.TEMAS
@@ -107,6 +108,11 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     val usuario = sessao.usuario
     val biblioteca by app.biblioteca.collectAsStateWithLifecycle()
     val ouvidas by app.ouvidas.collectAsStateWithLifecycle()
+    val offline by app.offline.collectAsStateWithLifecycle()
+    val online by app.online.collectAsStateWithLifecycle()
+    val buffer by app.buffer.collectAsStateWithLifecycle()
+    // Visitante tocou em baixar: a tela explica que download é da conta.
+    var semDownload by remember { mutableStateOf<Faixa?>(null) }
     var recorte by rememberSaveable { mutableStateOf(recortePadrao(usuario)) }
     var abertaId by rememberSaveable { mutableStateOf<String?>(null) }
     // As faixas marcadas (segurar uma linha): atravessam as abas, para marcar em ~/em-alta e guardar em --playlists.
@@ -135,16 +141,17 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     }
 
     // A fila do player são as linhas que estão na tela, na ordem em que aparecem.
-    val naTela = remember(aba, genero, termo, catalogo.catalogo, bib, biblioteca.curtidas) {
+    val naTela = remember(aba, genero, termo, catalogo.catalogo, bib, biblioteca.curtidas, offline.baixadas.keys) {
         val todas = catalogo.catalogo?.faixas.orEmpty()
         when (aba) {
             0 -> faixasDaHome(todas, genero)
             1 -> faixasDaBusca(todas, termo)
-            else -> faixasDaBiblioteca(todas, bib, biblioteca.curtidas)
+            else -> faixasDaBiblioteca(todas, bib, biblioteca.curtidas, offline.baixadas.keys)
         }.map { it.id }
     }
     val lista = Lista(
-        usuario, tocando.curId, biblioteca.curtidas, marcadas.toSet(), aoTocar,
+        usuario, tocando.curId, biblioteca.curtidas, marcadas.toSet(), offline, aoTocar,
+        aoBaixar = { if (podeBaixar(usuario)) app.baixar(it) else semDownload = it },
         aoCurtir = { app.curtir(it.id) },
         aoMarcar = { f -> marcadas = if (f.id in marcadas) marcadas - f.id else marcadas + f.id },
         aoEntrar = app::sair,
@@ -166,7 +173,7 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     // Visitante tocou numa faixa [pro]: o player recusou e a tela explica.
     LaunchedEffect(player) { player.barradas.collect { barrada = it } }
     LaunchedEffect(player) {
-        merge(player.avisos, app.recados).collectLatest {
+        merge(player.avisos, app.recados, app.avisosDoDownload).collectLatest {
             recado = it
             delay(3_500)
             recado = null
@@ -211,9 +218,20 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
             when (val r = recado) {
                 is Aviso -> Toast(textoDoAviso(r))
                 is Recado -> Toast(textoDoRecado(r))
+                is AvisoDoDownload -> Toast(textoDoDownload(r))
                 else -> Unit
             }
             BarraDoPlayer(tocando, acoes) { cheio = true }
+            // A linha de status só existe sem rede: é quando importa saber o que ainda toca.
+            if (!online) {
+                StatusLine(
+                    "offline", false, usuario?.nome ?: stringResource(R.string.who_visitante),
+                    tocando.faixa?.let { f ->
+                        if (f.id in offline.baixadas) stringResource(R.string.buffer_curtoLocal)
+                        else stringResource(R.string.buffer_curtoAdiante, fmtTempo((tocando.buf * tocando.dur - tocando.t).coerceAtLeast(0.0)))
+                    },
+                )
+            }
             BottomNav(
                 listOf(
                     Destino(Icones.Flame, Icones.FlameFill, caminhos[0]),
@@ -227,14 +245,12 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
         }
         if (cheio) {
             BackHandler { cheio = false }
-            PlayerCheio(tocando, acoes) { cheio = false }
+            PlayerCheio(tocando, acoes, offline) { cheio = false }
         }
         when (folha) {
             Folha.Temas -> ThemePicker("ondas +list-themes", stringResource(R.string.atalho_temas), TEMAS, temaId, app::mudarTema, { folha = null })
             Folha.Conta -> AccountSheet("ondas whoami", stringResource(R.string.conta_conta), { folha = null }) {
-                Texto(usuario?.nome.orEmpty())
-                usuario?.email?.let { Texto(it, cor = Ondas.cores.neutro400) }
-                Link(stringResource(R.string.ui_sair), { folha = null; app.sair() }, tom = TomDoLink.Perigo)
+                ConteudoDaConta(usuario, buffer, offline, app::alternarBuffer, app::limparDownloads) { folha = null; app.sair() }
             }
             Folha.Escolher -> PlaylistPicker(
                 "ondas playlist --add", stringResource(R.string.atalho_porNaPlaylist),
@@ -260,6 +276,13 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 aoFechar = { folha = null },
             )
             null -> Unit
+        }
+        semDownload?.let { faixa ->
+            Gate(
+                stringResource(R.string.gate_titulo), stringResource(R.string.gate_download_titulo), stringResource(R.string.gate_download_corpo, faixa.titulo),
+                stringResource(R.string.gate_entrarEnter), stringResource(R.string.gate_agoraNaoEsc),
+                aoEntrar = { semDownload = null; app.sair() }, aoFechar = { semDownload = null },
+            )
         }
         barrada?.let { faixa ->
             Gate(

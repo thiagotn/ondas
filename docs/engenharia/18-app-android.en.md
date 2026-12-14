@@ -191,6 +191,27 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   marked, moves it up and down.
 - **The player queue is still what is on screen**: the open segment, or the playlist in its order.
 
+## Offline
+
+- **The folder is the index.** Each downloaded track is a file in `filesDir/offline`, with the id
+  escaped in its name. What is on the device is what the folder lists at start; there is no table
+  beside it to drift from it. A download writes to a temporary file and only renames it at the end,
+  so anything with a track's name is always whole, and the leftover of an interrupted download is
+  removed at the next start.
+- **Downloads use the app's HTTP client**, for the same reason the player does: the cookie goes along
+  with archive audio and the 302 to the file is followed. It has the PWA's two watchdogs (15 s until
+  the response starts, 20 s between chunks), without which a connection that dies silently would
+  leave the row in `downloading` forever.
+- **A downloaded track plays from the file.** The conductor asks for the file before loading the
+  track and hands its address to the engine; the screen keeps showing the real track, with a full
+  buffer.
+- **The smart buffer is the same download, silent.** Each track that starts playing leaves the next
+  unlocked one in the queue stored (the core's `prefetchTarget`, ported and tested against it). It
+  does not report failures, because nobody asked; account only, and it is switched off in
+  `ondas whoami`.
+- **The status line only shows with no network**, which is when it matters to know what still plays.
+- **Signing out does not delete downloads**, as in the PWA: they belong to the device.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -207,14 +228,18 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   navigation library comes in if the player and track links call for a back stack.
 - **The player does not yet fetch a public track that left trending.** If the marker points to an
   Audius track no longer in the list, the PWA fetches it by id; the app, for now, starts with no resume.
-- **Like, download and share are not in the player or the notification yet.** Liking already exists
-  on list rows; download and share arrive with offline and upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
+- **Like, download and share are not in the player or the notification yet.** Liking and
+  downloading already exist on list rows; share arrives with upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
   full player.
-- **`--offline` exists and is empty, and an empty `--archive` mentions an upload button that is not
-  there yet.** Both segments come from the core; what fills them arrives with offline (phase 5) and
-  upload (phase 6).
+- **An empty `--archive` mentions an upload button that is not there yet.** The text comes from the
+  core; upload arrives in phase 6.
 - **Inside a playlist, the marked-tracks bar does not offer `[+ playlist]`.** With the move arrows it
   does not fit a phone's width; to copy tracks from one playlist to another, mark them outside it.
+- **Downloads do not use WorkManager, the index is not in Room and there is no progress
+  notification.** A download runs in a process-scoped coroutine: with music playing the media
+  service keeps the process alive, which is the smart buffer's case. A download asked for by hand
+  with the app closed and no music may be interrupted by the system; the leftover is cleaned up and
+  the next tap starts over. WorkManager comes in if that proves annoying in use.
 
 ## What was discarded
 

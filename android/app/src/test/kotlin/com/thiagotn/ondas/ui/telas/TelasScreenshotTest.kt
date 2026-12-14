@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +23,7 @@ import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.Recorte
 import com.thiagotn.ondas.dominio.Usuario
 import com.thiagotn.ondas.dominio.faixasDemo
+import com.thiagotn.ondas.offline.EstadoOffline
 import com.thiagotn.ondas.player.EstadoDoPlayer
 import com.thiagotn.ondas.ui.tema.Ondas
 import com.thiagotn.ondas.ui.tema.OndasTheme
@@ -37,6 +39,8 @@ private val comAcervo = EstadoDoCatalogo(Catalogo(listOf(minha) + faixasDemo(), 
 
 private val thiago = Lista(Usuario("thiago"))
 private val playlists = listOf(Playlist("p1", "manhã de sábado", listOf("demo2", "sumiu", "demo5", "acervo:1")), Playlist("p2", "para correr", listOf("demo1")), Playlist("p3", "vazia"))
+
+private val noAparelho = EstadoOffline(mapOf("acervo:1" to 4_500_000L, "demo2" to 3_200_000L), mapOf("demo1" to 0.42f))
 
 private val semAcoes = AcoesDoPlayer({}, {}, {}, {}, {}, {})
 private val comPicos = minha.copy(picos = "AEIMQUYcgkosw048_840wsokgcYUQMIEA".repeat(6))
@@ -87,6 +91,12 @@ private val TELAS: Map<String, @Composable () -> Unit> = mapOf(
         )
     },
     "BibliotecaAcervoVazio" to { AbaBiblioteca(demo, Lista(Usuario("ana", podeEnviar = false)), EstadoDaBiblioteca(Recorte.Acervo), AcoesDaBiblioteca()) },
+    // Uma baixada, uma a caminho: o recorte mostra só a que já está no aparelho.
+    "BibliotecaOffline" to { AbaBiblioteca(comAcervo, thiago.copy(offline = noAparelho), EstadoDaBiblioteca(Recorte.Offline), AcoesDaBiblioteca()) },
+    "EmAltaBaixando" to { AbaEmAlta(comAcervo, thiago.copy(offline = noAparelho), "tudo", {}) },
+    "PlayerCheioLocal" to { PlayerCheio(tocandoAcervo, semAcoes, noAparelho) {} },
+    "Conta" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), true, noAparelho, {}, {}, {}) } },
+    "ContaSemDownloads" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), false, EstadoOffline(), {}, {}, {}) } },
     "BuscarVazio" to { AbaBuscar(demo, Lista(null, null), "nada disso", {}) },
 )
 

@@ -13,6 +13,13 @@ fun slugDoGenero(genero: String?): String =
         .replace(Regex("[^a-z0-9]"), "")
 
 /** `84.0` → `"1:24"`. */
+/** `12,3 MB`, com uma casa, no formato de número do idioma do aparelho. */
+fun fmtMB(bytes: Long): String = String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1_048_576.0)
+
+/** MB até 1 GB; daí em diante, GB. */
+fun fmtBytes(bytes: Long): String =
+    if (bytes >= 1_073_741_824L) String.format(java.util.Locale.getDefault(), "%.1f GB", bytes / 1_073_741_824.0) else fmtMB(bytes)
+
 fun fmtTempo(segundos: Double): String {
     val v = floor(if (segundos.isNaN()) 0.0 else segundos).toLong().coerceAtLeast(0)
     return "${v / 60}:${(v % 60).toString().padStart(2, '0')}"

@@ -2,7 +2,10 @@ package com.thiagotn.ondas.app
 
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.Historico
+import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.SessaoRepo
+import com.thiagotn.ondas.offline.CHAVE_DO_BUFFER
+import com.thiagotn.ondas.offline.OfflineRepo
 import com.thiagotn.ondas.player.PlayerController
 import com.thiagotn.ondas.player.Rede
 import kotlinx.coroutines.CoroutineScope
@@ -10,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -26,6 +30,8 @@ class Maestro @Inject constructor(
     private val biblioteca: BibliotecaRepo,
     private val sessao: SessaoRepo,
     private val rede: Rede,
+    private val offline: OfflineRepo,
+    private val prefs: Preferencias,
 ) {
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -38,6 +44,14 @@ class Maestro @Inject constructor(
                 // Curtidas e playlists são da conta: quem sai as leva, quem entra as traz.
                 escopo.launch { biblioteca.iniciar() }
                 historico.iniciar()
+            }
+        }
+        escopo.launch { offline.iniciar() }
+        // O smart buffer: cada faixa que começa a tocar deixa a próxima guardada no aparelho.
+        escopo.launch {
+            player.estado.map { if (it.tocando) it.curId else null }.distinctUntilChanged().filterNotNull().collect {
+                if (sessao.estado.value.usuario == null || prefs.ler(CHAVE_DO_BUFFER) == "0") return@collect
+                player.alvoDoBuffer(offline.estado.value.baixadas.keys)?.let { offline.alternar(it, silencioso = true) }
             }
         }
         rede.aoVoltar {

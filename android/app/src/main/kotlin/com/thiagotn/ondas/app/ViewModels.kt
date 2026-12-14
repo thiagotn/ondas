@@ -12,11 +12,15 @@ import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.ResultadoDoPedido
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dominio.Catalogo
+import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.moverNaOrdem
 import com.thiagotn.ondas.dominio.SENHA_MINIMA
+import com.thiagotn.ondas.offline.CHAVE_DO_BUFFER
+import com.thiagotn.ondas.offline.OfflineRepo
 import com.thiagotn.ondas.player.PlayerController
+import com.thiagotn.ondas.player.Rede
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -58,6 +62,8 @@ class AppViewModel @Inject constructor(
     val player: PlayerController,
     private val historico: Historico,
     private val bibliotecaRepo: BibliotecaRepo,
+    private val offlineRepo: OfflineRepo,
+    rede: Rede,
 ) : ViewModel() {
     val sessao = sessaoRepo.estado
 
@@ -113,6 +119,38 @@ class AppViewModel @Inject constructor(
         if (recarga?.isActive == true || _catalogo.value.carregando) return
         _catalogo.update { it.copy(atualizando = true, erro = null) }
         recarga = viewModelScope.launch { carregar() }
+    }
+
+    // ── offline ──
+
+    /** O que está no aparelho e o que está sendo baixado. */
+    val offline = offlineRepo.estado
+    val avisosDoDownload = offlineRepo.avisos
+
+    /** Falso quando o aparelho está sem rede: a tela mostra a linha de status. */
+    val online = rede.online
+
+    private val _buffer = MutableStateFlow(true)
+
+    /** O smart buffer: guardar no aparelho a próxima faixa da fila. */
+    val buffer: StateFlow<Boolean> = _buffer.asStateFlow()
+
+    // Depois do campo, não no `init` lá de cima: este bloco roda na hora e o campo precisa existir.
+    init {
+        viewModelScope.launch { _buffer.value = prefs.ler(CHAVE_DO_BUFFER) != "0" }
+    }
+
+    /** Baixa a faixa; se já está no aparelho, remove. */
+    fun baixar(faixa: Faixa) = offlineRepo.alternar(faixa)
+
+    fun limparDownloads() {
+        viewModelScope.launch { offlineRepo.limpar() }
+    }
+
+    fun alternarBuffer() {
+        val ligado = !_buffer.value
+        _buffer.value = ligado
+        viewModelScope.launch { prefs.gravar(CHAVE_DO_BUFFER, if (ligado) null else "0") }
     }
 
     // ── biblioteca ──

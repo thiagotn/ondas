@@ -13,6 +13,8 @@ import com.thiagotn.ondas.dados.PoteDeCookies
 import com.thiagotn.ondas.dados.Preferencias
 import com.thiagotn.ondas.dados.SessaoRepo
 import com.thiagotn.ondas.dados.criarApi
+import com.thiagotn.ondas.offline.OfflineRepo
+import com.thiagotn.ondas.offline.OfflineStore
 import com.thiagotn.ondas.player.ComandosDaSessao
 import com.thiagotn.ondas.player.ExoMotor
 import com.thiagotn.ondas.player.LigacaoComOServico
@@ -61,12 +63,19 @@ object Modulo {
     fun rede(@ApplicationContext contexto: Context) = Rede(contexto)
 
     @Provides @Singleton
+    fun offlineStore(@ApplicationContext contexto: Context, http: OkHttpClient) = OfflineStore(File(contexto.filesDir, "offline"), http)
+
+    // No escopo do processo: sair da tela com a música tocando não interrompe um download.
+    @Provides @Singleton
+    fun offline(store: OfflineStore, rede: Rede) = OfflineRepo(store, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) { rede.tem }
+
+    @Provides @Singleton
     fun motor(@ApplicationContext contexto: Context, http: OkHttpClient) = ExoMotor(contexto, http)
 
     @Provides @Singleton
-    fun player(motor: ExoMotor, rede: Rede, @ApplicationContext contexto: Context): PlayerController {
+    fun player(motor: ExoMotor, rede: Rede, offline: OfflineRepo, @ApplicationContext contexto: Context): PlayerController {
         val servico = LigacaoComOServico(contexto)
-        val player = PlayerController(motor, temRede = { rede.tem }, aoComecar = servico::ligar)
+        val player = PlayerController(motor, temRede = { rede.tem }, aoComecar = servico::ligar, arquivoLocal = offline::arquivoLocal)
         motor.comandos = object : ComandosDaSessao {
             override fun play() = player.pedirPlay()
             override fun proxima() = player.passo(1)
