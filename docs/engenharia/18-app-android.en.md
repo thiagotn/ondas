@@ -235,6 +235,31 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   covered by tests with a fake server (`EnviosTest`), and on the emulator only the "archive not
   configured" refusal was seen reaching the queue row.
 
+## Account, appearance and the rest
+
+- **The account manages itself** (`ondas whoami`): rename, change password, delete the account
+  (asks for the password again), turn the public catalogue on and off, and the archive line with
+  what the account uses against its plan quota. Each of the first three opens its own sheet; the
+  server's refusal shows next to the field, in the app's language. Usage is fetched only when the
+  sheet opens.
+- **Appearance follows the account** (`dados/Aparencia.kt`, a port of `app/prefs.ts`): theme,
+  language, opacity, blur and background mode. `decidirPrefs` and `lePrefs` are ports tested
+  against vectors from the core. The device keeps only what was chosen on it plus a queue of what
+  has not gone up yet; the upload waits 800 ms after the gesture, and the queue goes up again when
+  the network returns. A visitor changes the device only. The queue of whoever signed out is
+  dropped, so it does not go up on the next account.
+- **Background** (`ondas +list-themes`): `--opacity`, `--blur` and `--wallpaper` at the foot of the
+  theme picker. The cover is the playing track's; an image chosen in the system photo picker is
+  downscaled (longest side up to 1280 px) and stays on the device.
+- **Per-app language**: chosen in `ondas --about` → `[language]`, kept in a file that can be read
+  immediately and applied in `attachBaseContext`; the Activity is recreated on change. With no
+  choice, the system's applies.
+- **About and gestures**: the mark in the top bar opens `ondas --about` (app version, report a bug,
+  gestures, language; in debug, the showcase).
+- **After a crash**, the next launch shows `Desastre` with the error summary and goes on when the
+  person taps continue.
+- **Font scale** capped at 130% in the Activity, as the design system asks.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -254,6 +279,18 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
 - **Like, download and share are not in the notification.** They are on list rows and in the full
   player. Shuffle and repeat, which are keys in the PWA, became buttons in the
   full player.
+- **Opacity does not go below 0.60 on the phone.** The PWA goes down to 0.30; here text sits on the
+  image without the browser's translucent panels, and the design system asks for the floor. An
+  account with less than that is shown at the floor, without its value being rewritten.
+- **No fallback gradient for the background.** With no cover at hand (demo catalogue), there is no
+  background.
+- **Before Android 12 the blur is approximated**: there is no layer blur, so the image is loaded
+  small and stretched. Not seen on an old device.
+- **The language does not show in system settings** (Android 13+ "per-app language"): the choice is
+  in-app only. The media notification stays in the system language.
+- **About has no release notes yet**: the app gets its own in phase 8; until then the link is the
+  bug report.
+- **Deleting the account does not delete downloads**, like signing out: they belong to the device.
 - **No App Links for `/t/…`.** Opening an ondas link straight in the app requires publishing
   `/.well-known/assetlinks.json` in production with the signing key's fingerprint, which only exists
   in phase 8; it is a change to `packages/web` and nginx, which the suite does not cover.

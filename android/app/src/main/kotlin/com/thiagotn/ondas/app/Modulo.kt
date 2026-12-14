@@ -5,7 +5,11 @@ import com.thiagotn.ondas.BuildConfig
 import com.thiagotn.ondas.dados.AudiusClient
 import com.thiagotn.ondas.dados.BibliotecaRepo
 import com.thiagotn.ondas.dados.CacheEmArquivo
+import com.thiagotn.ondas.dados.AparenciaRepo
 import com.thiagotn.ondas.dados.CatalogoRepo
+import com.thiagotn.ondas.dados.IdiomaGuardado
+import com.thiagotn.ondas.dados.ImagemDeFundo
+import com.thiagotn.ondas.ui.tema.TEMAS
 import com.thiagotn.ondas.dados.Envios
 import com.thiagotn.ondas.dados.Historico
 import com.thiagotn.ondas.dados.PlayerDoHistorico
@@ -56,6 +60,19 @@ object Modulo {
 
     @Provides @Singleton
     fun sessao(api: OndasApi, prefs: Preferencias, pote: PoteDeCookies) = SessaoRepo(api, prefs, pote::limpar)
+
+    @Provides @Singleton
+    fun idioma(@ApplicationContext contexto: Context) = IdiomaGuardado(contexto)
+
+    @Provides @Singleton
+    fun fundo(@ApplicationContext contexto: Context) = ImagemDeFundo(File(contexto.filesDir, "fundo.jpg"), contexto.contentResolver)
+
+    // Na thread principal, como a biblioteca: o gesto, a fila e a resposta nunca se atropelam.
+    @Provides @Singleton
+    fun aparencia(api: OndasApi, prefs: Preferencias, idioma: IdiomaGuardado, sessao: SessaoRepo) = AparenciaRepo(
+        api, prefs, idioma, TEMAS.map { it.id }, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+        usuario = { sessao.estado.value.usuario }, aoReceber = sessao::adotar, aoExpirar = sessao::expirou,
+    )
 
     @Provides @Singleton
     fun catalogo(api: OndasApi, http: OkHttpClient, @ApplicationContext contexto: Context, sessao: SessaoRepo) =

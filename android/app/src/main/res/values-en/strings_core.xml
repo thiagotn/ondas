@@ -296,7 +296,7 @@
     <string name="sobre_notas" formatted="false">[release notes]</string>
     <string name="sobre_bugs" formatted="false">bugs</string>
     <string name="sobre_reportar" formatted="false">[report a bug]</string>
-    <string name="sobre_texto1" formatted="false">ondas is a music player with a terminal aesthetic — the wave breaks, the list is the screen, and everything is done from the keyboard.</string>
+    <string name="sobre_texto1" formatted="false">ondas is a music player with a terminal aesthetic — the wave breaks, the list is the screen, and everything is done with your thumb.</string>
     <string name="sobre_texto2">one of %1$s’s side projects, built to study AI.</string>
     <string name="changelog_atual" formatted="false">[running]</string>
     <string name="toast_semRede" formatted="false">no network — the player resumes when it is back</string>

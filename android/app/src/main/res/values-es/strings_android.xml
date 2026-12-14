@@ -8,4 +8,28 @@
     <string name="controle_tocar" formatted="false">reproducir</string>
     <string name="controle_proxima" formatted="false">siguiente</string>
     <string name="controle_fechar" formatted="false">[cerrar]</string>
+    <!-- Sobre, gestos, o aviso depois de uma queda e a conta. -->
+    <string name="sobre_versaoDoApp">v%1$s · android</string>
+    <string name="sobre_gestos" formatted="false">[gestos]</string>
+    <string name="sobre_idioma" formatted="false">[idioma]</string>
+    <string name="gesto_toque" formatted="false">toque</string>
+    <string name="gesto_toque_faz" formatted="false">reproducir la pista</string>
+    <string name="gesto_segurar" formatted="false">mantener pulsado</string>
+    <string name="gesto_segurar_faz" formatted="false">marcar la pista para playlists</string>
+    <string name="gesto_onda" formatted="false">arrastrar la onda</string>
+    <string name="gesto_onda_faz" formatted="false">ir a otro punto de la pista</string>
+    <string name="gesto_mini_lados" formatted="false">mini ← →</string>
+    <string name="gesto_mini_lados_faz" formatted="false">siguiente y anterior</string>
+    <string name="gesto_mini_cima" formatted="false">mini ↑</string>
+    <string name="gesto_mini_cima_faz" formatted="false">abrir el reproductor completo</string>
+    <string name="gesto_folha" formatted="false">hoja ↓</string>
+    <string name="gesto_folha_faz" formatted="false">cerrar la hoja que esté abierta</string>
+    <string name="gesto_aba" formatted="false">pestaña otra vez</string>
+    <string name="gesto_aba_faz" formatted="false">en ~/tendencias, recargar la lista</string>
+    <string name="gesto_voltar" formatted="false">atrás</string>
+    <string name="gesto_voltar_faz" formatted="false">cerrar lo que esté encima; después, limpiar la selección</string>
+    <string name="desastre_titulo" formatted="false">ondas se cerró solo la última vez</string>
+    <string name="desastre_consolo" formatted="false">tu biblioteca y tus descargas siguen en el dispositivo.</string>
+    <string name="desastre_continuar" formatted="false">[continuar]</string>
+    <string name="conta_senhaOculta" formatted="false">••••••••</string>
 </resources>

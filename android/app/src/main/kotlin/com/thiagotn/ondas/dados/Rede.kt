@@ -6,7 +6,11 @@ import com.thiagotn.ondas.dominio.Playlist
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.Marcador
 import com.thiagotn.ondas.dominio.Origem
+import com.thiagotn.ondas.dominio.Prefs
+import com.thiagotn.ondas.dominio.Uso
 import com.thiagotn.ondas.dominio.Usuario
+import com.thiagotn.ondas.dominio.lerPrefs
+import com.thiagotn.ondas.ui.tema.TEMAS
 import com.thiagotn.ondas.dominio.slugDoGenero
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -44,6 +48,18 @@ data class PedidoDeLogin(val email: String, val password: String)
 
 @Serializable
 data class PedidoDeCadastro(val name: String, val email: String, val password: String, val mensagem: String? = null)
+
+@Serializable
+data class PedidoDePrefs(val publico: Boolean? = null, val prefs: Prefs? = null)
+
+@Serializable
+data class NomeDaConta(val name: String)
+
+@Serializable
+data class TrocaDeSenha(val atual: String, val nova: String)
+
+@Serializable
+data class SenhaParaApagar(val senha: String)
 
 @Serializable
 data class PedidoDeVaga(val bytes: Long)
@@ -98,6 +114,24 @@ interface OndasApi {
     /** 202 = pedido em análise (sem corpo de usuário); 201 = conta aprovada, já logada. */
     @POST("api/auth/signup")
     suspend fun pedirConta(@Body pedido: PedidoDeCadastro): Response<ResponseBody>
+
+    // ── a conta administrando a si mesma ──
+
+    /** `publico` e `prefs` são independentes: vai só o que mudou. Devolve o usuário. */
+    @PATCH("api/auth/prefs")
+    suspend fun mudarPrefs(@Body pedido: PedidoDePrefs): Response<JsonObject>
+
+    @PATCH("api/auth/conta")
+    suspend fun renomearConta(@Body pedido: NomeDaConta): Response<JsonObject>
+
+    @POST("api/auth/senha")
+    suspend fun trocarSenha(@Body pedido: TrocaDeSenha): Response<ResponseBody>
+
+    @POST("api/auth/conta/apagar")
+    suspend fun apagarConta(@Body pedido: SenhaParaApagar): Response<ResponseBody>
+
+    @GET("api/auth/uso")
+    suspend fun uso(): Response<Uso>
 
     @GET("api/acervo")
     suspend fun acervo(): Response<ListaDeFaixas>
@@ -197,6 +231,8 @@ fun lerUsuario(bruto: JsonObject?): Usuario? {
         email = email,
         publico = (bruto["publico"] as? JsonPrimitive)?.booleanOrNull,
         podeEnviar = (bruto["podeEnviar"] as? JsonPrimitive)?.booleanOrNull,
+        // A presença da chave é o que diz que este servidor guarda preferências.
+        prefs = (bruto["prefs"] as? JsonObject)?.let { lerPrefs(it, TEMAS.map { t -> t.id }) },
     )
 }
 

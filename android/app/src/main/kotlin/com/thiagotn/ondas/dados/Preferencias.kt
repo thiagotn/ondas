@@ -6,11 +6,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.thiagotn.ondas.dominio.Usuario
-import com.thiagotn.ondas.ui.tema.TEMA_PADRAO
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -30,7 +27,7 @@ interface GuardaDeTexto {
     suspend fun gravar(chave: String, valor: String?)
 }
 
-/** O que o app guarda no aparelho: o espelho do usuário, o modo visitante, o tema e os cookies. */
+/** O que o app guarda no aparelho: o espelho do usuário, o modo visitante, os cookies e os textos por chave. */
 class Preferencias(private val contexto: Context, private val escopo: CoroutineScope) : GuardaDaSessao, GuardaDeTexto {
     override suspend fun ler(chave: String): String? = contexto.armazem.data.first()[stringPreferencesKey("kv.$chave")]
 
@@ -40,14 +37,7 @@ class Preferencias(private val contexto: Context, private val escopo: CoroutineS
 
     private val chaveUsuario = stringPreferencesKey("usuario")
     private val chaveVisitante = booleanPreferencesKey("visitante")
-    private val chaveTema = stringPreferencesKey("tema")
     private val chaveCookies = stringPreferencesKey("cookies")
-
-    val tema: Flow<String> = contexto.armazem.data.map { it[chaveTema] ?: TEMA_PADRAO }
-
-    suspend fun gravarTema(id: String) {
-        contexto.armazem.edit { it[chaveTema] = id }
-    }
 
     override suspend fun lerUsuario(): Usuario? =
         contexto.armazem.data.first()[chaveUsuario]?.let { runCatching { JsonDaApi.decodeFromString<Usuario>(it) }.getOrNull() }

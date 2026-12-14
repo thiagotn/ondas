@@ -21,6 +21,8 @@ import com.thiagotn.ondas.dados.FaseDoEnvio
 import com.thiagotn.ondas.dados.ItemDeEnvio
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.LinkAchado
+import com.thiagotn.ondas.dominio.Prefs
+import com.thiagotn.ondas.dominio.Uso
 import com.thiagotn.ondas.dominio.SiteDoLink
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.Playlist
@@ -99,8 +101,32 @@ private val TELAS: Map<String, @Composable () -> Unit> = mapOf(
     "BibliotecaOffline" to { AbaBiblioteca(comAcervo, thiago.copy(offline = noAparelho), EstadoDaBiblioteca(Recorte.Offline), AcoesDaBiblioteca()) },
     "EmAltaBaixando" to { AbaEmAlta(comAcervo, thiago.copy(offline = noAparelho), "tudo", {}) },
     "PlayerCheioLocal" to { PlayerCheio(tocandoAcervo, semAcoes, noAparelho, curtida = true) {} },
-    "Conta" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), true, noAparelho, {}, {}, {}) } },
-    "ContaSemDownloads" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), false, EstadoOffline(), {}, {}, {}) } },
+    "Conta" to { Box(Modifier.padding(16.dp)) { ConteudoDaConta(Usuario("thiago", "t@x.com"), Uso(31_457_280, 1_073_741_824), true, noAparelho, AcoesDaConta()) } },
+    // Sem envio, com o catálogo público desligado, acima da cota e com o servidor recusando faixa nova.
+    "ContaSemDownloads" to {
+        Box(Modifier.padding(16.dp)) {
+            ConteudoDaConta(Usuario("thiago", "t@x.com", publico = false, podeEnviar = false), Uso(2_147_483_648, 1_073_741_824, bloqueia = true), false, EstadoOffline(), AcoesDaConta())
+        }
+    },
+    "AjustesDoFundo" to {
+        Column(Modifier.padding(16.dp)) { AjustesDoFundo(Prefs(opacity = 0.8, blur = 12, wall = "imagem"), temImagem = true, {}, {}) }
+    },
+    // A conta pede `imagem`, este aparelho não tem uma: a tela marca `capa`. Fundo opaco: o desfoque esmaece.
+    "AjustesDoFundoSemImagem" to {
+        Column(Modifier.padding(16.dp)) { AjustesDoFundo(Prefs(wall = "imagem"), temImagem = false, {}, {}) }
+    },
+    "FolhaDaSenha" to {
+        FolhaDeCampos(
+            "ondas passwd", "trocar senha", listOf(Campo("old:", "senha atual", "segredo-1"), Campo("new:", "senha nova (8+ caracteres)", "curta")), "[salvar]",
+            aoConfirmar = { _, _ -> }, aoFechar = {},
+        )
+    },
+    "FolhaDeApagarAConta" to {
+        FolhaDeCampos(
+            "ondas whoami --delete", "apagar a conta", listOf(Campo("pass:", "sua senha, para confirmar")), "[apagar de vez]",
+            aoConfirmar = { _, _ -> }, aoFechar = {}, aviso = "apaga a conta, as curtidas, as playlists, o histórico e os arquivos enviados. não tem volta.",
+        )
+    },
     // O acervo de quem pode enviar: o link que chegou de outro app, as entradas e a fila em todos os estados.
     "AcervoEnviando" to {
         AbaBiblioteca(

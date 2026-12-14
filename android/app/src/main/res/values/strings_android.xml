@@ -8,4 +8,28 @@
     <string name="controle_tocar" formatted="false">tocar</string>
     <string name="controle_proxima" formatted="false">próxima</string>
     <string name="controle_fechar" formatted="false">[fechar]</string>
+    <!-- Sobre, gestos, o aviso depois de uma queda e a conta. -->
+    <string name="sobre_versaoDoApp">v%1$s · android</string>
+    <string name="sobre_gestos" formatted="false">[gestos]</string>
+    <string name="sobre_idioma" formatted="false">[idioma]</string>
+    <string name="gesto_toque" formatted="false">toque</string>
+    <string name="gesto_toque_faz" formatted="false">tocar a faixa</string>
+    <string name="gesto_segurar" formatted="false">segurar</string>
+    <string name="gesto_segurar_faz" formatted="false">marcar a faixa para playlists</string>
+    <string name="gesto_onda" formatted="false">arrastar a onda</string>
+    <string name="gesto_onda_faz" formatted="false">ir para outro ponto da faixa</string>
+    <string name="gesto_mini_lados" formatted="false">mini ← →</string>
+    <string name="gesto_mini_lados_faz" formatted="false">próxima e anterior</string>
+    <string name="gesto_mini_cima" formatted="false">mini ↑</string>
+    <string name="gesto_mini_cima_faz" formatted="false">abrir o player cheio</string>
+    <string name="gesto_folha" formatted="false">folha ↓</string>
+    <string name="gesto_folha_faz" formatted="false">fechar a folha que estiver aberta</string>
+    <string name="gesto_aba" formatted="false">aba de novo</string>
+    <string name="gesto_aba_faz" formatted="false">em ~/em-alta, recarregar a lista</string>
+    <string name="gesto_voltar" formatted="false">voltar</string>
+    <string name="gesto_voltar_faz" formatted="false">fechar o que estiver por cima; depois, limpar a seleção</string>
+    <string name="desastre_titulo" formatted="false">o ondas fechou sozinho da última vez</string>
+    <string name="desastre_consolo" formatted="false">sua biblioteca e seus downloads continuam no aparelho.</string>
+    <string name="desastre_continuar" formatted="false">[continuar]</string>
+    <string name="conta_senhaOculta" formatted="false">••••••••</string>
 </resources>
