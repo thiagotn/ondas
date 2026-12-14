@@ -277,8 +277,9 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
 - **The release uses R8** (code and resources shrunk); the APK is about 3 MB. It was built with a
   throwaway key and opened on the emulator against production, as a visitor: it listed the
   catalogue and played a public archive track.
-- **The workflow has never run.** It was written and the YAML is valid; whether the screens
-  recorded on this machine draw the same on GitHub's runner is something only the first run tells.
+- **The workflow's first run passed** (on the pull request, 14 Dec 2026): the screens recorded on
+  this machine draw the same on GitHub's runner. On a pull request the APK comes out unsigned;
+  signing with the secrets only runs on a push to `main` or on a manual run.
 
 ## What differs from the plan
 

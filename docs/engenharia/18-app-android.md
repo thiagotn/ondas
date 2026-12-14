@@ -269,8 +269,9 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
 - **O release usa R8** (código e recursos reduzidos); o APK tem cerca de 3 MB. Foi montado com uma
   chave descartável e aberto no emulador contra produção, como visitante: listou o catálogo e tocou
   uma faixa pública do acervo.
-- **O workflow nunca rodou.** Foi escrito e o YAML é válido; se as telas gravadas nesta máquina
-  desenham igual no executor do GitHub é algo que só a primeira execução diz.
+- **A primeira execução do workflow passou** (no pull request, em 14/12/2026): as telas gravadas
+  nesta máquina desenham igual no executor do GitHub. Em pull request o APK sai sem assinatura; a
+  assinatura com os segredos só roda no push para a `main` ou em execução manual.
 
 ## O que ficou diferente do plano
 
