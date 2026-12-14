@@ -60,6 +60,10 @@ on, that case does not compile without handling.
 
 They live in `packages/core/src/ports/`, total about 90 lines, and are interface only:
 
+The "phase 2" column is the Expo hypothesis this text was written under. The Android app ended up
+in Kotlin ([doc 18](18-app-android.en.md)): the ports are not implemented there, but the split they
+draw (player, offline, key-value, connectivity, session) is the app's own.
+
 | Port | Essential signature | On the web | In phase 2 |
 |---|---|---|---|
 | `PlayerEngine` | `load`, `play`, `pause`, `seek`, `currentTime`, `duration`, `on`, `destroy` | `HTMLAudioElement` + Media Session | `react-native-track-player` |

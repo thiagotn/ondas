@@ -26,6 +26,10 @@ sentence that is not about React:
 
 > Chosen over Svelte so the domain logic and hooks can be reused later in React Native/Expo.
 
+> **Update, 2026-12-14.** The bet below was lost, and stays on record as it was made. The Android
+> app shipped in Kotlin + Jetpack Compose, not React Native: `core` is not reused. Why, and what is
+> shared instead of code, is in [18 · The Android app](18-app-android.en.md).
+
 v1 is a PWA. Phase 2 is a native app. Svelte compiles smaller, faster components, and for a PWA with
 a 460 KB app shell that would be a real win — but there is no path from Svelte to React Native.
 Choosing Svelte would mean writing the queue, permission, theme and cache logic twice, once in each

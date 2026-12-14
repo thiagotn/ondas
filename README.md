@@ -2,15 +2,17 @@
 
 Player de música com estética de terminal, fiel ao handoff em
 [`design_handoff_ondas_terminal_player/`](./design_handoff_ondas_terminal_player/README.md).
-A v1 é uma **PWA React + TypeScript + Vite**; o monorepo já separa a lógica de
-domínio para que o app nativo (Expo) da fase 2 reaproveite tudo menos a UI.
+A v1 é uma **PWA React + TypeScript + Vite**. O app Android, em `android/`, é **Kotlin + Jetpack
+Compose**: não reaproveita o `core`, e sim o contrato HTTP, os temas e os textos, que um script gera
+a partir dele ([doc 18](docs/engenharia/18-app-android.md)).
 
 ```
 packages/
   core/   TS puro, sem DOM: tipos, regras de acesso, fila, tokens de tema,
           cliente de catálogo, auth e stores (Zustand vanilla)
   web/    PWA: UI React, PlayerEngine (HTMLAudio), OfflineStore (Cache API)
-apps/     (futuro) mobile/ Expo, reusando `core`
+android/  app nativo (Kotlin + Compose), fora do workspace pnpm; `pnpm android:sync`
+          gera os temas e os textos dele a partir do `core`
 ```
 
 ## Rodando
@@ -615,7 +617,7 @@ o diagrama muda — ele existe só porque o GitHub não renderiza o HTML.
 plataforma entra por interfaces (`src/ports/`) que a web implementa em
 `packages/web/src/platform/`:
 
-| Port | Web | Nativo (fase 2) |
+| Port | Web | Nativo, se fosse Expo (hipótese abandonada: o app é Kotlin, [doc 18](docs/engenharia/18-app-android.md)) |
 | --- | --- | --- |
 | `PlayerEngine` | `HTMLAudioElement` + Media Session | `react-native-track-player` |
 | `OfflineStore` | Cache API (`ondas-offline`) | `expo-file-system` |

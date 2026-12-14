@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O fundo da janela antes do Compose desenhar: o bg do Catppuccin Mocha, como o ícone e a splash. -->
+    <color name="marca_fundo">#1e1e2e</color>
+    <style name="Tema.Ondas" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/marca_fundo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

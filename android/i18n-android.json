@@ -1,0 +1,23 @@
+{
+  "$comentario": "Trocas de texto do app Android sobre o catálogo do core: frases que citam teclado. Cada chave precisa dos três idiomas.",
+  "vazio.curtidas": {
+    "pt-BR": "vazio — toque no coração de uma faixa para curtir.",
+    "en": "empty — tap the heart on a track to like it.",
+    "es": "vacío — toca el corazón de una pista para dar me gusta."
+  },
+  "conta.aparelho": {
+    "pt-BR": "# aparelho — vale só neste aparelho",
+    "en": "# device — applies to this device only",
+    "es": "# dispositivo — vale solo en este dispositivo"
+  },
+  "gate.entrarEnter": {
+    "pt-BR": "[entrar]",
+    "en": "[sign in]",
+    "es": "[entrar]"
+  },
+  "gate.agoraNaoEsc": {
+    "pt-BR": "[agora não]",
+    "en": "[not now]",
+    "es": "[ahora no]"
+  }
+}

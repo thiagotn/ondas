@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GERADO por scripts/android-sync.mjs a partir de packages/core/src/i18n. Não edite: mude o catálogo do core
+     ou android/i18n-android.json e rode `pnpm android:sync`. Parâmetros seguem a ordem em que aparecem em pt-BR. -->
+<resources>
+    <string name="cwd_home" formatted="false">~/trending</string>
+    <string name="cwd_search" formatted="false">~/search</string>
+    <string name="cwd_library" formatted="false">~/library</string>
+    <string name="cwd_changelog" formatted="false">~/notes</string>
+    <string name="who_visitante" formatted="false">visitor</string>
+    <string name="cmd_trending">ondas trending --%1$s=%2$s</string>
+    <string name="cmd_search" formatted="false">ondas search</string>
+    <string name="cmd_ls">ondas ls --%1$s</string>
+    <string name="cmd_lsPlaylist">ondas ls --playlist=\"%1$s\"</string>
+    <string name="cmd_changelog" formatted="false">ondas --changelog</string>
+    <string name="recorte_liked" formatted="false">liked</string>
+    <string name="recorte_playlists" formatted="false">playlists</string>
+    <string name="recorte_history" formatted="false">history</string>
+    <string name="recorte_acervo" formatted="false">archive</string>
+    <string name="recorte_shared" formatted="false">shared</string>
+    <string name="recorte_offline" formatted="false">offline</string>
+    <string name="genero_flag" formatted="false">genre</string>
+    <string name="genero_tudo" formatted="false">all</string>
+    <string name="prompt_resultados__one">%1$s result</string>
+    <string name="prompt_resultados__other">%1$s results</string>
+    <string name="prompt_sugestoes" formatted="false">suggestions — type to filter</string>
+    <string name="prompt_itens__one">%1$s item</string>
+    <string name="prompt_itens__other">%1$s items</string>
+    <string name="prompt_playlists__one">%1$s playlist</string>
+    <string name="prompt_playlists__other">%1$s playlists</string>
+    <string name="prompt_foraDaLista">%1$s off the list</string>
+    <string name="prompt_faixas__one">%1$s track</string>
+    <string name="prompt_faixas__other">%1$s tracks</string>
+    <string name="prompt_fonte">source: %1$s</string>
+    <string name="prompt_fonteDesconhecida" formatted="false">…</string>
+    <string name="prompt_maisAcervo">+ archive (%1$s)</string>
+    <string name="prompt_atualizando" formatted="false">refreshing</string>
+    <string name="prompt_changelog__one">%1$s release shipped</string>
+    <string name="prompt_changelog__other">%1$s releases shipped</string>
+    <string name="fonte_audius" formatted="false">audius api (live)</string>
+    <string name="fonte_cache" formatted="false">locally cached metadata</string>
+    <string name="fonte_demo_offline" formatted="false">demo catalog — api unreachable</string>
+    <string name="fonte_demo" formatted="false">demo catalog</string>
+    <string name="fonte_acervo" formatted="false">archive only</string>
+    <string name="vazio_busca">grep: no results for \"%1$s\"</string>
+    <string name="vazio_publicoDesligado__one">%1$s track here comes from the public catalog, which is off — turn it back on in [%2$s].</string>
+    <string name="vazio_publicoDesligado__other">%1$s tracks here come from the public catalog, which is off — turn it back on in [%2$s].</string>
+    <string name="vazio_curtidas" formatted="false">empty — tap the heart on a track to like it.</string>
+    <string name="vazio_curtidasSemConta" formatted="false">likes require a login.</string>
+    <string name="vazio_acervo">empty — upload a file with [%1$s].</string>
+    <string name="vazio_acervoSemConta" formatted="false">the archive requires a login.</string>
+    <string name="vazio_acervoSemEnvio" formatted="false">empty — file uploads are not enabled for this account yet.</string>
+    <string name="vazio_playlistsSemConta" formatted="false">playlists require a login.</string>
+    <string name="vazio_playlistDecaida__one">%1$s track from this playlist is not in today’s catalog — public tracks leave %2$s over time; archive ones stay.</string>
+    <string name="vazio_playlistDecaida__other">%1$s tracks from this playlist are not in today’s catalog — public tracks leave %2$s over time; archive ones stay.</string>
+    <string name="vazio_playlistAberta">empty — hold a track in the list (or press v) to select, then use [%1$s].</string>
+    <string name="vazio_nenhumaPlaylist" formatted="false">no playlists — hold a track in the list (or press v) to select, and create the first one.</string>
+    <string name="vazio_compartilhadas" formatted="false">empty — nobody has shared a track with you yet.</string>
+    <string name="vazio_compartilhadasSemConta" formatted="false">shared tracks require a login.</string>
+    <string name="vazio_offline" formatted="false">empty — download tracks [d] or turn on the buffer to listen offline.</string>
+    <string name="vazio_offlineSemConta" formatted="false">offline downloads require a login.</string>
+    <string name="vazio_historico" formatted="false">empty — what you listen to shows up here.</string>
+    <string name="vazio_historicoSemConta" formatted="false">history requires a login.</string>
+    <string name="vazio_acervoNaHome">the archive is empty — upload a file in %1$s.</string>
+    <string name="vazio_acervoNaHomeSemEnvio">the archive is empty — turn the public catalog back on in [%1$s].</string>
+    <string name="vazio_nenhumaFaixa" formatted="false">no tracks.</string>
+    <string name="buffer_local" formatted="false">local file — plays without network</string>
+    <string name="buffer_baixando">downloading %1$s%% → available offline</string>
+    <string name="buffer_stream">stream · %1$s buffered ahead</string>
+    <string name="buffer_previa">preview · %1$s buffered ahead</string>
+    <string name="buffer_curtoLocal" formatted="false">buf: local</string>
+    <string name="buffer_curtoAdiante">buf: +%1$s</string>
+    <string name="espaco_calculando" formatted="false">calculating…</string>
+    <string name="espaco_semLimite">%1$s used · the browser does not report the limit</string>
+    <string name="espaco_livres">%1$s free of %2$s</string>
+    <string name="plano_gratis" formatted="false">free tracks only</string>
+    <string name="plano_acervo" formatted="false">archive + offline</string>
+    <string name="plano_completo" formatted="false">full catalog + offline</string>
+    <string name="gate_download_titulo" formatted="false">downloads require a login</string>
+    <string name="gate_download_corpo">sign in to save \"%1$s\" on this device and listen without a connection.</string>
+    <string name="gate_pro_titulo">\"%1$s\" is a [pro] track</string>
+    <string name="gate_pro_corpo" formatted="false">sign in for free to unlock the full catalog — or keep listening to the free tracks.</string>
+    <string name="atalho_grupo_tocar" formatted="false">play</string>
+    <string name="atalho_grupo_ir" formatted="false">go</string>
+    <string name="atalho_grupo_selecionar" formatted="false">select</string>
+    <string name="atalho_grupo_janela" formatted="false">window</string>
+    <string name="atalho_grupo_dev" formatted="false">dev</string>
+    <string name="atalho_playPause" formatted="false">play or pause</string>
+    <string name="atalho_proxAnterior" formatted="false">next and previous</string>
+    <string name="atalho_seek" formatted="false">skip 10s back and forward</string>
+    <string name="atalho_curtir" formatted="false">like</string>
+    <string name="atalho_baixar" formatted="false">download or remove from device</string>
+    <string name="atalho_compartilhar" formatted="false">share the link</string>
+    <string name="atalho_aleatorio" formatted="false">shuffle</string>
+    <string name="atalho_repetir" formatted="false">repeat</string>
+    <string name="atalho_cursor" formatted="false">move down and up the list</string>
+    <string name="atalho_tocarLinha" formatted="false">play the marked row</string>
+    <string name="atalho_irPorNumero" formatted="false">go to a track by its gutter number</string>
+    <string name="atalho_irPorRecorte" formatted="false">go to a library view by name</string>
+    <string name="atalho_recorteVizinho" formatted="false">previous and next view, in the library</string>
+    <string name="atalho_buscar" formatted="false">search</string>
+    <string name="atalho_irHome" formatted="false">~/trending</string>
+    <string name="atalho_irBuscar" formatted="false">~/search</string>
+    <string name="atalho_irBiblioteca" formatted="false">~/library</string>
+    <string name="atalho_marcar" formatted="false">select tracks (and leave selection)</string>
+    <string name="atalho_segurar" formatted="false">same by touch: hold the track</string>
+    <string name="atalho_marcarLinha" formatted="false">select or deselect the row</string>
+    <string name="atalho_porNaPlaylist" formatted="false">put the selected into a playlist</string>
+    <string name="atalho_moverNaPlaylist" formatted="false">move the track in the open playlist</string>
+    <string name="atalho_detalhesDaFaixa" formatted="false">details of the playing track</string>
+    <string name="atalho_temas" formatted="false">themes</string>
+    <string name="atalho_conta" formatted="false">account and device</string>
+    <string name="atalho_sobre" formatted="false">about ondas</string>
+    <string name="atalho_estaJanela" formatted="false">this window</string>
+    <string name="atalho_fecharJanela" formatted="false">close the top window</string>
+    <string name="atalho_simularOffline" formatted="false">simulate a network drop</string>
+    <string name="atalho_idiomas" formatted="false">language</string>
+    <string name="tecla_segurar" formatted="false">hold</string>
+    <string name="tecla_numero" formatted="false">no.</string>
+    <string name="tecla_recorte" formatted="false">view</string>
+    <string name="tecla_ou" formatted="false">or</string>
+    <string name="legenda_play" formatted="false">play</string>
+    <string name="legenda_faixa" formatted="false">track</string>
+    <string name="legenda_seek" formatted="false">±10s</string>
+    <string name="legenda_buscar" formatted="false">search</string>
+    <string name="legenda_ir" formatted="false">go</string>
+    <string name="legenda_numero" formatted="false">no.</string>
+    <string name="legenda_atalhos" formatted="false">keys</string>
+    <string name="ui_fechar" formatted="false">close</string>
+    <string name="ui_fecharEsc" formatted="false">[esc] close</string>
+    <string name="ui_entrar" formatted="false">[sign in]</string>
+    <string name="ui_sair" formatted="false">[sign out]</string>
+    <string name="ui_sim" formatted="false">[yes]</string>
+    <string name="ui_nao" formatted="false">[no]</string>
+    <string name="ui_aviso" formatted="false">notice:</string>
+    <string name="ui_erro" formatted="false">error:</string>
+    <string name="conta_conta" formatted="false">account</string>
+    <string name="conta_email" formatted="false">email</string>
+    <string name="conta_plano" formatted="false">plan</string>
+    <string name="conta_acervo" formatted="false">archive</string>
+    <string name="conta_acervoUso">%1$s of %2$s</string>
+    <string name="conta_acervoAcima" formatted="false">over your plan limit — nothing is deleted</string>
+    <string name="conta_acervoBloqueado" formatted="false">over your plan limit — new uploads are blocked; nothing is deleted</string>
+    <string name="conta_catalogo" formatted="false">catalog</string>
+    <string name="conta_catalogoPublico" formatted="false">include the public catalog (audius) in the list</string>
+    <string name="conta_aparelho" formatted="false"># device — applies to this device only</string>
+    <string name="conta_buffer" formatted="false">buffer</string>
+    <string name="conta_bufferDesc" formatted="false">preload the next track on this device</string>
+    <string name="conta_offline" formatted="false">offline</string>
+    <string name="conta_espaco" formatted="false">storage</string>
+    <string name="conta_limparDownloads" formatted="false">[clear downloads]</string>
+    <string name="conta_apagarQuantas">delete %1$s?</string>
+    <string name="conta_sairNaoApaga" formatted="false">signing out does not delete this device’s downloads.</string>
+    <string name="conta_renomear" formatted="false">[rename]</string>
+    <string name="conta_nomeNovo" formatted="false">new name</string>
+    <string name="conta_senha" formatted="false">password</string>
+    <string name="conta_trocarSenha" formatted="false">[change password]</string>
+    <string name="conta_senhaAtual" formatted="false">current password</string>
+    <string name="conta_senhaNova">new password (%1$s+ characters)</string>
+    <string name="conta_salvar" formatted="false">[save]</string>
+    <string name="conta_cancelar" formatted="false">[cancel]</string>
+    <string name="conta_envio" formatted="false">uploads</string>
+    <string name="conta_envioFechado" formatted="false">not enabled for this account yet — for now you can listen, like and build playlists</string>
+    <string name="conta_apagarConta" formatted="false">[delete account]</string>
+    <string name="conta_apagarAviso" formatted="false">deletes the account, likes, playlists, history and uploaded files. there is no undo.</string>
+    <string name="conta_apagarSenha" formatted="false">your password, to confirm</string>
+    <string name="conta_apagarDeVez" formatted="false">[delete for good]</string>
+    <string name="barra_abrirPlayer" formatted="false">Open player</string>
+    <string name="barra_faixaAnterior" formatted="false">Previous track</string>
+    <string name="barra_proximaFaixa" formatted="false">Next track</string>
+    <string name="barra_conta" formatted="false">Account and device</string>
+    <string name="barra_contaComTecla" formatted="false">Account and device (5)</string>
+    <string name="barra_simularOffline" formatted="false">Simulate a network drop (o)</string>
+    <string name="barra_idioma" formatted="false">Language (8)</string>
+    <string name="barra_trocarIdioma" formatted="false">Change language</string>
+    <string name="barra_tema" formatted="false">Theme (t or 4)</string>
+    <string name="barra_trocarTema" formatted="false">Change theme</string>
+    <string name="barra_sobre" formatted="false">ondas — about</string>
+    <string name="barra_irPorNumero" formatted="false">Go to a track by number</string>
+    <string name="barra_numeroPlaceholder" formatted="false">no. or view</string>
+    <string name="acao_tocar" formatted="false">Play</string>
+    <string name="acao_pausar" formatted="false">Pause</string>
+    <string name="acao_curtir" formatted="false">Like</string>
+    <string name="acao_descurtir" formatted="false">Unlike</string>
+    <string name="acao_curtirExigeConta" formatted="false">Like — requires signing in</string>
+    <string name="acao_baixar" formatted="false">Download for offline</string>
+    <string name="acao_removerDoAparelho" formatted="false">Remove from device</string>
+    <string name="player_titulo" formatted="false">title</string>
+    <string name="player_fonte" formatted="false">source</string>
+    <string name="player_posicao" formatted="false">Track position</string>
+    <string name="player_compartilhar" formatted="false">Share</string>
+    <string name="player_agoraTocando" formatted="false">now-playing</string>
+    <string name="gate_titulo" formatted="false">permission denied</string>
+    <string name="gate_entrar" formatted="false">sign in</string>
+    <string name="gate_entrarEnter" formatted="false">[sign in]</string>
+    <string name="gate_agoraNao" formatted="false">not now</string>
+    <string name="gate_agoraNaoEsc" formatted="false">[not now]</string>
+    <string name="visitante_aviso" formatted="false">visitor session — [pro] tracks and downloads require a login.</string>
+    <string name="playlist_novoNome" formatted="false">new name</string>
+    <string name="playlist_apagar" formatted="false">delete?</string>
+    <string name="playlist_nome" formatted="false">playlist name</string>
+    <string name="playlist_nova" formatted="false">[new playlist…]</string>
+    <string name="playlist_renomear" formatted="false">[rename]</string>
+    <string name="playlist_apagarBotao" formatted="false">[delete]</string>
+    <string name="historico_limpar" formatted="false">[clear history]</string>
+    <string name="historico_limparPergunta" formatted="false">clear the history?</string>
+    <string name="playlist_jaAqui__one">%1$s already here</string>
+    <string name="playlist_jaAqui__other">%1$s already here</string>
+    <string name="playlist_faixas__one">%1$s track</string>
+    <string name="playlist_faixas__other">%1$s tracks</string>
+    <string name="playlist_marcadas__one">%1$s selected</string>
+    <string name="playlist_marcadas__other">%1$s selected</string>
+    <string name="playlist_adicionar" formatted="false">[+ playlist]</string>
+    <string name="playlist_remover" formatted="false">[− playlist]</string>
+    <string name="playlist_limpar" formatted="false">[clear]</string>
+    <string name="acervo_apagar" formatted="false">[delete from archive]</string>
+    <string name="acervo_apagarPergunta__one">delete %1$s track from your archive? this cannot be undone</string>
+    <string name="acervo_apagarPergunta__other">delete %1$s tracks from your archive? this cannot be undone</string>
+    <string name="playlist_subir" formatted="false">Move up in the playlist</string>
+    <string name="playlist_descer" formatted="false">Move down in the playlist</string>
+    <string name="playlist_rodapeSeletor" formatted="false">j/k move · enter choose · esc close</string>
+    <string name="busca_placeholder" formatted="false">track, artist or #genre</string>
+    <string name="busca_aria" formatted="false">Search track, artist or genre</string>
+    <string name="splash_pular" formatted="false">skip intro</string>
+    <string name="splash_tagline" formatted="false">the great wave · independent streaming</string>
+    <string name="splash_carregando" formatted="false">tide coming in · loading metadata</string>
+    <string name="splash_pronto" formatted="false">ready ▶</string>
+    <string name="idioma_rodape" formatted="false">j/k move · enter switch · esc close</string>
+    <string name="tema_rodape" formatted="false">j/k move · enter apply · esc close · hover to preview</string>
+    <string name="tema_wallCapa" formatted="false">current-cover</string>
+    <string name="tema_wallImagem" formatted="false">image</string>
+    <string name="tema_wallNenhum" formatted="false">none</string>
+    <string name="tema_enviarImagem" formatted="false">[upload image…]</string>
+    <string name="faixa_de">[from %1$s]</string>
+    <string name="faixa_dispensar">dismiss %1$s</string>
+    <string name="upload_enviar" formatted="false">upload</string>
+    <string name="upload_preparando" formatted="false">preparing…</string>
+    <string name="upload_enviando">uploading %1$s</string>
+    <string name="upload_processando" formatted="false">processing…</string>
+    <string name="upload_pronto" formatted="false">done</string>
+    <string name="upload_sessaoExpirou" formatted="false">your session expired — sign in again</string>
+    <string name="upload_adicionarArquivo" formatted="false">[+ file]</string>
+    <string name="upload_adicionarLink" formatted="false">[+ link]</string>
+    <string name="upload_baixando" formatted="false">downloading from the site…</string>
+    <string name="upload_colarLink" formatted="false">paste the link here</string>
+    <string name="upload_adicionar" formatted="false">[add]</string>
+    <string name="upload_cancelar" formatted="false">[cancel]</string>
+    <string name="upload_semLink" formatted="false">no music link found in what was copied</string>
+    <string name="link_youtube" formatted="false">YouTube link copied</string>
+    <string name="link_soundcloud" formatted="false">SoundCloud link copied</string>
+    <string name="link_midia" formatted="false">audio link copied</string>
+    <string name="link_compartilhado" formatted="false">link received</string>
+    <string name="link_adicionar" formatted="false">[add to archive]</string>
+    <string name="link_ignorar" formatted="false">[dismiss]</string>
+    <string name="link_naFila" formatted="false">queued — follow it in ~/library</string>
+    <string name="login_janela" formatted="false">ondas — login</string>
+    <string name="login_assinatura" formatted="false">the great wave</string>
+    <string name="login_intro">ondas v%1$s — independent music streaming</string>
+    <string name="login_introLinha2" formatted="false">type your credentials or continue as a visitor.</string>
+    <string name="login_entrarCompleto" formatted="false">sign in — full catalog + offline</string>
+    <string name="login_visitante" formatted="false">continue as a visitor — free tracks only</string>
+    <string name="login_pedirConta" formatted="false">request an account — requests are reviewed</string>
+    <string name="cadastro_janela" formatted="false">ondas — request an account</string>
+    <string name="cadastro_intro" formatted="false">request an account to try ondas and tell us what you think.</string>
+    <string name="cadastro_introLinha2" formatted="false">requests are reviewed, and new accounts cannot upload files yet.</string>
+    <string name="cadastro_nomePlaceholder" formatted="false">what to call you</string>
+    <string name="cadastro_senhaPlaceholder">%1$s+ characters</string>
+    <string name="cadastro_mensagemPlaceholder" formatted="false">optional — why do you want to try it?</string>
+    <string name="cadastro_enviar" formatted="false">send the request</string>
+    <string name="cadastro_voltar" formatted="false">back to login</string>
+    <string name="cadastro_recebido" formatted="false">request received — your account is under review.</string>
+    <string name="cadastro_recebidoLinha2" formatted="false">there is no e-mail notice: try signing in later, and the login screen says whether the request was approved.</string>
+    <string name="faixa_voltarHome">[%1$s]</string>
+    <string name="login_autenticado">signed in as %1$s — full catalog unlocked</string>
+    <string name="share_linkCopiadoSimples" formatted="false">link copied</string>
+    <string name="faixa_linkInvalido" formatted="false">invalid track link.</string>
+    <string name="faixa_naoEncontrada" formatted="false">track not found — the link may be old, or the track is gone.</string>
+    <string name="faixa_privadaAviso" formatted="false">private track — it belongs to someone’s archive and only opens with the owning account.</string>
+    <string name="semRede_playlistNaoCriada" formatted="false">no network — the playlist was not created</string>
+    <string name="semRede_nomeNaoMudou" formatted="false">no network — the name did not change</string>
+    <string name="semRede_playlistNaoApagada" formatted="false">no network — the playlist was not deleted</string>
+    <string name="semRede_faixasNaoEntraram" formatted="false">no network — the tracks were not added</string>
+    <string name="semRede_faixasNaoSairam" formatted="false">no network — the tracks were not removed</string>
+    <string name="semRede_ordemNaoSalva" formatted="false">no network — the order was not saved</string>
+    <string name="semRede_historicoNaoLimpo" formatted="false">no network — the history was not cleared</string>
+    <string name="semRede_faixaNaoApagada" formatted="false">no network — the track was not deleted</string>
+    <string name="semRede_contaNaoMudou" formatted="false">no network — nothing changed in the account</string>
+    <string name="semRede_pedidoNaoEnviado" formatted="false">no network — the request was not sent</string>
+    <string name="tecla_espaco" formatted="false">space</string>
+    <string name="erro_semOffline" formatted="false">this browser does not store tracks offline</string>
+    <string name="erro_streamIndisponivel" formatted="false">stream unavailable</string>
+    <string name="erro_canvasIndisponivel" formatted="false">2d canvas unavailable</string>
+    <string name="erro_lerImagem" formatted="false">could not read the image</string>
+    <string name="share_linkCopiado" formatted="false">link copied — only you can open this track</string>
+    <string name="sobre_versao" formatted="false">version</string>
+    <string name="sobre_feitoCom" formatted="false">built with</string>
+    <string name="sobre_notas" formatted="false">[release notes]</string>
+    <string name="sobre_bugs" formatted="false">bugs</string>
+    <string name="sobre_reportar" formatted="false">[report a bug]</string>
+    <string name="sobre_texto1" formatted="false">ondas is a music player with a terminal aesthetic — the wave breaks, the list is the screen, and everything is done from the keyboard.</string>
+    <string name="sobre_texto2">one of %1$s’s side projects, built to study AI.</string>
+    <string name="changelog_atual" formatted="false">[running]</string>
+    <string name="toast_semRede" formatted="false">no network — the player resumes when it is back</string>
+    <string name="toast_playerDesistiu" formatted="false">could not play — press play to try again</string>
+    <string name="toast_nadaParaTocar" formatted="false">nothing to play next</string>
+    <string name="toast_retomando" formatted="false">network back — resuming</string>
+    <string name="toast_continuando" formatted="false">picking up where it stopped</string>
+    <string name="toast_naoComecou" formatted="false">the player did not start — press play</string>
+    <string name="toast_versaoNova" formatted="false">new version — reload whenever you like</string>
+    <string name="toast_faixaNaoExiste">track %1$s does not exist</string>
+    <string name="toast_recorteNaoExiste">no view called \"%1$s\"</string>
+    <string name="toast_recorteAmbiguo">\"%1$s\" matches %2$s</string>
+    <string name="toast_recorteSoComConta">--%1$s needs an account</string>
+    <string name="toast_curtirExigeConta" formatted="false">liking requires signing in</string>
+    <string name="toast_playlistsExigemConta" formatted="false">playlists require signing in</string>
+    <string name="toast_faixasParaPlaylist__one">%1$s track → %2$s</string>
+    <string name="toast_faixasParaPlaylist__other">%1$s tracks → %2$s</string>
+    <string name="toast_playlistCriadaAbra">playlist created — open it in --%1$s</string>
+    <string name="toast_playlistCriada">playlist \"%1$s\" created</string>
+    <string name="toast_faixasTiradas__one" formatted="false">track removed from the playlist</string>
+    <string name="toast_faixasTiradas__other" formatted="false">tracks removed from the playlist</string>
+    <string name="toast_playlistRenomeada">playlist → %1$s</string>
+    <string name="toast_playlistApagada">playlist \"%1$s\" deleted</string>
+    <string name="toast_removidaDoAparelho" formatted="false">removed from the device</string>
+    <string name="toast_conecteParaBaixar" formatted="false">connect to download</string>
+    <string name="toast_bufferSalvo" formatted="false">buffer: next track saved</string>
+    <string name="toast_salvaNoAparelho" formatted="false">saved on the device</string>
+    <string name="toast_semEspaco">no space on the device — clear downloads in %1$s</string>
+    <string name="toast_falhaDownload" formatted="false">download failed</string>
+    <string name="toast_tema">theme → %1$s</string>
+    <string name="toast_falhaCatalogo" formatted="false">could not change the catalog</string>
+    <string name="toast_catalogoLigado" formatted="false">public catalog → on</string>
+    <string name="toast_catalogoDesligado" formatted="false">public catalog → off</string>
+    <string name="toast_downloadsApagados">downloads deleted — %1$s freed</string>
+    <string name="toast_historicoLimpo" formatted="false">history cleared</string>
+    <string name="toast_faixasApagadas__one">%1$s track deleted from your archive</string>
+    <string name="toast_faixasApagadas__other">%1$s tracks deleted from your archive</string>
+    <string name="toast_redeConectada" formatted="false">network connected</string>
+    <string name="toast_redeDesconectada" formatted="false">network disconnected</string>
+    <string name="toast_streamIndisponivel" formatted="false">stream unavailable — skipping track</string>
+    <string name="toast_nenhumaPlaylistAinda">no playlists yet — use [%1$s] to create the first one</string>
+    <string name="toast_sessaoExpirada" formatted="false">session expired — sign in again</string>
+    <string name="toast_nomeSalvo" formatted="false">name saved</string>
+    <string name="toast_senhaTrocada" formatted="false">password changed</string>
+    <string name="toast_falhaLerImagem" formatted="false">could not read the image</string>
+    <string name="erro_acervo_nao_configurado" formatted="false">archive not configured</string>
+    <string name="erro_arquivo_ausente_no_bucket" formatted="false">the file never reached the bucket — upload it again</string>
+    <string name="erro_arquivo_grande_demais">file too large: the limit is %1$s</string>
+    <string name="erro_arquivo_vazio" formatted="false">the file arrived empty</string>
+    <string name="erro_banco_indisponivel" formatted="false">database unavailable</string>
+    <string name="erro_cadastro_fechado" formatted="false">sign-ups are closed</string>
+    <string name="erro_cadastro_negado" formatted="false">the account request was declined</string>
+    <string name="erro_conta_em_analise" formatted="false">your account is still under review — try again later</string>
+    <string name="erro_conta_nao_encontrada" formatted="false">account not found</string>
+    <string name="erro_credenciais_invalidas" formatted="false">invalid credentials</string>
+    <string name="erro_destinatarios_demais" formatted="false">too many recipients in one request</string>
+    <string name="erro_destino_indisponivel" formatted="false">recipient not available</string>
+    <string name="erro_destino_repetido" formatted="false">the same recipient in `com` and `sem`</string>
+    <string name="erro_email_em_uso" formatted="false">e-mail already registered</string>
+    <string name="erro_email_invalido" formatted="false">invalid e-mail</string>
+    <string name="erro_envio_nao_permitido" formatted="false">file uploads are not enabled for this account yet</string>
+    <string name="erro_faixa_nao_encontrada" formatted="false">track not found</string>
+    <string name="erro_faixa_sem_arquivo" formatted="false">track has no such file</string>
+    <string name="erro_falha_apagar_conta" formatted="false">could not delete the account</string>
+    <string name="erro_falha_buscar_faixa" formatted="false">could not fetch the track</string>
+    <string name="erro_falha_compartilhar" formatted="false">could not share</string>
+    <string name="erro_falha_confirmar_envio" formatted="false">could not confirm the upload</string>
+    <string name="erro_falha_consultar" formatted="false">query failed</string>
+    <string name="erro_falha_criar_conta" formatted="false">could not create the account</string>
+    <string name="erro_falha_enfileirar" formatted="false">could not enqueue</string>
+    <string name="erro_falha_entrar" formatted="false">could not sign in</string>
+    <string name="erro_falha_ler_acervo" formatted="false">could not read the archive</string>
+    <string name="erro_falha_ler_contas" formatted="false">could not read the accounts</string>
+    <string name="erro_falha_ler_curtidas" formatted="false">could not read the likes</string>
+    <string name="erro_falha_ler_historico" formatted="false">could not read the history</string>
+    <string name="erro_falha_ler_marcador" formatted="false">could not read the bookmark</string>
+    <string name="erro_falha_ler_playlists" formatted="false">could not read the playlists</string>
+    <string name="erro_falha_liberar_arquivo" formatted="false">could not release the file</string>
+    <string name="erro_falha_preparar_envio" formatted="false">could not prepare the upload</string>
+    <string name="erro_falha_remover" formatted="false">could not remove</string>
+    <string name="erro_falha_resolver_destino" formatted="false">could not resolve the recipient</string>
+    <string name="erro_falha_salvar_conta" formatted="false">could not save the account</string>
+    <string name="erro_falha_salvar_curtidas" formatted="false">could not save the likes</string>
+    <string name="erro_falha_salvar_historico" formatted="false">could not save the history</string>
+    <string name="erro_falha_salvar_marcador" formatted="false">could not save the bookmark</string>
+    <string name="erro_falha_salvar_playlist" formatted="false">could not save the playlist</string>
+    <string name="erro_falha_salvar_preferencia" formatted="false">could not save the preference</string>
+    <string name="erro_id_repetido" formatted="false">the same id in `add` and `remove`</string>
+    <string name="erro_ingestao_nao_encontrada" formatted="false">ingestion not found</string>
+    <string name="erro_ingest_demorou" formatted="false">the source took too long</string>
+    <string name="erro_ingest_destino_vetado" formatted="false">destination address is not public — internet URLs only</string>
+    <string name="erro_ingest_falhou" formatted="false">could not ingest this media</string>
+    <string name="erro_ingest_objeto_ausente" formatted="false">the uploaded file is no longer in the bucket — upload it again</string>
+    <string name="erro_ingest_sem_audio" formatted="false">the file has no audio track</string>
+    <string name="erro_ingest_url_invalida" formatted="false">invalid url</string>
+    <string name="erro_ingest_grande_demais" formatted="false">the file behind this link is too large</string>
+    <string name="erro_ingest_formato" formatted="false">an audio format the browser cannot play</string>
+    <string name="erro_cota_excedida" formatted="false">no space left in your archive: the account has reached its plan limit</string>
+    <string name="erro_link_nao_suportado" formatted="false">this link is not a single track — playlists, channels and profiles are left out</string>
+    <string name="erro_muitos_pedidos" formatted="false">too many requests in progress — wait for one to finish</string>
+    <string name="erro_pagina_indisponivel" formatted="false">the link is not available</string>
+    <string name="erro_pagina_longa_demais" formatted="false">the track behind this link is too long</string>
+    <string name="erro_pagina_falhou" formatted="false">could not download this link</string>
+    <string name="erro_faixa_repetida" formatted="false">this track is already in your archive</string>
+    <string name="erro_acompanhamento_demorou" formatted="false">still processing — the track should show up in your library by itself</string>
+    <string name="erro_muitas_tentativas" formatted="false">too many attempts — wait a few minutes</string>
+    <string name="erro_nome_invalido" formatted="false">invalid name</string>
+    <string name="erro_playlist_limite_contas">limit of %1$s playlists per account</string>
+    <string name="erro_playlist_limite_faixas">limit of %1$s tracks per playlist</string>
+    <string name="erro_playlist_nao_encontrada" formatted="false">playlist not found</string>
+    <string name="erro_playlist_nome_em_uso" formatted="false">a playlist with that name already exists</string>
+    <string name="erro_requisicao_invalida" formatted="false">invalid request</string>
+    <string name="erro_senha_atual_incorreta" formatted="false">current password is incorrect</string>
+    <string name="erro_resposta_inesperada" formatted="false">unexpected response from the server</string>
+    <string name="erro_senha_curta">password needs %1$s+ characters</string>
+    <string name="erro_servidor_indisponivel" formatted="false">server unavailable — try again</string>
+    <string name="erro_sessao_expirada" formatted="false">session expired</string>
+    <string name="erro_tamanho_ausente" formatted="false">provide the file size</string>
+    <string name="erro_token_invalido" formatted="false">invalid token</string>
+    <string name="erro_url_ausente" formatted="false">provide the media url</string>
+    <string name="erro_url_esquema_invalido" formatted="false">the url must be http(s)</string>
+    <string name="erro_url_longa_demais" formatted="false">url too long</string>
+    <string name="erro_visibilidade_invalida" formatted="false">invalid visibility</string>
+</resources>

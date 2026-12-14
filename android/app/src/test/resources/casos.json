@@ -1,0 +1,419 @@
+{
+  "slugGenre": [
+    {
+      "entrada": "Electronic",
+      "saida": "electronic"
+    },
+    {
+      "entrada": "Hip-Hop/Rap",
+      "saida": "hiphoprap"
+    },
+    {
+      "entrada": "Lo-Fi",
+      "saida": "lofi"
+    },
+    {
+      "entrada": "Música Brasileira",
+      "saida": "musicabrasileira"
+    },
+    {
+      "entrada": "R&B/Soul",
+      "saida": "rbsoul"
+    },
+    {
+      "entrada": "",
+      "saida": "outros"
+    },
+    {
+      "entrada": null,
+      "saida": "outros"
+    },
+    {
+      "entrada": "Drum & Bass",
+      "saida": "drumbass"
+    },
+    {
+      "entrada": "ambient",
+      "saida": "ambient"
+    },
+    {
+      "entrada": "Pós-Punk 80",
+      "saida": "pospunk80"
+    }
+  ],
+  "fmtTime": [
+    {
+      "entrada": 0,
+      "saida": "0:00"
+    },
+    {
+      "entrada": 1,
+      "saida": "0:01"
+    },
+    {
+      "entrada": 59,
+      "saida": "0:59"
+    },
+    {
+      "entrada": 60,
+      "saida": "1:00"
+    },
+    {
+      "entrada": 61,
+      "saida": "1:01"
+    },
+    {
+      "entrada": 84,
+      "saida": "1:24"
+    },
+    {
+      "entrada": 363,
+      "saida": "6:03"
+    },
+    {
+      "entrada": 3599,
+      "saida": "59:59"
+    },
+    {
+      "entrada": 3600,
+      "saida": "60:00"
+    },
+    {
+      "entrada": 7325,
+      "saida": "122:05"
+    },
+    {
+      "entrada": 12.9,
+      "saida": "0:12"
+    },
+    {
+      "entrada": -5,
+      "saida": "0:00"
+    }
+  ],
+  "isPremium": [
+    {
+      "premium": null,
+      "indice": 0,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 1,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 2,
+      "saida": true
+    },
+    {
+      "premium": null,
+      "indice": 3,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 4,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 5,
+      "saida": true
+    },
+    {
+      "premium": null,
+      "indice": 6,
+      "saida": false
+    },
+    {
+      "premium": true,
+      "indice": 0,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 1,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 2,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 3,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 4,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 5,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 6,
+      "saida": true
+    },
+    {
+      "premium": false,
+      "indice": 0,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 1,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 2,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 3,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 4,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 5,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 6,
+      "saida": false
+    }
+  ],
+  "isLocked": [
+    {
+      "premium": null,
+      "indice": 0,
+      "logado": false,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 2,
+      "logado": false,
+      "saida": true
+    },
+    {
+      "premium": null,
+      "indice": 5,
+      "logado": false,
+      "saida": true
+    },
+    {
+      "premium": null,
+      "indice": 0,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 2,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": null,
+      "indice": 5,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": true,
+      "indice": 0,
+      "logado": false,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 2,
+      "logado": false,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 5,
+      "logado": false,
+      "saida": true
+    },
+    {
+      "premium": true,
+      "indice": 0,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": true,
+      "indice": 2,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": true,
+      "indice": 5,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 0,
+      "logado": false,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 2,
+      "logado": false,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 5,
+      "logado": false,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 0,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 2,
+      "logado": true,
+      "saida": false
+    },
+    {
+      "premium": false,
+      "indice": 5,
+      "logado": true,
+      "saida": false
+    }
+  ],
+  "canUpload": [
+    {
+      "logado": false,
+      "podeEnviar": null,
+      "saida": false
+    },
+    {
+      "logado": true,
+      "podeEnviar": null,
+      "saida": true
+    },
+    {
+      "logado": true,
+      "podeEnviar": true,
+      "saida": true
+    },
+    {
+      "logado": true,
+      "podeEnviar": false,
+      "saida": false
+    }
+  ],
+  "demo": [
+    {
+      "id": "demo0",
+      "title": "Maré Baixa",
+      "artist": "Lia Sombra",
+      "genre": "ambient",
+      "dur": 214
+    },
+    {
+      "id": "demo1",
+      "title": "Concreto Molhado",
+      "artist": "Turbo Vício",
+      "genre": "techno",
+      "dur": 356
+    },
+    {
+      "id": "demo2",
+      "title": "Neon na Chuva",
+      "artist": "Kaio Ruas",
+      "genre": "synthwave",
+      "dur": 241
+    },
+    {
+      "id": "demo3",
+      "title": "Fio de Cobre",
+      "artist": "Bruma",
+      "genre": "lofi",
+      "dur": 172
+    },
+    {
+      "id": "demo4",
+      "title": "Último Trem",
+      "artist": "Vera Noir",
+      "genre": "house",
+      "dur": 298
+    },
+    {
+      "id": "demo5",
+      "title": "Sal & Ferrugem",
+      "artist": "Os Alfaiates",
+      "genre": "indie",
+      "dur": 203
+    },
+    {
+      "id": "demo6",
+      "title": "Céu de Sódio",
+      "artist": "Lia Sombra",
+      "genre": "ambient",
+      "dur": 265
+    },
+    {
+      "id": "demo7",
+      "title": "Pressão 808",
+      "artist": "MC Lunar",
+      "genre": "hiphop",
+      "dur": 187
+    },
+    {
+      "id": "demo8",
+      "title": "Calçada Fria",
+      "artist": "Bruma",
+      "genre": "lofi",
+      "dur": 149
+    },
+    {
+      "id": "demo9",
+      "title": "Ponto Cego",
+      "artist": "Turbo Vício",
+      "genre": "techno",
+      "dur": 412
+    },
+    {
+      "id": "demo10",
+      "title": "Dobra",
+      "artist": "Kaio Ruas",
+      "genre": "electronic",
+      "dur": 230
+    },
+    {
+      "id": "demo11",
+      "title": "Fim de Turno",
+      "artist": "Vera Noir",
+      "genre": "house",
+      "dur": 322
+    }
+  ]
+}

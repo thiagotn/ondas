@@ -26,6 +26,11 @@ frase que não fala de React:
 
 > Chosen over Svelte so the domain logic and hooks can be reused later in React Native/Expo.
 
+> **Atualização de 2026-12-14.** A aposta abaixo foi perdida, e fica registrada como foi feita. O
+> app Android saiu em Kotlin + Jetpack Compose, não em React Native: o `core` não é reaproveitado.
+> O porquê, e o que se compartilha no lugar do código, está em
+> [18 · O app Android](18-app-android.md).
+
 A v1 é uma PWA. A fase 2 é um app nativo. Svelte compila componentes menores e mais rápidos, e para
 uma PWA de 460 KB de app shell isso seria uma vitória real — mas não existe caminho de Svelte para
 React Native. Escolher Svelte significaria escrever a lógica de fila, de permissão, de tema e de
@@ -192,7 +197,8 @@ alfabeto caractere a caractere (`api/internal/ingest/picos.go:21-25`).
 **"Por que React e não Svelte, num app que é basicamente texto?"** Porque a fase 2 é React Native, e
 a lógica de domínio — fila, permissões, tema, cache — precisa ser a mesma. Svelte venceria no
 tamanho do bundle da v1 e perderia na duplicação da v2. A aposta está registrada e tem data: se o
-app nativo não sair, eu paguei bundle a mais por nada.
+app nativo não sair, eu paguei bundle a mais por nada. (Saiu, mas em Kotlin: a conta está no
+[doc 18](18-app-android.md).)
 
 **"Por que duas bibliotecas de estado?"** Porque elas resolvem problemas diferentes. TanStack Query
 cuida de dado que vem de fora e fica velho: tem revalidação, chave de cache e persistência. Zustand
