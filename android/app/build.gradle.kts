@@ -24,6 +24,20 @@ android {
         androidResources.localeFilters += listOf("pt-rBR", "en", "es")
     }
 
+    // A chave de assinatura fica fora do repo. Sem as quatro variáveis, o release sai sem assinatura
+    // (serve para conferir que compila; não instala).
+    val chave = listOf("ONDAS_KEYSTORE", "ONDAS_KEYSTORE_PASSWORD", "ONDAS_KEY_ALIAS", "ONDAS_KEY_PASSWORD").map { providers.environmentVariable(it).orNull }
+    val assinatura = if (chave.all { !it.isNullOrEmpty() }) {
+        signingConfigs.create("release") {
+            storeFile = file(chave[0]!!)
+            storePassword = chave[1]
+            keyAlias = chave[2]
+            keyPassword = chave[3]
+        }
+    } else {
+        null
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -31,12 +45,16 @@ android {
             buildConfigField("String", "API_BASE", "\"http://10.0.2.2:8080\"")
         }
         release {
+            signingConfig = assinatura
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE", "\"https://music.thiagotn.com\"")
         }
     }
+
+    // As notas de versão vão dentro do APK direto da fonte: o mesmo arquivo que `pnpm release` lê.
+    sourceSets.getByName("main").assets.srcDir("../release")
 
     buildFeatures {
         compose = true

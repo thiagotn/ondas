@@ -38,6 +38,7 @@ import com.thiagotn.ondas.dados.idiomaEmUso
 import com.thiagotn.ondas.dominio.OPACIDADE_MAX
 import com.thiagotn.ondas.dominio.Prefs
 import com.thiagotn.ondas.dominio.SENHA_MINIMA
+import com.thiagotn.ondas.dominio.lerNotas
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Origem
 import com.thiagotn.ondas.dominio.enderecoDaFaixa
@@ -80,7 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
 
-private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear, Colar, Apagar, Sobre, Gestos, Idioma, RenomearConta, Senha, ApagarConta }
+private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear, Colar, Apagar, Sobre, Gestos, Idioma, Notas, RenomearConta, Senha, ApagarConta }
 
 private const val BUGS = "https://github.com/thiagotn/ondas/issues/new/choose"
 private const val AUTOR = "thiagotn"
@@ -357,13 +358,19 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 "ondas --about", stringResource(R.string.atalho_sobre),
                 stringResource(R.string.sobre_texto1) + "\n\n" + stringResource(R.string.sobre_texto2, AUTOR),
                 stringResource(R.string.sobre_versaoDoApp, BuildConfig.VERSION_NAME),
-                stringResource(R.string.sobre_reportar), { contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BUGS))) }, { folha = null },
+                stringResource(R.string.sobre_notas), { folha = Folha.Notas }, { folha = null },
             ) {
+                Link(stringResource(R.string.sobre_reportar), { contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BUGS))) })
                 Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e16)) {
                     Link(stringResource(R.string.sobre_gestos), { folha = Folha.Gestos })
                     Link(stringResource(R.string.sobre_idioma), { folha = Folha.Idioma })
                     if (BuildConfig.DEBUG) Link("[vitrine]", { folha = null; aoAbrirVitrine() }, tom = TomDoLink.Quieto)
                 }
+            }
+            Folha.Notas -> {
+                // O arquivo vai dentro do APK; é lido uma vez, quando alguém abre a folha.
+                val notas = remember { lerNotas(runCatching { contexto.assets.open("notas.json").use { it.readBytes().decodeToString() } }.getOrDefault("")) }
+                FolhaDeNotas(notas, BuildConfig.VERSION_NAME, contexto.idiomaEmUso()) { folha = Folha.Sobre }
             }
             Folha.Gestos -> GesturesSheet(
                 "ondas --help", stringResource(R.string.sobre_gestos),

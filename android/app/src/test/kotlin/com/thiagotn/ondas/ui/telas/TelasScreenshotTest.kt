@@ -21,6 +21,7 @@ import com.thiagotn.ondas.dados.FaseDoEnvio
 import com.thiagotn.ondas.dados.ItemDeEnvio
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.LinkAchado
+import com.thiagotn.ondas.dominio.Nota
 import com.thiagotn.ondas.dominio.Prefs
 import com.thiagotn.ondas.dominio.Uso
 import com.thiagotn.ondas.dominio.SiteDoLink
@@ -114,6 +115,15 @@ private val TELAS: Map<String, @Composable () -> Unit> = mapOf(
     // A conta pede `imagem`, este aparelho não tem uma: a tela marca `capa`. Fundo opaco: o desfoque esmaece.
     "AjustesDoFundoSemImagem" to {
         Column(Modifier.padding(16.dp)) { AjustesDoFundo(Prefs(wall = "imagem"), temImagem = false, {}, {}) }
+    },
+    "FolhaDeNotas" to {
+        FolhaDeNotas(
+            listOf(
+                Nota("0.8.0", "2026-12-14", listOf(mapOf("pt-BR" to "as notas de cada versão ficam em `ondas --about`"))),
+                Nota("0.7.0", "2026-12-10", listOf(mapOf("pt-BR" to "tema, idioma e fundo seguem a conta"), mapOf("pt-BR" to "a conta se administra pelo app"))),
+            ),
+            emUso = "0.8.0", idioma = "pt-BR", aoFechar = {},
+        )
     },
     "FolhaDaSenha" to {
         FolhaDeCampos(

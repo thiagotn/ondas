@@ -98,7 +98,7 @@ A outra metade da disciplina é de teste de ponta a ponta: o smoke abre o `ondas
 sai do `package.json` do pacote, e não de um `'1.1.0'` fixado no teste — fixar faria o teste quebrar
 na próxima entrega, que é exatamente quando ele precisa continuar valendo.
 
-## Duas linhas: o produto e o painel
+## Mais de uma linha: o produto, o painel e o app Android
 
 Em 23/11/2026 o projeto ganhou um painel de administração, e ele entrou na nota que já existia. Em
 dois dias a página `/changelog` da PWA tinha duas versões inteiras — 1.13.0 e 1.15.0 — que não
@@ -130,6 +130,31 @@ Duas decisões de migração, as duas discutíveis:
 
 A regra de qual nota tocar é de quem VÊ a mudança, não de onde está o diff: uma rota nova na API que
 só o painel chama é entrega do painel.
+
+### A terceira linha: o app Android
+
+Em 14/12/2026 o app Android entrou como terceira linha, pelo mesmo motivo do painel: é outro
+binário, com outro ritmo, e quem o usa não deve ver a versão subir por uma entrega da PWA.
+
+| | app Android |
+|---|---|
+| nota | `android/release/notas.json` |
+| versão | `android/gradle.properties`: `ondas.versionName` e `ondas.versionCode` |
+| arquivo gerado | `android/CHANGELOG.md` |
+| tela | `ondas --about` → `[notas da versão]` |
+
+Duas diferenças em relação às outras duas linhas:
+
+- **Não há `package.json`.** O destino é o arquivo que o Gradle lê. `versionCode`, o inteiro que o
+  Android compara para saber qual APK é mais novo, sai da versão (`maior·10000 + menor·100 + patch`)
+  em vez de ser um contador mantido à parte: assim não há um segundo número para esquecer. O custo é
+  que minor e patch vão até 99, e o script recusa passar disso.
+- **A nota vai dentro do APK direto da fonte.** O Gradle inclui `android/release/` como pasta de
+  assets; não há cópia gerada para ficar fora de sincronia.
+
+O teste de sincronia (`release.test.ts`) confere a linha como as outras. Como um commit só de
+`android/` não dispara o workflow das imagens, o workflow `Android` roda `release.mjs --check` por
+conta própria.
 
 ## O que SemVer significa aqui
 

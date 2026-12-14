@@ -252,6 +252,26 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   quando a pessoa toca em continuar.
 - **Escala de fonte** limitada a 130% na Activity, como pede o design system.
 
+## Versão, CI e APK
+
+- **O app é a terceira linha do `pnpm release`**: a nota é `android/release/notas.json`, e dela saem
+  `versionName` e `versionCode` em `android/gradle.properties` e o `android/CHANGELOG.md`
+  ([doc 14](14-versionamento-e-releases.md)). A mesma nota vai dentro do APK e é a folha
+  `ondas --about` → `[notas da versão]`, no idioma do app.
+- **Workflow `Android`** (`.github/workflows/android.yml`): roda quando muda `android/`, o core ou
+  um dos dois scripts. Confere a sincronia com o core e a nota, roda lint, testes e as telas
+  gravadas, monta o APK de release e o guarda como artefato. `android/**` saiu do gatilho do
+  workflow das imagens, que não tem o que reconstruir por um commit do app.
+- **Assinatura**: o `build.gradle.kts` lê a chave de quatro variáveis de ambiente
+  (`ONDAS_KEYSTORE`, `ONDAS_KEYSTORE_PASSWORD`, `ONDAS_KEY_ALIAS`, `ONDAS_KEY_PASSWORD`); sem elas o
+  release sai sem assinatura. `scripts/android-keystore.sh` cria o keystore fora do repo e grava os
+  segredos no GitHub; as senhas são digitadas na hora, por quem o roda.
+- **O release usa R8** (código e recursos reduzidos); o APK tem cerca de 3 MB. Foi montado com uma
+  chave descartável e aberto no emulador contra produção, como visitante: listou o catálogo e tocou
+  uma faixa pública do acervo.
+- **O workflow nunca rodou.** Foi escrito e o YAML é válido; se as telas gravadas nesta máquina
+  desenham igual no executor do GitHub é algo que só a primeira execução diz.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -278,12 +298,10 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   carregada pequena e esticada. Não foi visto num aparelho antigo.
 - **O idioma não aparece nos ajustes do sistema** ("idioma por app" do Android 13+): a escolha é só
   dentro do app. A notificação de mídia continua no idioma do sistema.
-- **O sobre ainda não tem notas de versão**: o app ganha as suas na fase 8; até lá o link é o de
-  reportar bug.
 - **Apagar a conta não apaga os downloads**, como sair: são do aparelho.
 - **Sem App Links para `/t/…`.** Abrir um link do ondas direto no app exige publicar
-  `/.well-known/assetlinks.json` em produção com a impressão digital da chave de assinatura, que só
-  existe na fase 8; é mudança em `packages/web` e no nginx, que a suíte não cobre.
+  `/.well-known/assetlinks.json` em produção com a impressão digital da chave de assinatura (o
+  script da chave a mostra); é mudança em `packages/web` e no nginx, que a suíte não cobre.
 - **Sem ajuste de compartilhamento por faixa** (`PATCH /api/acervo/{id}/compartilhamento`): continua
   só na PWA.
 - **O envio não sobrevive ao fim do processo.** Roda numa corrotina do app, sem WorkManager nem

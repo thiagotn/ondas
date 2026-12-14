@@ -260,6 +260,26 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   person taps continue.
 - **Font scale** capped at 130% in the Activity, as the design system asks.
 
+## Version, CI and APK
+
+- **The app is the third line of `pnpm release`**: the note is `android/release/notas.json`, and from
+  it come `versionName` and `versionCode` in `android/gradle.properties` and `android/CHANGELOG.md`
+  ([doc 14](14-versionamento-e-releases.en.md)). The same note ships inside the APK and is the
+  `ondas --about` → `[release notes]` sheet, in the app's language.
+- **`Android` workflow** (`.github/workflows/android.yml`): runs when `android/`, the core or one of
+  the two scripts changes. It checks sync with the core and the note, runs lint, tests and the
+  recorded screens, builds the release APK and keeps it as an artifact. `android/**` left the
+  trigger of the image workflow, which has nothing to rebuild for an app commit.
+- **Signing**: `build.gradle.kts` reads the key from four environment variables (`ONDAS_KEYSTORE`,
+  `ONDAS_KEYSTORE_PASSWORD`, `ONDAS_KEY_ALIAS`, `ONDAS_KEY_PASSWORD`); without them the release
+  comes out unsigned. `scripts/android-keystore.sh` creates the keystore outside the repo and
+  stores the secrets on GitHub; the passwords are typed on the spot, by whoever runs it.
+- **The release uses R8** (code and resources shrunk); the APK is about 3 MB. It was built with a
+  throwaway key and opened on the emulator against production, as a visitor: it listed the
+  catalogue and played a public archive track.
+- **The workflow has never run.** It was written and the YAML is valid; whether the screens
+  recorded on this machine draw the same on GitHub's runner is something only the first run tells.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -288,12 +308,10 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   small and stretched. Not seen on an old device.
 - **The language does not show in system settings** (Android 13+ "per-app language"): the choice is
   in-app only. The media notification stays in the system language.
-- **About has no release notes yet**: the app gets its own in phase 8; until then the link is the
-  bug report.
 - **Deleting the account does not delete downloads**, like signing out: they belong to the device.
 - **No App Links for `/t/…`.** Opening an ondas link straight in the app requires publishing
-  `/.well-known/assetlinks.json` in production with the signing key's fingerprint, which only exists
-  in phase 8; it is a change to `packages/web` and nginx, which the suite does not cover.
+  `/.well-known/assetlinks.json` in production with the signing key's fingerprint (the key
+  script prints it); it is a change to `packages/web` and nginx, which the suite does not cover.
 - **No per-track sharing setting** (`PATCH /api/acervo/{id}/compartilhamento`): still PWA-only.
 - **Upload does not survive the process ending.** It runs in an app coroutine, with no WorkManager
   and no progress notification: closing the app midway interrupts the file being sent.

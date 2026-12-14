@@ -16,6 +16,10 @@ on:
       - 'docs/**'
       - '.gitignore'
       - 'design_handoff_ondas_terminal_player/**'
+      # O app Android não entra em imagem nenhuma e tem o seu workflow (android.yml).
+      - 'android/**'
+      - 'scripts/android-sync.mjs'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 env:

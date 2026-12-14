@@ -2,9 +2,10 @@
 /**
  * `pnpm release` — a versão e o CHANGELOG saem da nota, não da mão.
  *
- * São DUAS linhas de entrega, porque são dois sistemas: o produto (a PWA e o
- * core que ela embarca) e o painel de administração, que é outro bundle, em
- * outro host, para outro público. Cada linha tem a sua nota, o seu número e o
+ * São TRÊS linhas de entrega, porque são três sistemas: o produto (a PWA e o
+ * core que ela embarca), o painel de administração, que é outro bundle, em
+ * outro host, para outro público, e o app Android, que é outro binário, com
+ * outro ritmo. Cada linha tem a sua nota, o seu número e o
  * seu CHANGELOG — uma entrega do painel não empurra a versão do app, e não
  * aparece na página `/changelog` de quem só ouve música.
  *
@@ -15,6 +16,9 @@
  *      o `__APP_VERSION__` que a tela mostra (`ondas --about` e login na PWA,
  *      rodapé no painel);
  *   2. o `CHANGELOG.md` da linha, para quem lê o repositório e não o app.
+ *
+ * O app Android não tem `package.json`: no lugar dele, a versão vai para
+ * `android/gradle.properties` (`versionName` e o `versionCode` que sai dela).
  *
  * Com `--check` nada é escrito: o script só confere e sai com código 1 se algum
  * destino estiver fora de sincronia. É esse o modo que o CI roda, para uma nota
@@ -66,7 +70,37 @@ const LINHAS = [
       '',
     ],
   },
+  {
+    nome: 'android',
+    notas: 'android/release/notas.json',
+    pacotes: [],
+    // O app não tem `package.json`: a versão dele mora no arquivo que o Gradle lê.
+    gradle: 'android/gradle.properties',
+    changelog: 'android/CHANGELOG.md',
+    cabecalho: [
+      '# Changelog do app Android',
+      '',
+      'Todas as entregas do app Android, da mais nova para a mais velha. O app é um sistema à parte:',
+      'a versão dele não acompanha a da PWA, cujas entregas estão em',
+      '[`CHANGELOG.md`](../CHANGELOG.md).',
+      '',
+      '**Este arquivo é gerado.** A nota se escreve em `android/release/notas.json` e sai daqui por',
+      '`pnpm release` — a mesma lista é a folha de notas de versão do app, nos três idiomas. Editar',
+      'este arquivo à mão é trabalho que o próximo `pnpm release` desfaz.',
+      '',
+    ],
+  },
 ];
+
+/**
+ * O número que o Android compara para saber qual APK é mais novo. Sai da versão, e não de um
+ * contador: duas casas para o minor e duas para o patch, de modo que 1.2.3 é 10203 e a ordem dos
+ * números é a ordem das versões.
+ */
+function versionCode(versao) {
+  const [maior, menor, patch] = versao.split('.').map(Number);
+  return maior * 10000 + menor * 100 + patch;
+}
 
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -150,6 +184,25 @@ for (const linha of LINHAS) {
     if (novo === texto) falharGeral(`não achei o campo version em ${caminho}`);
     writeFileSync(url, novo);
     console.log(`release: ${caminho} → ${versao}`);
+  }
+
+  if (linha.gradle) {
+    const url = new URL(linha.gradle, RAIZ);
+    const texto = readFileSync(url, 'utf8');
+    const nome = texto.match(/^ondas\.versionName=(.*)$/m)?.[1];
+    const codigo = texto.match(/^ondas\.versionCode=(.*)$/m)?.[1];
+    if (nome === undefined || codigo === undefined) falharGeral(`não achei ondas.versionName e ondas.versionCode em ${linha.gradle}`);
+    const [, menor, patch] = versao.split('.').map(Number);
+    if (menor > 99 || patch > 99) falharGeral(`${linha.nome}: minor e patch vão até 99 (o versionCode tem duas casas para cada)`);
+    const esperado = String(versionCode(versao));
+    if (nome !== versao || codigo !== esperado) {
+      if (checando) {
+        pendencias.push(`${linha.gradle}: ${nome} (${codigo}), ${linha.notas} diz ${versao} (${esperado})`);
+      } else {
+        writeFileSync(url, texto.replace(/^ondas\.versionName=.*$/m, `ondas.versionName=${versao}`).replace(/^ondas\.versionCode=.*$/m, `ondas.versionCode=${esperado}`));
+        console.log(`release: ${linha.gradle} → ${versao} (${esperado})`);
+      }
+    }
   }
 
   const alvo = changelog(linha, releases);
