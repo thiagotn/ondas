@@ -176,7 +176,7 @@ fun TrackRow(
         Column(Modifier.weight(1f)) {
             Texto(titulo, cor = if (atual) c.accent300 else c.text, umaLinha = true)
             Texto(
-                buildAnnotatedString { cor(c.artist, artista); append(" · $genero · $duracao") },
+                buildAnnotatedString { cor(c.artist, artista); if (genero.isNotEmpty()) append(" · $genero"); append(" · $duracao") },
                 estilo = Ondas.tipo.meta,
                 cor = c.neutro500,
                 umaLinha = true,

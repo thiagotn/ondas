@@ -168,6 +168,26 @@ O que não é óbvio:
   segundos (`POST /api/history`). Na abertura, o marcador mais novo entre o aparelho e o servidor
   deixa a faixa armada, parada no ponto.
 
+## A biblioteca
+
+Curtidas, playlists e histórico são da conta, e a regra de cada um é um porte testado contra o core
+(`dominio/Biblioteca.kt`: os recortes, a fila de curtidas, a ordem da playlist, o histórico com o que
+ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlists.ts`.
+
+- **Curtir funciona sem rede; playlist, não.** A curtida muda na tela na hora, a intenção entra numa
+  fila guardada no aparelho e sobe quando der: vários toques seguidos viram um pedido só, e o que a
+  pessoa fez enquanto o pedido estava no ar continua valendo por cima da resposta. Escrita de
+  playlist vai direto ao servidor; sem rede, a tela diz que não deu e nada muda. A exceção é a ordem,
+  que vale na tela na hora e volta atrás se o servidor recusar.
+- **Playlist guarda ids, não faixas.** Faixa pública que saiu do em-alta some da playlist aberta, e o
+  comentário da tela conta quantas ficaram de fora, para o vazio não parecer perda. O histórico é o
+  contrário: guarda o retrato, e a faixa que saiu aparece apagada, sem toque.
+- **Segurar uma linha marca; a barra diz o que fazer com as marcadas.** Com alguma marcada, tocar
+  marca também. As marcas atravessam as abas: marca-se em `~/em-alta` e guarda-se numa playlist.
+  Dentro de uma playlist a barra troca de papel: tira da playlist e, com uma só marcada, sobe e desce
+  a faixa.
+- **A fila do player continua sendo o que está na tela**: o recorte aberto, ou a playlist na ordem dela.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar
@@ -184,8 +204,12 @@ O que não é óbvio:
   simples; a biblioteca de navegação entra se o player e os links de faixa pedirem pilha de telas.
 - **O player ainda não busca uma faixa pública que saiu do em-alta.** Se o marcador aponta para uma
   faixa do Audius que não está mais na lista, a PWA a busca pelo id; o app, por ora, abre sem retomada.
-- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Entram com a biblioteca,
-  o offline e o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
+- **Curtir, baixar e compartilhar não estão no player nem na notificação.** Curtir já existe nas
+  linhas da lista; baixar e compartilhar entram com o offline e o envio. Aleatório e repetir, que na PWA são teclas, viraram botões no player cheio.
+- **`--offline` existe e está vazio, e `--acervo` vazio cita um botão de envio que ainda não há.** Os
+  dois recortes são do core; o que os enche chega com o offline (fase 5) e o envio (fase 6).
+- **Dentro de uma playlist, a barra das marcadas não oferece `[+ playlist]`.** Com as setas de mover
+  não cabe na largura do telefone; para copiar faixas de uma playlist para outra, marque-as fora dela.
 
 ## O que foi descartado
 

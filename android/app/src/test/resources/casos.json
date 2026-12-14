@@ -1,4 +1,648 @@
 {
+  "curtidasEnfileirar": [
+    {
+      "ops": [],
+      "saida": {
+        "add": [],
+        "remove": []
+      }
+    },
+    {
+      "ops": [
+        {
+          "id": "a",
+          "curtir": true
+        }
+      ],
+      "saida": {
+        "add": [
+          "a"
+        ],
+        "remove": []
+      }
+    },
+    {
+      "ops": [
+        {
+          "id": "a",
+          "curtir": true
+        },
+        {
+          "id": "a",
+          "curtir": false
+        }
+      ],
+      "saida": {
+        "add": [],
+        "remove": [
+          "a"
+        ]
+      }
+    },
+    {
+      "ops": [
+        {
+          "id": "a",
+          "curtir": true
+        },
+        {
+          "id": "b",
+          "curtir": true
+        },
+        {
+          "id": "a",
+          "curtir": true
+        }
+      ],
+      "saida": {
+        "add": [
+          "b",
+          "a"
+        ],
+        "remove": []
+      }
+    },
+    {
+      "ops": [
+        {
+          "id": "a",
+          "curtir": false
+        },
+        {
+          "id": "b",
+          "curtir": true
+        },
+        {
+          "id": "c",
+          "curtir": false
+        },
+        {
+          "id": "b",
+          "curtir": false
+        }
+      ],
+      "saida": {
+        "add": [],
+        "remove": [
+          "a",
+          "c",
+          "b"
+        ]
+      }
+    }
+  ],
+  "curtidasAplicar": [
+    {
+      "ids": [
+        "x",
+        "y"
+      ],
+      "fila": {
+        "add": [],
+        "remove": []
+      },
+      "saida": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "ids": [
+        "x",
+        "y"
+      ],
+      "fila": {
+        "add": [
+          "z",
+          "x"
+        ],
+        "remove": [
+          "y"
+        ]
+      },
+      "saida": [
+        "x",
+        "z"
+      ]
+    },
+    {
+      "ids": [],
+      "fila": {
+        "add": [
+          "a",
+          "b"
+        ],
+        "remove": [
+          "c"
+        ]
+      },
+      "saida": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "fila": {
+        "add": [],
+        "remove": [
+          "a",
+          "c"
+        ]
+      },
+      "saida": [
+        "b"
+      ]
+    }
+  ],
+  "curtidasSobra": [
+    {
+      "atual": {
+        "add": [
+          "a",
+          "b"
+        ],
+        "remove": [
+          "c"
+        ]
+      },
+      "enviada": {
+        "add": [
+          "a"
+        ],
+        "remove": [
+          "c"
+        ]
+      },
+      "saida": {
+        "add": [
+          "b"
+        ],
+        "remove": []
+      }
+    },
+    {
+      "atual": {
+        "add": [
+          "a"
+        ],
+        "remove": []
+      },
+      "enviada": {
+        "add": [],
+        "remove": []
+      },
+      "saida": {
+        "add": [
+          "a"
+        ],
+        "remove": []
+      }
+    },
+    {
+      "atual": {
+        "add": [
+          "a"
+        ],
+        "remove": [
+          "b"
+        ]
+      },
+      "enviada": {
+        "add": [
+          "a"
+        ],
+        "remove": [
+          "b"
+        ]
+      },
+      "saida": {
+        "add": [],
+        "remove": []
+      }
+    },
+    {
+      "atual": {
+        "add": [
+          "a",
+          "d"
+        ],
+        "remove": [
+          "b"
+        ]
+      },
+      "enviada": {
+        "add": [
+          "x"
+        ],
+        "remove": [
+          "b",
+          "y"
+        ]
+      },
+      "saida": {
+        "add": [
+          "a",
+          "d"
+        ],
+        "remove": []
+      }
+    }
+  ],
+  "moverNaOrdem": [
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "id": "b",
+      "dir": 1,
+      "saida": [
+        "a",
+        "c",
+        "b"
+      ]
+    },
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "id": "b",
+      "dir": -1,
+      "saida": [
+        "b",
+        "a",
+        "c"
+      ]
+    },
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "id": "a",
+      "dir": -1,
+      "saida": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "id": "c",
+      "dir": 1,
+      "saida": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "id": "z",
+      "dir": 1,
+      "saida": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "ids": [
+        "a"
+      ],
+      "id": "a",
+      "dir": 1,
+      "saida": [
+        "a"
+      ]
+    },
+    {
+      "ids": [],
+      "id": "a",
+      "dir": -1,
+      "saida": []
+    }
+  ],
+  "historicoComAFila": [
+    {
+      "servidor": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        },
+        {
+          "trackId": "b",
+          "titulo": "t-b",
+          "artista": "x",
+          "dur": 10,
+          "em": 3
+        }
+      ],
+      "fila": [],
+      "saida": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        },
+        {
+          "trackId": "b",
+          "titulo": "t-b",
+          "artista": "x",
+          "dur": 10,
+          "em": 3
+        }
+      ]
+    },
+    {
+      "servidor": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        },
+        {
+          "trackId": "b",
+          "titulo": "t-b",
+          "artista": "x",
+          "dur": 10,
+          "em": 3
+        }
+      ],
+      "fila": [
+        {
+          "trackId": "b",
+          "titulo": "t-b",
+          "artista": "x",
+          "dur": 10,
+          "em": 9
+        },
+        {
+          "trackId": "c",
+          "titulo": "t-c",
+          "artista": "x",
+          "dur": 10,
+          "em": 4
+        }
+      ],
+      "saida": [
+        {
+          "trackId": "b",
+          "titulo": "t-b",
+          "artista": "x",
+          "dur": 10,
+          "em": 9
+        },
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        },
+        {
+          "trackId": "c",
+          "titulo": "t-c",
+          "artista": "x",
+          "dur": 10,
+          "em": 4
+        }
+      ]
+    },
+    {
+      "servidor": [],
+      "fila": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 1
+        },
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 2
+        }
+      ],
+      "saida": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 2
+        }
+      ]
+    },
+    {
+      "servidor": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        }
+      ],
+      "fila": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        }
+      ],
+      "saida": [
+        {
+          "trackId": "a",
+          "titulo": "t-a",
+          "artista": "x",
+          "dur": 10,
+          "em": 5
+        }
+      ]
+    }
+  ],
+  "biblioteca": {
+    "faixas": [
+      {
+        "id": "acervo:1",
+        "acervo": true,
+        "dono": null
+      },
+      {
+        "id": "acervo:2",
+        "acervo": true,
+        "dono": "ana"
+      },
+      {
+        "id": "p1",
+        "acervo": false,
+        "dono": null
+      },
+      {
+        "id": "p2",
+        "acervo": false,
+        "dono": null
+      },
+      {
+        "id": "acervo:3",
+        "acervo": true,
+        "dono": null
+      },
+      {
+        "id": "p3",
+        "acervo": false,
+        "dono": null
+      }
+    ],
+    "curtidas": [
+      "p2",
+      "acervo:1",
+      "sumiu"
+    ],
+    "baixadas": [
+      "p3",
+      "acervo:2",
+      "fora1",
+      "fora2"
+    ],
+    "playlist": [
+      "p3",
+      "nao-esta",
+      "acervo:1",
+      "p1"
+    ],
+    "historico": [
+      {
+        "trackId": "p2",
+        "titulo": "t-p2",
+        "artista": "x",
+        "dur": 10,
+        "em": 9
+      },
+      {
+        "trackId": "saiu",
+        "titulo": "t-saiu",
+        "artista": "x",
+        "dur": 10,
+        "em": 8
+      },
+      {
+        "trackId": "acervo:3",
+        "titulo": "t-acervo:3",
+        "artista": "x",
+        "dur": 10,
+        "em": 7
+      }
+    ],
+    "recortes": [
+      {
+        "seg": "liked",
+        "visiveis": [
+          "acervo:1",
+          "p2"
+        ],
+        "escondidas": 1
+      },
+      {
+        "seg": "playlists",
+        "visiveis": [
+          "p3",
+          "acervo:1",
+          "p1"
+        ],
+        "escondidas": 1
+      },
+      {
+        "seg": "history",
+        "visiveis": [
+          "p2",
+          "saiu",
+          "acervo:3"
+        ],
+        "escondidas": 0
+      },
+      {
+        "seg": "acervo",
+        "visiveis": [
+          "acervo:1",
+          "acervo:3"
+        ],
+        "escondidas": 0
+      },
+      {
+        "seg": "shared",
+        "visiveis": [
+          "acervo:2"
+        ],
+        "escondidas": 0
+      },
+      {
+        "seg": "offline",
+        "visiveis": [
+          "acervo:2",
+          "p3"
+        ],
+        "escondidas": 2
+      }
+    ],
+    "ordem": [
+      "liked",
+      "playlists",
+      "history",
+      "acervo",
+      "shared",
+      "offline"
+    ],
+    "visitante": {
+      "recortes": [
+        "liked",
+        "offline"
+      ],
+      "padrao": "liked"
+    },
+    "logado": {
+      "recortes": [
+        "liked",
+        "playlists",
+        "history",
+        "acervo",
+        "shared",
+        "offline"
+      ],
+      "padrao": "acervo"
+    }
+  },
   "fila": {
     "sorteios": [
       0.95,

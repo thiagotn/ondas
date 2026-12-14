@@ -19,5 +19,25 @@
     "pt-BR": "[agora não]",
     "en": "[not now]",
     "es": "[ahora no]"
+  },
+  "vazio.playlistAberta": {
+    "pt-BR": "vazio — segure uma faixa na lista para marcar, e use [{botaoPlaylist}].",
+    "en": "empty — press and hold a track in the list to mark it, then use [{botaoPlaylist}].",
+    "es": "vacío — mantén pulsada una pista de la lista para marcarla y usa [{botaoPlaylist}]."
+  },
+  "vazio.nenhumaPlaylist": {
+    "pt-BR": "nenhuma playlist — segure uma faixa na lista para marcar, e crie a primeira.",
+    "en": "no playlists — press and hold a track in the list to mark it, and create the first one.",
+    "es": "ninguna playlist — mantén pulsada una pista de la lista para marcarla y crea la primera."
+  },
+  "vazio.offline": {
+    "pt-BR": "vazio — baixe faixas ou ative o buffer para ouvir sem rede.",
+    "en": "empty — download tracks or turn on the buffer to listen offline.",
+    "es": "vacío — descarga pistas o activa el búfer para escuchar sin red."
+  },
+  "playlist.rodapeSeletor": {
+    "pt-BR": "toque para escolher · deslize para baixo para fechar",
+    "en": "tap to choose · swipe down to close",
+    "es": "toca para elegir · desliza hacia abajo para cerrar"
   }
 }

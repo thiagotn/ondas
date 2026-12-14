@@ -170,6 +170,27 @@ What is not obvious:
   seconds (`POST /api/history`). On start, the newest marker between device and server leaves the
   track armed, paused at that point.
 
+## The library
+
+Likes, playlists and history belong to the account, and each rule is a port tested against the core
+(`dominio/Biblioteca.kt`: the segments, the likes queue, playlist order, history merged with what has
+not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/playlists.ts`.
+
+- **Liking works offline; playlists do not.** A like changes on screen right away, the intent goes
+  into a queue stored on the device and is uploaded when possible: several taps in a row become one
+  request, and whatever the person did while the request was in flight still applies on top of the
+  response. Playlist writes go straight to the server; with no network, the screen says it failed and
+  nothing changes. The exception is order, which applies on screen right away and is rolled back if
+  the server refuses.
+- **A playlist stores ids, not tracks.** A public track that left trending disappears from the open
+  playlist, and the screen's comment counts how many were left out, so the gap does not look like
+  loss. History is the opposite: it keeps a snapshot, and a track that left shows dimmed, untappable.
+- **Press and hold a row to mark it; the bar says what to do with the marked ones.** Once something
+  is marked, a tap marks too. Marks travel across tabs: mark in `~/trending`, store in a playlist.
+  Inside a playlist the bar changes role: it removes from the playlist and, with a single track
+  marked, moves it up and down.
+- **The player queue is still what is on screen**: the open segment, or the playlist in its order.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -186,9 +207,14 @@ What is not obvious:
   navigation library comes in if the player and track links call for a back stack.
 - **The player does not yet fetch a public track that left trending.** If the marker points to an
   Audius track no longer in the list, the PWA fetches it by id; the app, for now, starts with no resume.
-- **Like, download and share are not in the player or the notification yet.** They arrive with the
-  library, offline and upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
+- **Like, download and share are not in the player or the notification yet.** Liking already exists
+  on list rows; download and share arrive with offline and upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
   full player.
+- **`--offline` exists and is empty, and an empty `--archive` mentions an upload button that is not
+  there yet.** Both segments come from the core; what fills them arrives with offline (phase 5) and
+  upload (phase 6).
+- **Inside a playlist, the marked-tracks bar does not offer `[+ playlist]`.** With the move arrows it
+  does not fit a phone's width; to copy tracks from one playlist to another, mark them outside it.
 
 ## What was discarded
 
