@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos que só o app Android tem. Na PWA esta frase está fixa no componente, fora do catálogo. -->
+<resources>
+    <string name="lista_carregando" formatted="false">⠋ carregando metadados…</string>
+</resources>

@@ -1,0 +1,160 @@
+---
+title: "The Android app: equal without sharing a line"
+date: 2026-12-14
+description: "The docs promised an Expo app reusing core. The app shipped in Kotlin + Compose, and core stayed out. What keeps two codebases in different languages from drifting is not discipline: it is a script that generates, from core, what the app inherits, and tests that break when the copy goes stale."
+slug: "ondas-android-app"
+draft: true
+tags:
+  - android
+  - kotlin
+  - design-system
+---
+
+[Doc 02](02-decisoes-de-stack.en.md) picked React over Svelte for one reason: phase 2 would be React
+Native, and the domain logic would be written once. The Android app started in December 2026 and it
+is Kotlin with Jetpack Compose. The bet was lost, and this document is the bill.
+
+## Why Kotlin
+
+What ondas needs from Android is what the browser does not give: playing with the screen off without
+depending on the system's goodwill, notification and lock-screen controls, headsets and Bluetooth,
+background downloads that survive the app being closed. In Kotlin that is Media3 and WorkManager,
+the libraries the platform maintains for exactly this. In Expo it is a third-party layer over the
+same libraries, plus a bridge.
+
+The interface weighed in too. The app's design system
+([ondas Android](https://claude.ai/artifact/FpNPFi38LwXGeaFyKX2pHr)) uses no ready-made component:
+no ripple, no Switch, no Snackbar, everything is drawn. Compose Foundation without Material is the
+short path to that.
+
+The cost is what doc 02 wanted to avoid: queue, permissions, theme and cache written twice. And it
+is larger than `core`, because player orchestration, the smart buffer and downloads live in
+`packages/web/src/app/controller.ts`, which no native app would have reused anyway.
+
+## What is shared instead of code
+
+Four things, none of them an imported `.ts` file:
+
+| What | How it reaches the app | What breaks on drift |
+|---|---|---|
+| HTTP contract | The app talks to the same API with the same `ondas_session` cookie. The backend does not change | the server rejects extra fields (`DisallowUnknownFields`) |
+| Themes | `pnpm android:sync` writes `temas.json` with the 9 themes resolved by core's `themeResolvedColors()` | `TemasTest` compares it, hex by hex, with what Kotlin computes |
+| Copy | the same script generates `strings_core.xml` in three languages from `packages/core/src/i18n/` | `pnpm android:sync --check` fails if the generated files are stale |
+| Behaviour | test vectors generated from core's pure functions, one set per ported function | the Kotlin port fails the cases |
+
+It is the same rule as the waveform alphabet that already existed between Go and TypeScript
+([doc 02](02-decisoes-de-stack.en.md)): when two languages must agree, a test reads what the other
+produced. `Temas.kt` and `Oklab.kt` are hand-written copies, and they are watched copies.
+
+### Two deliberate deviations in the copy
+
+**Plurals.** Core writes `{one, other}` and treats zero as plural in Portuguese ("0 faixas").
+Android's `<plurals>` follows CLDR, which would say "0 faixa". Each plural phrase becomes two
+strings, `key__one` and `key__other`, and the app picks the form by core's rule.
+
+**Keys.** The PWA teaches shortcuts in its copy ("Enter to sign in", "Esc closes"). On a phone that
+is noise. Phrases that mention the keyboard are replaced in `android/i18n-android.json`, always in
+all three languages; the script lists the ones still lacking their own version.
+
+## What is in `android/`
+
+It sits at the root, outside the pnpm workspace: Gradle does not know pnpm and vice versa. A single
+`:app` module, `minSdk 26`, portrait only. Versions are in `gradle/libs.versions.toml`, and only
+what the code already uses goes in.
+
+```bash
+pnpm android:sync                      # regenerate themes and copy from core
+cd android
+./gradlew testDebugUnitTest lintDebug  # includes the comparison against core
+./gradlew assembleDebug                # app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug build talks to `http://10.0.2.2:8080`, the machine hosting the emulator, and only it
+accepts traffic without TLS. The release build talks to `https://music.thiagotn.com`.
+
+## The design system in Compose
+
+The artifact's components live in `ui/componentes/`, under the same names (`TrackRow`, `MiniPlayer`,
+`BottomSheet`), grouped by file as in the artifact: actions, input, lists, navigation, player,
+feedback, sheets, brand. None imports Material. Touch is its own modifier (`toque`), which swaps the
+background in the pressed state instead of drawing a ripple.
+
+Three design-system rules became code rather than discipline:
+
+- **Copy comes from outside.** No component has a hard-coded phrase: labels and accessible
+  descriptions are parameters, and whoever builds the screen reads them from the resources generated
+  from core. The exception is `Desastre`, also the only one with hand-written colours.
+- **Ornament stays out of the screen reader.** Brackets, `❯`, `»` and `#` are drawn, and the
+  accessible node gets the clean text (`[entrar]` reads "entrar"). A track row is a single node,
+  with like and download as its actions.
+- **Motion obeys the system.** The prompt cursor, the download spinner and the sheets' slide stop
+  when the device's animations are off.
+
+The **showcase** (`ui/vitrine/`) shows every component with the data from the artifact's previews,
+and it is the app's screen until the real screens exist. The same list feeds the screenshot tests:
+one per component, in Catppuccin Mocha and GitHub Light, with references in
+`app/src/test/snapshots/`.
+
+```bash
+./gradlew verifyRoborazziDebug   # compare against the references
+./gradlew recordRoborazziDebug   # re-record, after an intentional visual change
+```
+
+The Phosphor icons are generated by `node scripts/android-icones.mjs` from the same package the PWA
+uses. `MediaNotification` is not here: it is the system's media template, and arrives with the player.
+
+## Data, session and catalogue
+
+What signing in and the `~/trending` and `~/search` tabs use, in three packages:
+
+- **`dominio/`** holds the ports of the pure functions: `Acesso.kt` (`access.ts`) and `Visao.kt`
+  (what the tabs use from `view.ts` and `format.ts`, plus the demo catalogue). `pnpm android:sync`
+  generates `casos.json` with inputs and the answers the core gives today; `CasosDoCoreTest`
+  requires the same from the Kotlin.
+- **`dados/`** talks to the network and the disk. `OndasApi` (Retrofit) declares only the routes the
+  app already calls; the rest arrive with the phase that uses them. Reading is tolerant and writing
+  is exact: a request body never carries `null` or a default value, because the server rejects
+  extra fields. `SessaoRepo` is the port of `auth/http.ts`: on start the server decides when it
+  answers (401 forgets the session), and with no network the user mirror kept on the device stands.
+  `CatalogoRepo` is the port of `loadCatalog`: archive and public catalogue in parallel, and the
+  public one goes live → cache of up to 24h → demo.
+- **`app/`** has the Hilt module and the view models.
+
+Three choices that are not obvious:
+
+- **The session cookie only travels to the ondas API.** `PoteDeCookies` keeps only what the API host
+  sends, and `AudiusClient` uses an HTTP client with no jar. Archive covers go through the API and
+  need the cookie, so Coil uses the app's client.
+- **Errors arrive translated by code.** The API answers `{error, code, params}`; the app looks up the
+  `erro_<code>` string generated from the core (the PWA's `tErro`). With no known code it shows the
+  server's message. `res/raw/keep.xml` stops resource shrinking from deleting those strings, which
+  are only found by name.
+- **The Audius response is read track by track.** The `artwork` field carries, besides the sizes, a
+  list of mirrors; a strict DTO brought the whole list down and the app fell to the demo catalogue
+  with the network up. A track outside the expected shape is dropped on its own, and
+  `AudiusClientTest` keeps the real shape.
+
+## What differs from the plan
+
+- **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
+  against 37.1 or newer. Compiling against an API does not change runtime behaviour; `targetSdk`
+  does, and it stays at the version of the image the app is tested on.
+- **Hilt and Kotlin 2.5.** Hilt 2.61 bundles a metadata reader that stops at Kotlin 2.4. The
+  processor gets the newer `kotlin-metadata-jvm` as a dependency; the line goes when Hilt catches up.
+- **The version is still written by hand** in `android/gradle.properties`. The app joins
+  `pnpm release` as a third system, with its own note and CHANGELOG, once there is something to
+  distribute.
+- **The catalogue cache is a JSON file, not Room.** It is a single list, read and written whole. Room
+  comes in when there is something to query: library, queues and the offline index.
+- **No Navigation Compose for now.** Login, account request and three tabs fit in plain state; the
+  navigation library comes in if the player and track links call for a back stack.
+
+## What was discarded
+
+| Alternative | Why not |
+|---|---|
+| Expo reusing `core` | That was the plan. Background playback and downloads would sit behind a bridge; the reused `core` would be the smaller part of the logic |
+| Kotlin Multiplatform sharing the domain | It would swap the TypeScript `core` for a Kotlin one, and the PWA, the product that exists, is what would have to be rewritten |
+| Running `core` on a JavaScript engine inside the app | Reuses the pure functions and pays a whole runtime for them; the boundary between the two becomes where the bugs live |
+| Wrapping the PWA (TWA) | Solves nothing that motivated the app: it is the same browser |
+| Android `<plurals>` | Diverges from core on zero in Portuguese |

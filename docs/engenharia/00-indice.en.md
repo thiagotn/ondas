@@ -61,6 +61,7 @@ The test-to-production ratio in `core` is 0.91:1. In the two riskiest Go package
 | 15 | [Sign-up and administration](15-cadastro-e-administracao.en.md) | How to open sign-up without opening the door: the request that is the account, the admin that is not a user and the CLI that goes through the API |
 | 16 | [Admin panel and quota](16-painel-de-admin-e-cota.en.md) | What is configuration and what is data: product decisions out of the ConfigMap, the panel that is not the PWA and the quota that measures before it refuses |
 | 17 | [Track by link](17-faixa-por-link.en.md) | How to offer "I copied a link" without reading anyone's clipboard for nothing, and how to serve a page link without teaching the cluster to resolve pages |
+| 18 | [The Android app](18-app-android.en.md) | Why Kotlin and not the Expo the docs promised, and how two codebases in different languages stay equal without sharing a line |
 
 ## Three ways to read this
 

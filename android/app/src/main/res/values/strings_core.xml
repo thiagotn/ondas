@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GERADO por scripts/android-sync.mjs a partir de packages/core/src/i18n. Não edite: mude o catálogo do core
+     ou android/i18n-android.json e rode `pnpm android:sync`. Parâmetros seguem a ordem em que aparecem em pt-BR. -->
+<resources>
+    <string name="cwd_home" formatted="false">~/em-alta</string>
+    <string name="cwd_search" formatted="false">~/buscar</string>
+    <string name="cwd_library" formatted="false">~/biblioteca</string>
+    <string name="cwd_changelog" formatted="false">~/notas</string>
+    <string name="who_visitante" formatted="false">visitante</string>
+    <string name="cmd_trending">ondas trending --%1$s=%2$s</string>
+    <string name="cmd_search" formatted="false">ondas search</string>
+    <string name="cmd_ls">ondas ls --%1$s</string>
+    <string name="cmd_lsPlaylist">ondas ls --playlist=\"%1$s\"</string>
+    <string name="cmd_changelog" formatted="false">ondas --changelog</string>
+    <string name="recorte_liked" formatted="false">curtidas</string>
+    <string name="recorte_playlists" formatted="false">playlists</string>
+    <string name="recorte_history" formatted="false">historico</string>
+    <string name="recorte_acervo" formatted="false">acervo</string>
+    <string name="recorte_shared" formatted="false">compartilhadas</string>
+    <string name="recorte_offline" formatted="false">offline</string>
+    <string name="genero_flag" formatted="false">genero</string>
+    <string name="genero_tudo" formatted="false">tudo</string>
+    <string name="prompt_resultados__one">%1$s resultado</string>
+    <string name="prompt_resultados__other">%1$s resultados</string>
+    <string name="prompt_sugestoes" formatted="false">sugestões — digite para filtrar</string>
+    <string name="prompt_itens__one">%1$s item</string>
+    <string name="prompt_itens__other">%1$s itens</string>
+    <string name="prompt_playlists__one">%1$s playlist</string>
+    <string name="prompt_playlists__other">%1$s playlists</string>
+    <string name="prompt_foraDaLista">%1$s fora da lista</string>
+    <string name="prompt_faixas__one">%1$s faixa</string>
+    <string name="prompt_faixas__other">%1$s faixas</string>
+    <string name="prompt_fonte">fonte: %1$s</string>
+    <string name="prompt_fonteDesconhecida" formatted="false">…</string>
+    <string name="prompt_maisAcervo">+ acervo (%1$s)</string>
+    <string name="prompt_atualizando" formatted="false">atualizando</string>
+    <string name="prompt_changelog__one">%1$s versão entregue</string>
+    <string name="prompt_changelog__other">%1$s versões entregues</string>
+    <string name="fonte_audius" formatted="false">audius api (ao vivo)</string>
+    <string name="fonte_cache" formatted="false">metadados em cache local</string>
+    <string name="fonte_demo_offline" formatted="false">catálogo demo — api inacessível</string>
+    <string name="fonte_demo" formatted="false">catálogo demo</string>
+    <string name="fonte_acervo" formatted="false">só o acervo</string>
+    <string name="vazio_busca">grep: nenhum resultado para \"%1$s\"</string>
+    <string name="vazio_publicoDesligado__one">%1$s faixa aqui vem do catálogo público, que está desligado — religue em [%2$s].</string>
+    <string name="vazio_publicoDesligado__other">%1$s faixas aqui vêm do catálogo público, que está desligado — religue em [%2$s].</string>
+    <string name="vazio_curtidas" formatted="false">vazio — toque no coração de uma faixa para curtir.</string>
+    <string name="vazio_curtidasSemConta" formatted="false">curtidas exigem login.</string>
+    <string name="vazio_acervo">vazio — envie um arquivo com [%1$s].</string>
+    <string name="vazio_acervoSemConta" formatted="false">o acervo exige login.</string>
+    <string name="vazio_acervoSemEnvio" formatted="false">vazio — o envio de arquivos ainda não está liberado para esta conta.</string>
+    <string name="vazio_playlistsSemConta" formatted="false">playlists exigem login.</string>
+    <string name="vazio_playlistDecaida__one">%1$s faixa desta playlist não está no catálogo de hoje — faixa pública sai de %2$s com o tempo; a do acervo fica.</string>
+    <string name="vazio_playlistDecaida__other">%1$s faixas desta playlist não estão no catálogo de hoje — faixa pública sai de %2$s com o tempo; a do acervo fica.</string>
+    <string name="vazio_playlistAberta">vazio — segure uma faixa na lista (ou tecle v) para marcar, e use [%1$s].</string>
+    <string name="vazio_nenhumaPlaylist" formatted="false">nenhuma playlist — segure uma faixa na lista (ou tecle v) para marcar, e crie a primeira.</string>
+    <string name="vazio_compartilhadas" formatted="false">vazio — ninguém compartilhou faixa com você ainda.</string>
+    <string name="vazio_compartilhadasSemConta" formatted="false">compartilhadas exigem login.</string>
+    <string name="vazio_offline" formatted="false">vazio — baixe faixas [d] ou ative o buffer para ouvir sem rede.</string>
+    <string name="vazio_offlineSemConta" formatted="false">downloads offline exigem login.</string>
+    <string name="vazio_historico" formatted="false">vazio — o que você ouvir aparece aqui.</string>
+    <string name="vazio_historicoSemConta" formatted="false">o histórico exige login.</string>
+    <string name="vazio_acervoNaHome">o acervo está vazio — envie um arquivo em %1$s.</string>
+    <string name="vazio_acervoNaHomeSemEnvio">o acervo está vazio — religue o catálogo público em [%1$s].</string>
+    <string name="vazio_nenhumaFaixa" formatted="false">nenhuma faixa.</string>
+    <string name="buffer_local" formatted="false">arquivo local — toca sem rede</string>
+    <string name="buffer_baixando">baixando %1$s%% → disponível offline</string>
+    <string name="buffer_stream">stream · %1$s em buffer à frente</string>
+    <string name="buffer_previa">prévia · %1$s em buffer à frente</string>
+    <string name="buffer_curtoLocal" formatted="false">buf: local</string>
+    <string name="buffer_curtoAdiante">buf: +%1$s</string>
+    <string name="espaco_calculando" formatted="false">calculando…</string>
+    <string name="espaco_semLimite">%1$s usados · o navegador não informa o limite</string>
+    <string name="espaco_livres">%1$s livres de %2$s</string>
+    <string name="plano_gratis" formatted="false">somente faixas grátis</string>
+    <string name="plano_acervo" formatted="false">acervo + offline</string>
+    <string name="plano_completo" formatted="false">catálogo completo + offline</string>
+    <string name="gate_download_titulo" formatted="false">downloads exigem login</string>
+    <string name="gate_download_corpo">entre na sua conta para salvar \"%1$s\" no aparelho e ouvir sem conexão.</string>
+    <string name="gate_pro_titulo">\"%1$s\" é uma faixa [pro]</string>
+    <string name="gate_pro_corpo" formatted="false">entre gratuitamente para liberar o catálogo completo — ou continue ouvindo as faixas grátis.</string>
+    <string name="atalho_grupo_tocar" formatted="false">tocar</string>
+    <string name="atalho_grupo_ir" formatted="false">ir</string>
+    <string name="atalho_grupo_selecionar" formatted="false">selecionar</string>
+    <string name="atalho_grupo_janela" formatted="false">janela</string>
+    <string name="atalho_grupo_dev" formatted="false">dev</string>
+    <string name="atalho_playPause" formatted="false">tocar ou pausar</string>
+    <string name="atalho_proxAnterior" formatted="false">próxima e anterior</string>
+    <string name="atalho_seek" formatted="false">avançar e voltar 10s</string>
+    <string name="atalho_curtir" formatted="false">curtir</string>
+    <string name="atalho_baixar" formatted="false">baixar ou remover do aparelho</string>
+    <string name="atalho_compartilhar" formatted="false">compartilhar o link</string>
+    <string name="atalho_aleatorio" formatted="false">aleatório</string>
+    <string name="atalho_repetir" formatted="false">repetir</string>
+    <string name="atalho_cursor" formatted="false">descer e subir na lista</string>
+    <string name="atalho_tocarLinha" formatted="false">tocar a linha marcada</string>
+    <string name="atalho_irPorNumero" formatted="false">ir para a faixa pelo número da calha</string>
+    <string name="atalho_irPorRecorte" formatted="false">ir para um recorte da biblioteca pelo nome</string>
+    <string name="atalho_recorteVizinho" formatted="false">recorte anterior e próximo, na biblioteca</string>
+    <string name="atalho_buscar" formatted="false">buscar</string>
+    <string name="atalho_irHome" formatted="false">~/em-alta</string>
+    <string name="atalho_irBuscar" formatted="false">~/buscar</string>
+    <string name="atalho_irBiblioteca" formatted="false">~/biblioteca</string>
+    <string name="atalho_marcar" formatted="false">marcar faixas (e sair da marcação)</string>
+    <string name="atalho_segurar" formatted="false">o mesmo, no toque: segure a faixa</string>
+    <string name="atalho_marcarLinha" formatted="false">marcar ou desmarcar a linha</string>
+    <string name="atalho_porNaPlaylist" formatted="false">pôr as marcadas numa playlist</string>
+    <string name="atalho_moverNaPlaylist" formatted="false">mover a faixa na playlist aberta</string>
+    <string name="atalho_detalhesDaFaixa" formatted="false">detalhes da faixa que está tocando</string>
+    <string name="atalho_temas" formatted="false">temas</string>
+    <string name="atalho_conta" formatted="false">conta e aparelho</string>
+    <string name="atalho_sobre" formatted="false">sobre o ondas</string>
+    <string name="atalho_estaJanela" formatted="false">esta janela</string>
+    <string name="atalho_fecharJanela" formatted="false">fechar a janela de cima</string>
+    <string name="atalho_simularOffline" formatted="false">simular queda de rede</string>
+    <string name="atalho_idiomas" formatted="false">idioma</string>
+    <string name="tecla_segurar" formatted="false">segurar</string>
+    <string name="tecla_numero" formatted="false">nº</string>
+    <string name="tecla_recorte" formatted="false">recorte</string>
+    <string name="tecla_ou" formatted="false">ou</string>
+    <string name="legenda_play" formatted="false">play</string>
+    <string name="legenda_faixa" formatted="false">faixa</string>
+    <string name="legenda_seek" formatted="false">±10s</string>
+    <string name="legenda_buscar" formatted="false">buscar</string>
+    <string name="legenda_ir" formatted="false">ir</string>
+    <string name="legenda_numero" formatted="false">nº</string>
+    <string name="legenda_atalhos" formatted="false">atalhos</string>
+    <string name="ui_fechar" formatted="false">fechar</string>
+    <string name="ui_fecharEsc" formatted="false">[esc] fechar</string>
+    <string name="ui_entrar" formatted="false">[entrar]</string>
+    <string name="ui_sair" formatted="false">[sair]</string>
+    <string name="ui_sim" formatted="false">[sim]</string>
+    <string name="ui_nao" formatted="false">[não]</string>
+    <string name="ui_aviso" formatted="false">aviso:</string>
+    <string name="ui_erro" formatted="false">error:</string>
+    <string name="conta_conta" formatted="false">conta</string>
+    <string name="conta_email" formatted="false">e-mail</string>
+    <string name="conta_plano" formatted="false">plano</string>
+    <string name="conta_acervo" formatted="false">acervo</string>
+    <string name="conta_acervoUso">%1$s de %2$s</string>
+    <string name="conta_acervoAcima" formatted="false">acima do limite do plano — nada é apagado</string>
+    <string name="conta_acervoBloqueado" formatted="false">acima do limite do plano — novos envios estão bloqueados; nada é apagado</string>
+    <string name="conta_catalogo" formatted="false">catálogo</string>
+    <string name="conta_catalogoPublico" formatted="false">incluir o catálogo público (audius) na lista</string>
+    <string name="conta_aparelho" formatted="false"># aparelho — vale só neste aparelho</string>
+    <string name="conta_buffer" formatted="false">buffer</string>
+    <string name="conta_bufferDesc" formatted="false">pré-carregar a próxima faixa no aparelho</string>
+    <string name="conta_offline" formatted="false">offline</string>
+    <string name="conta_espaco" formatted="false">espaço</string>
+    <string name="conta_limparDownloads" formatted="false">[limpar downloads]</string>
+    <string name="conta_apagarQuantas">apagar %1$s?</string>
+    <string name="conta_sairNaoApaga" formatted="false">sair não apaga os downloads deste aparelho.</string>
+    <string name="conta_renomear" formatted="false">[renomear]</string>
+    <string name="conta_nomeNovo" formatted="false">nome novo</string>
+    <string name="conta_senha" formatted="false">senha</string>
+    <string name="conta_trocarSenha" formatted="false">[trocar senha]</string>
+    <string name="conta_senhaAtual" formatted="false">senha atual</string>
+    <string name="conta_senhaNova">senha nova (%1$s+ caracteres)</string>
+    <string name="conta_salvar" formatted="false">[salvar]</string>
+    <string name="conta_cancelar" formatted="false">[cancelar]</string>
+    <string name="conta_envio" formatted="false">envio</string>
+    <string name="conta_envioFechado" formatted="false">ainda não liberado para esta conta — por enquanto dá para ouvir, curtir e montar playlists</string>
+    <string name="conta_apagarConta" formatted="false">[apagar a conta]</string>
+    <string name="conta_apagarAviso" formatted="false">apaga a conta, as curtidas, as playlists, o histórico e os arquivos enviados. não tem volta.</string>
+    <string name="conta_apagarSenha" formatted="false">sua senha, para confirmar</string>
+    <string name="conta_apagarDeVez" formatted="false">[apagar de vez]</string>
+    <string name="barra_abrirPlayer" formatted="false">Abrir player</string>
+    <string name="barra_faixaAnterior" formatted="false">Faixa anterior</string>
+    <string name="barra_proximaFaixa" formatted="false">Próxima faixa</string>
+    <string name="barra_conta" formatted="false">Conta e aparelho</string>
+    <string name="barra_contaComTecla" formatted="false">Conta e aparelho (5)</string>
+    <string name="barra_simularOffline" formatted="false">Simular queda de rede (o)</string>
+    <string name="barra_idioma" formatted="false">Idioma (8)</string>
+    <string name="barra_trocarIdioma" formatted="false">Trocar idioma</string>
+    <string name="barra_tema" formatted="false">Tema (t ou 4)</string>
+    <string name="barra_trocarTema" formatted="false">Trocar tema</string>
+    <string name="barra_sobre" formatted="false">ondas — sobre</string>
+    <string name="barra_irPorNumero" formatted="false">Ir para a faixa pelo número</string>
+    <string name="barra_numeroPlaceholder" formatted="false">nº ou recorte</string>
+    <string name="acao_tocar" formatted="false">Tocar</string>
+    <string name="acao_pausar" formatted="false">Pausar</string>
+    <string name="acao_curtir" formatted="false">Curtir</string>
+    <string name="acao_descurtir" formatted="false">Descurtir</string>
+    <string name="acao_curtirExigeConta" formatted="false">Curtir — exige entrar na conta</string>
+    <string name="acao_baixar" formatted="false">Baixar para offline</string>
+    <string name="acao_removerDoAparelho" formatted="false">Remover do aparelho</string>
+    <string name="player_titulo" formatted="false">titulo</string>
+    <string name="player_fonte" formatted="false">fonte</string>
+    <string name="player_posicao" formatted="false">Posição da faixa</string>
+    <string name="player_compartilhar" formatted="false">Compartilhar</string>
+    <string name="player_agoraTocando" formatted="false">agora-tocando</string>
+    <string name="gate_titulo" formatted="false">permissão negada</string>
+    <string name="gate_entrar" formatted="false">entrar</string>
+    <string name="gate_entrarEnter" formatted="false">[entrar]</string>
+    <string name="gate_agoraNao" formatted="false">agora não</string>
+    <string name="gate_agoraNaoEsc" formatted="false">[agora não]</string>
+    <string name="visitante_aviso" formatted="false">sessão de visitante — faixas [pro] e downloads exigem login.</string>
+    <string name="playlist_novoNome" formatted="false">novo nome</string>
+    <string name="playlist_apagar" formatted="false">apagar?</string>
+    <string name="playlist_nome" formatted="false">nome da playlist</string>
+    <string name="playlist_nova" formatted="false">[nova playlist…]</string>
+    <string name="playlist_renomear" formatted="false">[renomear]</string>
+    <string name="playlist_apagarBotao" formatted="false">[apagar]</string>
+    <string name="historico_limpar" formatted="false">[limpar histórico]</string>
+    <string name="historico_limparPergunta" formatted="false">limpar o histórico?</string>
+    <string name="playlist_jaAqui__one">%1$s já está aqui</string>
+    <string name="playlist_jaAqui__other">%1$s já estão aqui</string>
+    <string name="playlist_faixas__one">%1$s faixa</string>
+    <string name="playlist_faixas__other">%1$s faixas</string>
+    <string name="playlist_marcadas__one">%1$s marcada</string>
+    <string name="playlist_marcadas__other">%1$s marcadas</string>
+    <string name="playlist_adicionar" formatted="false">[+ playlist]</string>
+    <string name="playlist_remover" formatted="false">[− playlist]</string>
+    <string name="playlist_limpar" formatted="false">[limpar]</string>
+    <string name="acervo_apagar" formatted="false">[apagar do acervo]</string>
+    <string name="acervo_apagarPergunta__one">apagar %1$s faixa do acervo? não tem volta</string>
+    <string name="acervo_apagarPergunta__other">apagar %1$s faixas do acervo? não tem volta</string>
+    <string name="playlist_subir" formatted="false">Subir na playlist</string>
+    <string name="playlist_descer" formatted="false">Descer na playlist</string>
+    <string name="playlist_rodapeSeletor" formatted="false">j/k navegar · enter escolher · esc fechar</string>
+    <string name="busca_placeholder" formatted="false">faixa, artista ou #gênero</string>
+    <string name="busca_aria" formatted="false">Buscar faixa, artista ou gênero</string>
+    <string name="splash_pular" formatted="false">pular abertura</string>
+    <string name="splash_tagline" formatted="false">a grande onda · streaming independente</string>
+    <string name="splash_carregando" formatted="false">subindo a maré · carregando metadados</string>
+    <string name="splash_pronto" formatted="false">pronto ▶</string>
+    <string name="idioma_rodape" formatted="false">j/k navegar · enter trocar · esc fechar</string>
+    <string name="tema_rodape" formatted="false">j/k navegar · enter aplicar · esc fechar · passe o mouse para pré-visualizar</string>
+    <string name="tema_wallCapa" formatted="false">capa-atual</string>
+    <string name="tema_wallImagem" formatted="false">imagem</string>
+    <string name="tema_wallNenhum" formatted="false">nenhum</string>
+    <string name="tema_enviarImagem" formatted="false">[enviar imagem…]</string>
+    <string name="faixa_de">[de %1$s]</string>
+    <string name="faixa_dispensar">dispensar %1$s</string>
+    <string name="upload_enviar" formatted="false">enviar</string>
+    <string name="upload_preparando" formatted="false">preparando…</string>
+    <string name="upload_enviando">enviando %1$s</string>
+    <string name="upload_processando" formatted="false">processando…</string>
+    <string name="upload_pronto" formatted="false">pronto</string>
+    <string name="upload_sessaoExpirou" formatted="false">sua sessão expirou — entre de novo</string>
+    <string name="upload_adicionarArquivo" formatted="false">[+ arquivo]</string>
+    <string name="upload_adicionarLink" formatted="false">[+ link]</string>
+    <string name="upload_baixando" formatted="false">baixando do site…</string>
+    <string name="upload_colarLink" formatted="false">cole o link aqui</string>
+    <string name="upload_adicionar" formatted="false">[adicionar]</string>
+    <string name="upload_cancelar" formatted="false">[cancelar]</string>
+    <string name="upload_semLink" formatted="false">não achei um link de música no que foi copiado</string>
+    <string name="link_youtube" formatted="false">link do YouTube copiado</string>
+    <string name="link_soundcloud" formatted="false">link do SoundCloud copiado</string>
+    <string name="link_midia" formatted="false">link de áudio copiado</string>
+    <string name="link_compartilhado" formatted="false">link recebido</string>
+    <string name="link_adicionar" formatted="false">[adicionar ao acervo]</string>
+    <string name="link_ignorar" formatted="false">[ignorar]</string>
+    <string name="link_naFila" formatted="false">na fila — acompanhe em ~/biblioteca</string>
+    <string name="login_janela" formatted="false">ondas — login</string>
+    <string name="login_assinatura" formatted="false">a grande onda</string>
+    <string name="login_intro">ondas v%1$s — streaming de música independente</string>
+    <string name="login_introLinha2" formatted="false">digite suas credenciais ou continue como visitante.</string>
+    <string name="login_entrarCompleto" formatted="false">entrar — catálogo completo + offline</string>
+    <string name="login_visitante" formatted="false">continuar como visitante — só faixas grátis</string>
+    <string name="login_pedirConta" formatted="false">pedir uma conta — o pedido passa por análise</string>
+    <string name="cadastro_janela" formatted="false">ondas — pedir conta</string>
+    <string name="cadastro_intro" formatted="false">peça uma conta para experimentar o ondas e contar o que achou.</string>
+    <string name="cadastro_introLinha2" formatted="false">o pedido passa por análise, e contas novas ainda não enviam arquivos.</string>
+    <string name="cadastro_nomePlaceholder" formatted="false">como quer ser chamado</string>
+    <string name="cadastro_senhaPlaceholder">%1$s+ caracteres</string>
+    <string name="cadastro_mensagemPlaceholder" formatted="false">opcional — por que quer experimentar?</string>
+    <string name="cadastro_enviar" formatted="false">enviar o pedido</string>
+    <string name="cadastro_voltar" formatted="false">voltar ao login</string>
+    <string name="cadastro_recebido" formatted="false">pedido recebido — sua conta está em análise.</string>
+    <string name="cadastro_recebidoLinha2" formatted="false">não há e-mail de aviso: tente entrar mais tarde, e a tela de login diz se o pedido foi aprovado.</string>
+    <string name="faixa_voltarHome">[%1$s]</string>
+    <string name="login_autenticado">autenticado como %1$s — catálogo completo liberado</string>
+    <string name="share_linkCopiadoSimples" formatted="false">link copiado</string>
+    <string name="faixa_linkInvalido" formatted="false">link de faixa inválido.</string>
+    <string name="faixa_naoEncontrada" formatted="false">faixa não encontrada — o link pode estar velho ou a faixa saiu do ar.</string>
+    <string name="faixa_privadaAviso" formatted="false">faixa privada — ela é do acervo de alguém e só abre com a conta dona.</string>
+    <string name="semRede_playlistNaoCriada" formatted="false">sem rede — a playlist não foi criada</string>
+    <string name="semRede_nomeNaoMudou" formatted="false">sem rede — o nome não mudou</string>
+    <string name="semRede_playlistNaoApagada" formatted="false">sem rede — a playlist não foi apagada</string>
+    <string name="semRede_faixasNaoEntraram" formatted="false">sem rede — as faixas não entraram</string>
+    <string name="semRede_faixasNaoSairam" formatted="false">sem rede — as faixas não saíram</string>
+    <string name="semRede_ordemNaoSalva" formatted="false">sem rede — a ordem não foi salva</string>
+    <string name="semRede_historicoNaoLimpo" formatted="false">sem rede — o histórico não foi limpo</string>
+    <string name="semRede_faixaNaoApagada" formatted="false">sem rede — a faixa não foi apagada</string>
+    <string name="semRede_contaNaoMudou" formatted="false">sem rede — nada mudou na conta</string>
+    <string name="semRede_pedidoNaoEnviado" formatted="false">sem rede — o pedido não foi enviado</string>
+    <string name="tecla_espaco" formatted="false">espaço</string>
+    <string name="erro_semOffline" formatted="false">este navegador não guarda faixas offline</string>
+    <string name="erro_streamIndisponivel" formatted="false">stream indisponível</string>
+    <string name="erro_canvasIndisponivel" formatted="false">canvas 2d indisponível</string>
+    <string name="erro_lerImagem" formatted="false">não foi possível ler a imagem</string>
+    <string name="share_linkCopiado" formatted="false">link copiado — só você abre esta faixa</string>
+    <string name="sobre_versao" formatted="false">versão</string>
+    <string name="sobre_feitoCom" formatted="false">feito com</string>
+    <string name="sobre_notas" formatted="false">[notas da versão]</string>
+    <string name="sobre_bugs" formatted="false">bugs</string>
+    <string name="sobre_reportar" formatted="false">[reportar um bug]</string>
+    <string name="sobre_texto1" formatted="false">ondas é um player de música com estética de terminal — a onda quebra, a lista é a tela, e tudo se faz pelo teclado.</string>
+    <string name="sobre_texto2">um dos side projects de %1$s, feitos para estudar IA.</string>
+    <string name="changelog_atual" formatted="false">[em uso]</string>
+    <string name="toast_semRede" formatted="false">sem rede — o player retoma quando ela voltar</string>
+    <string name="toast_playerDesistiu" formatted="false">não deu para tocar — toque em play para tentar de novo</string>
+    <string name="toast_nadaParaTocar" formatted="false">nada para tocar à frente</string>
+    <string name="toast_retomando" formatted="false">rede de volta — retomando</string>
+    <string name="toast_continuando" formatted="false">continuando de onde parou</string>
+    <string name="toast_naoComecou" formatted="false">o player não começou — toque em play</string>
+    <string name="toast_versaoNova" formatted="false">versão nova — recarregue quando quiser</string>
+    <string name="toast_faixaNaoExiste">faixa %1$s não existe</string>
+    <string name="toast_recorteNaoExiste">recorte \"%1$s\" não existe</string>
+    <string name="toast_recorteAmbiguo">\"%1$s\" casa com %2$s</string>
+    <string name="toast_recorteSoComConta">--%1$s é só com conta</string>
+    <string name="toast_curtirExigeConta" formatted="false">curtir exige entrar na conta</string>
+    <string name="toast_playlistsExigemConta" formatted="false">playlists exigem entrar na conta</string>
+    <string name="toast_faixasParaPlaylist__one">%1$s faixa → %2$s</string>
+    <string name="toast_faixasParaPlaylist__other">%1$s faixas → %2$s</string>
+    <string name="toast_playlistCriadaAbra">playlist criada — abra em --%1$s</string>
+    <string name="toast_playlistCriada">playlist \"%1$s\" criada</string>
+    <string name="toast_faixasTiradas__one" formatted="false">faixa tirada da playlist</string>
+    <string name="toast_faixasTiradas__other" formatted="false">faixas tiradas da playlist</string>
+    <string name="toast_playlistRenomeada">playlist → %1$s</string>
+    <string name="toast_playlistApagada">playlist \"%1$s\" apagada</string>
+    <string name="toast_removidaDoAparelho" formatted="false">removida do aparelho</string>
+    <string name="toast_conecteParaBaixar" formatted="false">conecte-se para baixar</string>
+    <string name="toast_bufferSalvo" formatted="false">buffer: próxima faixa salva</string>
+    <string name="toast_salvaNoAparelho" formatted="false">salva no aparelho</string>
+    <string name="toast_semEspaco">sem espaço no aparelho — limpe downloads em %1$s</string>
+    <string name="toast_falhaDownload" formatted="false">falha no download</string>
+    <string name="toast_tema">tema → %1$s</string>
+    <string name="toast_falhaCatalogo" formatted="false">não foi possível mudar o catálogo</string>
+    <string name="toast_catalogoLigado" formatted="false">catálogo público → ligado</string>
+    <string name="toast_catalogoDesligado" formatted="false">catálogo público → desligado</string>
+    <string name="toast_downloadsApagados">downloads apagados — %1$s liberados</string>
+    <string name="toast_historicoLimpo" formatted="false">histórico limpo</string>
+    <string name="toast_faixasApagadas__one">%1$s faixa apagada do acervo</string>
+    <string name="toast_faixasApagadas__other">%1$s faixas apagadas do acervo</string>
+    <string name="toast_redeConectada" formatted="false">rede conectada</string>
+    <string name="toast_redeDesconectada" formatted="false">rede desconectada</string>
+    <string name="toast_streamIndisponivel" formatted="false">stream indisponível — pulando faixa</string>
+    <string name="toast_nenhumaPlaylistAinda">nenhuma playlist ainda — use [%1$s] para criar a primeira</string>
+    <string name="toast_sessaoExpirada" formatted="false">sessão expirada — entre de novo</string>
+    <string name="toast_nomeSalvo" formatted="false">nome salvo</string>
+    <string name="toast_senhaTrocada" formatted="false">senha trocada</string>
+    <string name="toast_falhaLerImagem" formatted="false">não foi possível ler a imagem</string>
+    <string name="erro_acervo_nao_configurado" formatted="false">acervo não configurado</string>
+    <string name="erro_arquivo_ausente_no_bucket" formatted="false">o arquivo não chegou ao bucket — refaça o envio</string>
+    <string name="erro_arquivo_grande_demais">arquivo grande demais: o limite é %1$s</string>
+    <string name="erro_arquivo_vazio" formatted="false">o arquivo chegou vazio</string>
+    <string name="erro_banco_indisponivel" formatted="false">banco indisponível</string>
+    <string name="erro_cadastro_fechado" formatted="false">cadastro fechado</string>
+    <string name="erro_cadastro_negado" formatted="false">o pedido de conta foi negado</string>
+    <string name="erro_conta_em_analise" formatted="false">sua conta ainda está em análise — tente de novo mais tarde</string>
+    <string name="erro_conta_nao_encontrada" formatted="false">conta não encontrada</string>
+    <string name="erro_credenciais_invalidas" formatted="false">credenciais inválidas</string>
+    <string name="erro_destinatarios_demais" formatted="false">destinatários demais num pedido</string>
+    <string name="erro_destino_indisponivel" formatted="false">destino não disponível</string>
+    <string name="erro_destino_repetido" formatted="false">o mesmo destino em `com` e `sem`</string>
+    <string name="erro_email_em_uso" formatted="false">e-mail já cadastrado</string>
+    <string name="erro_email_invalido" formatted="false">e-mail inválido</string>
+    <string name="erro_envio_nao_permitido" formatted="false">o envio de arquivos ainda não está liberado para esta conta</string>
+    <string name="erro_faixa_nao_encontrada" formatted="false">faixa não encontrada</string>
+    <string name="erro_faixa_sem_arquivo" formatted="false">faixa sem este arquivo</string>
+    <string name="erro_falha_apagar_conta" formatted="false">não foi possível apagar a conta</string>
+    <string name="erro_falha_buscar_faixa" formatted="false">erro ao buscar a faixa</string>
+    <string name="erro_falha_compartilhar" formatted="false">não foi possível compartilhar</string>
+    <string name="erro_falha_confirmar_envio" formatted="false">não foi possível confirmar o envio</string>
+    <string name="erro_falha_consultar" formatted="false">erro ao consultar</string>
+    <string name="erro_falha_criar_conta" formatted="false">não foi possível criar a conta</string>
+    <string name="erro_falha_enfileirar" formatted="false">não foi possível enfileirar</string>
+    <string name="erro_falha_entrar" formatted="false">não foi possível entrar</string>
+    <string name="erro_falha_ler_acervo" formatted="false">não foi possível ler o acervo</string>
+    <string name="erro_falha_ler_contas" formatted="false">não foi possível ler as contas</string>
+    <string name="erro_falha_ler_curtidas" formatted="false">não foi possível ler as curtidas</string>
+    <string name="erro_falha_ler_historico" formatted="false">não foi possível ler o histórico</string>
+    <string name="erro_falha_ler_marcador" formatted="false">não foi possível ler o marcador</string>
+    <string name="erro_falha_ler_playlists" formatted="false">não foi possível ler as playlists</string>
+    <string name="erro_falha_liberar_arquivo" formatted="false">erro ao liberar o arquivo</string>
+    <string name="erro_falha_preparar_envio" formatted="false">não foi possível preparar o envio</string>
+    <string name="erro_falha_remover" formatted="false">não foi possível remover</string>
+    <string name="erro_falha_resolver_destino" formatted="false">não foi possível resolver o destino</string>
+    <string name="erro_falha_salvar_conta" formatted="false">não foi possível salvar a conta</string>
+    <string name="erro_falha_salvar_curtidas" formatted="false">não foi possível salvar as curtidas</string>
+    <string name="erro_falha_salvar_historico" formatted="false">não foi possível salvar o histórico</string>
+    <string name="erro_falha_salvar_marcador" formatted="false">não foi possível salvar o marcador</string>
+    <string name="erro_falha_salvar_playlist" formatted="false">não foi possível salvar a playlist</string>
+    <string name="erro_falha_salvar_preferencia" formatted="false">não foi possível salvar a preferência</string>
+    <string name="erro_id_repetido" formatted="false">o mesmo id em `add` e `remove`</string>
+    <string name="erro_ingestao_nao_encontrada" formatted="false">ingestão não encontrada</string>
+    <string name="erro_ingest_demorou" formatted="false">a origem demorou demais</string>
+    <string name="erro_ingest_destino_vetado" formatted="false">endereço de destino não é público — só URLs da internet</string>
+    <string name="erro_ingest_falhou" formatted="false">não foi possível ingerir esta mídia</string>
+    <string name="erro_ingest_objeto_ausente" formatted="false">o arquivo enviado não está mais no bucket — refaça o envio</string>
+    <string name="erro_ingest_sem_audio" formatted="false">o arquivo não tem faixa de áudio</string>
+    <string name="erro_ingest_url_invalida" formatted="false">url inválida</string>
+    <string name="erro_ingest_grande_demais" formatted="false">o arquivo deste link é grande demais</string>
+    <string name="erro_ingest_formato" formatted="false">formato de áudio que o navegador não toca</string>
+    <string name="erro_cota_excedida" formatted="false">sem espaço no acervo: a conta chegou ao limite do plano</string>
+    <string name="erro_link_nao_suportado" formatted="false">este link não é de uma faixa — playlist, canal e perfil ficam de fora</string>
+    <string name="erro_muitos_pedidos" formatted="false">muitos pedidos em andamento — espere um terminar</string>
+    <string name="erro_pagina_indisponivel" formatted="false">o link não está disponível</string>
+    <string name="erro_pagina_longa_demais" formatted="false">a faixa deste link é longa demais</string>
+    <string name="erro_pagina_falhou" formatted="false">não foi possível baixar este link</string>
+    <string name="erro_faixa_repetida" formatted="false">esta faixa já está no seu acervo</string>
+    <string name="erro_acompanhamento_demorou" formatted="false">ainda processando — a faixa deve aparecer sozinha na biblioteca</string>
+    <string name="erro_muitas_tentativas" formatted="false">muitas tentativas — espere alguns minutos</string>
+    <string name="erro_nome_invalido" formatted="false">nome inválido</string>
+    <string name="erro_playlist_limite_contas">limite de %1$s playlists por conta</string>
+    <string name="erro_playlist_limite_faixas">limite de %1$s faixas por playlist</string>
+    <string name="erro_playlist_nao_encontrada" formatted="false">playlist não encontrada</string>
+    <string name="erro_playlist_nome_em_uso" formatted="false">já existe uma playlist com esse nome</string>
+    <string name="erro_requisicao_invalida" formatted="false">requisição inválida</string>
+    <string name="erro_senha_atual_incorreta" formatted="false">senha atual incorreta</string>
+    <string name="erro_resposta_inesperada" formatted="false">resposta inesperada do servidor</string>
+    <string name="erro_senha_curta">senha precisa de %1$s+ caracteres</string>
+    <string name="erro_servidor_indisponivel" formatted="false">servidor indisponível — tente de novo</string>
+    <string name="erro_sessao_expirada" formatted="false">sessão expirada</string>
+    <string name="erro_tamanho_ausente" formatted="false">informe o tamanho do arquivo</string>
+    <string name="erro_token_invalido" formatted="false">token inválido</string>
+    <string name="erro_url_ausente" formatted="false">informe a url da mídia</string>
+    <string name="erro_url_esquema_invalido" formatted="false">a url precisa ser http(s)</string>
+    <string name="erro_url_longa_demais" formatted="false">url longa demais</string>
+    <string name="erro_visibilidade_invalida" formatted="false">visibilidade inválida</string>
+</resources>

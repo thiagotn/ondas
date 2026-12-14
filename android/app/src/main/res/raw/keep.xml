@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os textos de erro são achados pelo código que a API devolve (getIdentifier): o shrinker não os vê em uso. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/erro_*" />

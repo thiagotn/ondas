@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A marca de design_handoff_ondas_brand_onda/assets/icon-maskable.svg, sem o fundo, na escala 108/512.
+     Mesmos traços e as cores fixas do ícone (Catppuccin Mocha); o ícone não segue o tema. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.096875"
+        android:scaleY="1.096875"
+        android:translateX="27.6328"
+        android:translateY="28.6875">
+        <group>
+            <clip-path android:pathData="M0,0h48v44h-48z" />
+            <path android:fillColor="#f38ba8" android:pathData="M12.5,20a17,17 0,1 0,34 0a17,17 0,1 0,-34 0" />
+        </group>
+        <group android:scaleX="0.8" android:scaleY="0.8" android:translateY="8.8">
+            <path android:fillColor="#cba6f7" android:pathData="M0 44 C4 30 10 8 28 6 C36.5 5 43.5 9.5 45.6 17.6 C41.5 13.6 36.5 12.6 32.5 14.6 C27.5 17.4 25.6 24 27 30 C29 37.5 37 42.5 48 44 Z" />
+            <path android:strokeColor="#1e1e2e" android:strokeWidth="1.5" android:strokeLineCap="round" android:pathData="M8.5 44 C11.5 32 16.5 19.5 27.5 14.6" />
+            <path android:strokeColor="#1e1e2e" android:strokeWidth="1.5" android:strokeLineCap="round" android:pathData="M16 44 C17 35 19 27.5 23.6 21.6" />
+            <path android:fillColor="#f3ecfe" android:pathData="M18.5 10.4 C24 7 30 5.4 35.2 6.3 C40.5 7.3 44.3 11.2 45.6 17.6 C42.6 14 39.4 12.3 35.4 11.6 C29.8 10.7 24.5 12 18.5 10.4 Z" />
+            <path android:fillColor="#f3ecfe" android:pathData="M22.6,11.5a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0M27.6,11.4a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0M32.4,12.1a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0M37,13.6a1.7,1.7 0,1 0,3.4 0a1.7,1.7 0,1 0,-3.4 0M40.7,16a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0M44.5,21.2a1.4,1.4 0,1 0,2.8 0a1.4,1.4 0,1 0,-2.8 0M42.2,23.8a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0M45.7,25.6a1,1 0,1 0,2 0a1,1 0,1 0,-2 0" />
+        </group>
+        <path android:fillColor="#cba6f7" android:pathData="M0,42.6h48v3.4h-48z" />
+    </group>
+</vector>

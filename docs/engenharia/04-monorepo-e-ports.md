@@ -61,6 +61,10 @@ esse caso não compila sem tratamento.
 
 Elas estão em `packages/core/src/ports/`, somam cerca de 90 linhas e são só interface:
 
+A coluna "na fase 2" é a hipótese Expo, de quando este texto foi escrito. O app Android acabou em
+Kotlin ([doc 18](18-app-android.md)): as portas não são implementadas lá, mas a divisão que elas
+desenham (player, offline, chave-valor, conectividade, sessão) é a mesma do app.
+
 | Porta | Assinatura essencial | Na web | Na fase 2 |
 |---|---|---|---|
 | `PlayerEngine` | `load`, `play`, `pause`, `seek`, `currentTime`, `duration`, `on`, `destroy` | `HTMLAudioElement` + Media Session | `react-native-track-player` |
