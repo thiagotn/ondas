@@ -1,6 +1,10 @@
 package com.thiagotn.ondas.ui.telas
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -15,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -24,7 +29,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.input.ImeAction
 import com.thiagotn.ondas.R
 import com.thiagotn.ondas.app.EstadoDoCatalogo
+import com.thiagotn.ondas.dados.ErroDaApi
+import com.thiagotn.ondas.dados.FaseDoEnvio
+import com.thiagotn.ondas.dados.ItemDeEnvio
 import com.thiagotn.ondas.dominio.Faixa
+import com.thiagotn.ondas.dominio.LinkAchado
+import com.thiagotn.ondas.dominio.rotuloDoLink
 import com.thiagotn.ondas.dominio.ItemDoHistorico
 import com.thiagotn.ondas.dominio.Marcas
 import com.thiagotn.ondas.dominio.Playlist
@@ -38,7 +48,13 @@ import com.thiagotn.ondas.dominio.recortesVisiveis
 import com.thiagotn.ondas.ui.componentes.BottomSheet
 import com.thiagotn.ondas.ui.componentes.Button
 import com.thiagotn.ondas.ui.componentes.EmptyLine
+import com.thiagotn.ondas.ui.componentes.EstadoDoEnvio
 import com.thiagotn.ondas.ui.componentes.Link
+import com.thiagotn.ondas.ui.componentes.LinkNotice
+import com.thiagotn.ondas.ui.componentes.Panel
+import com.thiagotn.ondas.ui.componentes.UploadPanel
+import com.thiagotn.ondas.ui.componentes.UploadRow
+import com.thiagotn.ondas.ui.componentes.linha
 import com.thiagotn.ondas.ui.componentes.PlaylistIndexAction
 import com.thiagotn.ondas.ui.componentes.PlaylistIndexItem
 import com.thiagotn.ondas.ui.componentes.Segments
@@ -56,6 +72,10 @@ data class EstadoDaBiblioteca(
     val playlists: List<Playlist> = emptyList(),
     val abertaId: String? = null,
     val historico: List<ItemDoHistorico> = emptyList(),
+    /** A fila de envio para o acervo. */
+    val envios: List<ItemDeEnvio> = emptyList(),
+    /** Um link de música que chegou pelo "Compartilhar" e espera a decisão. */
+    val link: LinkAchado? = null,
 ) {
     val aberta: Playlist? get() = if (recorte == Recorte.Playlists) playlists.firstOrNull { it.id == abertaId } else null
 
@@ -70,6 +90,11 @@ class AcoesDaBiblioteca(
     val renomear: () -> Unit = {},
     val apagar: () -> Unit = {},
     val limparHistorico: () -> Unit = {},
+    val escolherArquivos: () -> Unit = {},
+    val colarLink: () -> Unit = {},
+    val limparEnvios: () -> Unit = {},
+    val aceitarLink: () -> Unit = {},
+    val ignorarLink: () -> Unit = {},
 )
 
 private fun marcasDe(b: EstadoDaBiblioteca, curtidas: Set<String>, baixadas: Set<String>) = Marcas(curtidas, baixadas, b.aberta?.itens, b.historico)
@@ -104,7 +129,7 @@ private fun vazioDaBiblioteca(recorte: Recorte, usuario: Usuario?, publicoDeslig
         Recorte.Liked -> stringResource(if (logado) R.string.vazio_curtidas else R.string.vazio_curtidasSemConta)
         Recorte.Acervo -> when {
             !logado -> stringResource(R.string.vazio_acervoSemConta)
-            podeEnviar(usuario) -> stringResource(R.string.vazio_acervo, "+ arquivo")
+            podeEnviar(usuario) -> stringResource(R.string.vazio_acervo, stringResource(R.string.upload_adicionarArquivo).trim('[', ']'))
             else -> stringResource(R.string.vazio_acervoSemEnvio)
         }
         Recorte.Playlists -> when {
@@ -173,6 +198,8 @@ fun AbaBiblioteca(estado: EstadoDoCatalogo, lista: Lista, bib: EstadoDaBibliotec
                 if (bib.playlists.isEmpty()) EmptyLine(vazio)
             }
             else -> {
+                // Enviar é trabalho de acervo, e só de quem pode: os outros nem veem o painel.
+                if (bib.recorte == Recorte.Acervo && podeEnviar(usuario)) PainelDeEnvio(bib, acoes)
                 if (aberta != null) {
                     AcaoComPergunta(stringResource(R.string.playlist_apagarBotao), stringResource(R.string.playlist_apagar), acoes.apagar) {
                         Link(stringResource(R.string.playlist_renomear), acoes.renomear, Modifier.padding(end = Espaco.e10))
@@ -191,9 +218,46 @@ fun AbaBiblioteca(estado: EstadoDoCatalogo, lista: Lista, bib: EstadoDaBibliotec
     }
 }
 
+@Composable
+private fun estadoDaLinha(item: ItemDeEnvio): EstadoDoEnvio = when (item.fase) {
+    FaseDoEnvio.Preparando -> EstadoDoEnvio.Processando(stringResource(R.string.upload_preparando))
+    FaseDoEnvio.Enviando -> EstadoDoEnvio.Enviando((item.fracao * 100).toInt())
+    FaseDoEnvio.Baixando -> EstadoDoEnvio.Processando(stringResource(R.string.upload_baixando))
+    FaseDoEnvio.Processando -> EstadoDoEnvio.Processando(stringResource(R.string.upload_processando))
+    FaseDoEnvio.Pronto -> EstadoDoEnvio.Pronto(stringResource(R.string.upload_pronto))
+    FaseDoEnvio.Erro -> EstadoDoEnvio.Erro(
+        if ((item.erro as? ErroDaApi)?.status == 401) stringResource(R.string.upload_sessaoExpirou)
+        else LocalContext.current.textoDoErro(item.erro ?: IllegalStateException()),
+    )
+}
+
+/** O envio para o acervo: o link que chegou de outro app, as duas entradas e a fila. */
+@Composable
+private fun PainelDeEnvio(bib: EstadoDaBiblioteca, acoes: AcoesDaBiblioteca) {
+    bib.link?.let {
+        LinkNotice(
+            stringResource(R.string.link_compartilhado), rotuloDoLink(it),
+            stringResource(R.string.link_adicionar), stringResource(R.string.link_ignorar), acoes.aceitarLink, acoes.ignorarLink,
+        )
+    }
+    UploadPanel {
+        Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e10)) {
+            Link(stringResource(R.string.upload_adicionarArquivo), acoes.escolherArquivos)
+            Link(stringResource(R.string.upload_adicionarLink), acoes.colarLink)
+            if (bib.envios.any { !it.emAndamento }) Link(stringResource(R.string.playlist_limpar), acoes.limparEnvios, tom = TomDoLink.Quieto)
+        }
+        if (bib.envios.isNotEmpty()) {
+            Panel { bib.envios.forEachIndexed { i, item -> UploadRow(item.nome, estadoDaLinha(item), ultima = i == bib.envios.lastIndex) } }
+        }
+    }
+}
+
 /** A folha que pede um nome: playlist nova, ou o nome novo de uma que existe. */
 @Composable
-fun FolhaDoNome(rotulo: String, nomeAcessivel: String, inicial: String, dica: String, acao: String, aoConfirmar: (String) -> Unit, aoFechar: () -> Unit) {
+fun FolhaDoNome(
+    rotulo: String, nomeAcessivel: String, inicial: String, dica: String, acao: String,
+    aoConfirmar: (String) -> Unit, aoFechar: () -> Unit, campo: String = "name:",
+) {
     var nome by remember { mutableStateOf(inicial) }
     val confirmar = { if (nome.isNotBlank()) aoConfirmar(nome.trim()) }
     // A folha só existe para digitar: o campo já nasce com o foco e o teclado aberto.
@@ -201,7 +265,7 @@ fun FolhaDoNome(rotulo: String, nomeAcessivel: String, inicial: String, dica: St
     LaunchedEffect(Unit) { foco.requestFocus() }
     // O teclado não pode cobrir o campo: a folha sobe com ele.
     BottomSheet(rotulo, nomeAcessivel, aoFechar, Modifier.imePadding()) {
-        TextField("name:", nome, { nome = it }, Modifier.focusRequester(foco), dica = dica, acaoDoTeclado = ImeAction.Done, aoConfirmar = confirmar)
+        TextField(campo, nome, { nome = it }, Modifier.focusRequester(foco), dica = dica, acaoDoTeclado = ImeAction.Done, aoConfirmar = confirmar)
         Spacer(Modifier.height(Espaco.e14))
         Button(acao, confirmar, habilitado = nome.isNotBlank(), bloco = true)
     }
@@ -212,7 +276,17 @@ fun FolhaDoNome(rotulo: String, nomeAcessivel: String, inicial: String, dica: St
  * dela e, com uma só marcada, sobe e desce a faixa na ordem.
  */
 @Composable
-fun BarraDeSelecao(n: Int, naPlaylist: Boolean, aoMover: (Int) -> Unit, aoAdicionar: () -> Unit, aoTirar: () -> Unit, aoLimpar: () -> Unit) {
+fun BarraDeSelecao(
+    n: Int, naPlaylist: Boolean, aoMover: (Int) -> Unit, aoAdicionar: () -> Unit, aoTirar: () -> Unit, aoLimpar: () -> Unit,
+    /** Presente quando todas as marcadas são faixas que a própria conta enviou. */
+    aoApagar: (() -> Unit)? = null,
+) {
+    // Apagar do acervo não tem volta: fica numa linha só sua, longe do toque distraído.
+    if (aoApagar != null) {
+        Row(Modifier.fillMaxWidth().background(Ondas.cores.surface).linha(Ondas.cores.neutro800, emCima = true).padding(horizontal = Espaco.e16)) {
+            Link(stringResource(R.string.acervo_apagar), aoApagar, tom = TomDoLink.Perigo)
+        }
+    }
     SelectionBar(plural(R.string.playlist_marcadas__one, R.string.playlist_marcadas__other, n)) {
         if (naPlaylist) {
             if (n == 1) {

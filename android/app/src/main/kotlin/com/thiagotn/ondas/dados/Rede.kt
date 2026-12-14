@@ -46,6 +46,23 @@ data class PedidoDeLogin(val email: String, val password: String)
 data class PedidoDeCadastro(val name: String, val email: String, val password: String, val mensagem: String? = null)
 
 @Serializable
+data class PedidoDeVaga(val bytes: Long)
+
+@Serializable
+data class Vaga(val id: String? = null, val url: String? = null)
+
+// Sem valores padrão: campo com padrão não é escrito, e os três vão sempre no corpo.
+@Serializable
+data class Finalizacao(val title: String, val artist: String, val nome: String)
+
+@Serializable
+data class PedidoDeLink(val url: String)
+
+/** Um trabalho de ingestão: `status` é `ready`, `error` ou ainda em andamento; `tipo` `pagina` = baixando do site. */
+@Serializable
+data class Ingestao(val id: String? = null, val status: String? = null, val error: String? = null, val code: String? = null, val trackId: String? = null, val tipo: String? = null)
+
+@Serializable
 data class RespostaDeCurtidas(val ids: List<String>? = null)
 
 @Serializable
@@ -103,6 +120,24 @@ interface OndasApi {
 
     @DELETE("api/history")
     suspend fun limparHistorico(): Response<ResponseBody>
+
+    // ── acervo: envio, ingestão por link e remoção ──
+
+    /** Pede onde pôr o arquivo: a API devolve um endereço do armazenamento, com prazo. */
+    @POST("api/acervo/upload")
+    suspend fun pedirVaga(@Body pedido: PedidoDeVaga): Response<Vaga>
+
+    @POST("api/acervo/upload/{id}/finalizar")
+    suspend fun finalizarEnvio(@Path("id") id: String, @Body pedido: Finalizacao): Response<Ingestao>
+
+    @POST("api/acervo/ingest")
+    suspend fun ingerir(@Body pedido: PedidoDeLink): Response<Ingestao>
+
+    @GET("api/acervo/ingest/{id}")
+    suspend fun statusDaIngestao(@Path("id") id: String): Response<Ingestao>
+
+    @DELETE("api/acervo/{id}")
+    suspend fun removerDoAcervo(@Path("id") id: String): Response<ResponseBody>
 
     @GET("api/likes")
     suspend fun curtidas(): Response<RespostaDeCurtidas>

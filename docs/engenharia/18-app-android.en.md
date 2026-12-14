@@ -212,6 +212,29 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
 - **The status line only shows with no network**, which is when it matters to know what still plays.
 - **Signing out does not delete downloads**, as in the PWA: they belong to the device.
 
+## The archive and upload
+
+- **Uploading a file** (`dados/Envios.kt`, a port of `acervo/upload.ts` and `app/uploads.ts`): in
+  `--archive`, `[+ file]` opens the system document picker (`audio/*`, several at once). Each file
+  asks the API for a slot, sends its bytes straight to storage (through an HTTP client derived from
+  the app's; the cookie jar only answers for the API host, so the session does not travel),
+  finalises, and is polled every 2 s until the track exists. Files go up one at a time; the polling
+  deadline is the core's. An `envio_nao_permitido` refusal stops the queue and re-reads the session.
+- **Track by link**: `[+ link]` opens a sheet to paste into; and the app shows up in Android's
+  "Share" for `text/plain`. The received text goes through `acharLink` (a port of `link.ts`, with
+  the core's vectors): if it holds a track link, the person is taken to `--archive` and a notice
+  asks for confirmation before `POST /api/acervo/ingest`; if not, a message says so. Visitors and
+  accounts without upload get the reason instead of the notice.
+- **Deleting from the archive**: when every marked track was uploaded by the account itself, the
+  selection bar gains `[delete from archive]`, with a question first. The deleted track stops
+  playing, loses its offline copy, and the library is re-read.
+- **Sharing a track**: the full player gained like, download and share. Share opens the system
+  sheet with the PWA's `/t/…` address (`caminhoDaFaixa`, a port of `share.ts`).
+- **The panel only exists for those who can upload.** Everyone else sees the usual text.
+- **None of this was exercised against real storage.** The local API has no R2: the whole path is
+  covered by tests with a fake server (`EnviosTest`), and on the emulator only the "archive not
+  configured" refusal was seen reaching the queue row.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling
@@ -228,11 +251,15 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   navigation library comes in if the player and track links call for a back stack.
 - **The player does not yet fetch a public track that left trending.** If the marker points to an
   Audius track no longer in the list, the PWA fetches it by id; the app, for now, starts with no resume.
-- **Like, download and share are not in the player or the notification yet.** Liking and
-  downloading already exist on list rows; share arrives with upload. Shuffle and repeat, which are keys in the PWA, became buttons in the
+- **Like, download and share are not in the notification.** They are on list rows and in the full
+  player. Shuffle and repeat, which are keys in the PWA, became buttons in the
   full player.
-- **An empty `--archive` mentions an upload button that is not there yet.** The text comes from the
-  core; upload arrives in phase 6.
+- **No App Links for `/t/…`.** Opening an ondas link straight in the app requires publishing
+  `/.well-known/assetlinks.json` in production with the signing key's fingerprint, which only exists
+  in phase 8; it is a change to `packages/web` and nginx, which the suite does not cover.
+- **No per-track sharing setting** (`PATCH /api/acervo/{id}/compartilhamento`): still PWA-only.
+- **Upload does not survive the process ending.** It runs in an app coroutine, with no WorkManager
+  and no progress notification: closing the app midway interrupts the file being sent.
 - **Inside a playlist, the marked-tracks bar does not offer `[+ playlist]`.** With the move arrows it
   does not fit a phone's width; to copy tracks from one playlist to another, mark them outside it.
 - **Downloads do not use WorkManager, the index is not in Room and there is no progress

@@ -6,6 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Row
+import com.thiagotn.ondas.ui.componentes.IconButton
+import com.thiagotn.ondas.ui.componentes.EstadoDoIcone
 import com.thiagotn.ondas.R
 import com.thiagotn.ondas.dominio.Faixa
 import com.thiagotn.ondas.dominio.Origem
@@ -32,6 +35,9 @@ class AcoesDoPlayer(
     val buscar: (Float) -> Unit,
     val alternarAleatorio: () -> Unit,
     val alternarRepetir: () -> Unit,
+    val curtir: (Faixa) -> Unit = {},
+    val baixar: (Faixa) -> Unit = {},
+    val compartilhar: (Faixa) -> Unit = {},
 )
 
 /** Os picos da faixa (acervo) ou `null`: sem eles a onda sai lisa, como nas faixas do Audius. */
@@ -77,7 +83,7 @@ fun BarraDoPlayer(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, aoAbrir: () -> U
 
 /** O player em tela cheia: capa, onda com arrasto, controles e o painel do buffer. */
 @Composable
-fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOffline = EstadoOffline(), aoFechar: () -> Unit) {
+fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOffline = EstadoOffline(), curtida: Boolean = false, aoFechar: () -> Unit) {
     val faixa = estado.faixa ?: return
     val baixada = faixa.id in offline.baixadas
     val baixando = offline.baixando[faixa.id]
@@ -108,6 +114,7 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOff
             ControlButton(Icones.Repeat, stringResource(R.string.atalho_repetir), acoes.alternarRepetir, ligado = estado.repetir)
         },
         buffer = {
+            Column(verticalArrangement = Arrangement.spacedBy(Espaco.e8)) {
             BufferPanel(
                 stringResource(R.string.conta_buffer), stringResource(R.string.player_fonte),
                 estado.fracao, (estado.buf.toFloat() - estado.fracao).coerceAtLeast(0f),
@@ -118,6 +125,20 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOff
                 },
                 local = baixada,
             )
+            // O que se faz com a faixa que toca, sem voltar à lista.
+            Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e8)) {
+                IconButton(
+                    if (curtida) Icones.HeartFill else Icones.Heart, stringResource(if (curtida) R.string.acao_descurtir else R.string.acao_curtir),
+                    { acoes.curtir(faixa) }, estado = if (curtida) EstadoDoIcone.Curtida else EstadoDoIcone.Repouso,
+                )
+                when {
+                    baixada -> IconButton(Icones.CheckCircleFill, stringResource(R.string.acao_removerDoAparelho), { acoes.baixar(faixa) }, estado = EstadoDoIcone.Baixada)
+                    baixando != null -> IconButton(Icones.CircleNotch, stringResource(R.string.acao_baixar), { }, estado = EstadoDoIcone.Baixando)
+                    else -> IconButton(Icones.DownloadSimple, stringResource(R.string.acao_baixar), { acoes.baixar(faixa) })
+                }
+                IconButton(Icones.ShareNetwork, stringResource(R.string.atalho_compartilhar), { acoes.compartilhar(faixa) })
+            }
+            }
         },
     )
 }

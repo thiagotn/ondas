@@ -1,6 +1,7 @@
 package com.thiagotn.ondas.ui.telas
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,7 +29,11 @@ import com.thiagotn.ondas.app.AppViewModel
 import com.thiagotn.ondas.app.CadastroViewModel
 import com.thiagotn.ondas.app.LoginViewModel
 import com.thiagotn.ondas.app.Recado
+import com.thiagotn.ondas.dados.ArquivoDoAparelho
 import com.thiagotn.ondas.dominio.Faixa
+import com.thiagotn.ondas.dominio.Origem
+import com.thiagotn.ondas.dominio.enderecoDaFaixa
+import com.thiagotn.ondas.dominio.podeEnviar
 import com.thiagotn.ondas.dominio.GENERO_TODOS
 import com.thiagotn.ondas.dominio.Recorte
 import com.thiagotn.ondas.dominio.recortePadrao
@@ -58,7 +64,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
 
-private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear }
+private enum class Folha { Temas, Conta, Escolher, Nomear, Renomear, Colar, Apagar }
 
 /**
  * O app inteiro abaixo do tema: abertura enquanto a sessão não é conhecida, a porta (login ou
@@ -117,7 +123,24 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
     var abertaId by rememberSaveable { mutableStateOf<String?>(null) }
     // As faixas marcadas (segurar uma linha): atravessam as abas, para marcar em ~/em-alta e guardar em --playlists.
     var marcadas by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val bib = EstadoDaBiblioteca(recorte, biblioteca.playlists, abertaId, ouvidas)
+    val itensDeEnvio by app.itensDeEnvio.collectAsStateWithLifecycle()
+    val linkRecebido by app.linkRecebido.collectAsStateWithLifecycle()
+    val bib = EstadoDaBiblioteca(recorte, biblioteca.playlists, abertaId, ouvidas, itensDeEnvio, linkRecebido)
+    val contexto = LocalContext.current
+    val escolherArquivos = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { escolhidos ->
+        if (escolhidos.isNotEmpty()) app.enviar(escolhidos.map { ArquivoDoAparelho(contexto.applicationContext, it) })
+    }
+    // Um link chegou de outro app: quem pode enviar é levado ao acervo, onde ele espera; quem não pode, ouve por quê.
+    LaunchedEffect(linkRecebido, usuario) {
+        if (linkRecebido == null) return@LaunchedEffect
+        if (podeEnviar(usuario)) {
+            aba = 2
+            recorte = Recorte.Acervo
+            abertaId = null
+        } else {
+            app.ignorarLink(Recado.Frase(if (usuario == null) R.string.vazio_acervoSemConta else R.string.erro_envio_nao_permitido))
+        }
+    }
     val aberta = if (aba == 2) bib.aberta else null
     val player = app.player
     val tocando by player.estado.collectAsStateWithLifecycle()
@@ -132,11 +155,19 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
         }
         player.tocar(faixa)
     }
-    val acoes = remember(player) {
+    val acoes = remember(player, contexto) {
         AcoesDoPlayer(
             alternar = player::alternar, proxima = { player.passo(1) }, anterior = { player.passo(-1) },
             buscar = { player.buscarFracao(it.toDouble()) },
             alternarAleatorio = player::alternarAleatorio, alternarRepetir = player::alternarRepetir,
+            curtir = { app.curtir(it.id) },
+            baixar = { if (podeBaixar(app.sessao.value.usuario)) app.baixar(it) else semDownload = it },
+            compartilhar = { faixa ->
+                val envio = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, enderecoDaFaixa(faixa, BuildConfig.API_BASE))
+                    .putExtra(Intent.EXTRA_SUBJECT, "${faixa.titulo} — ${faixa.artista}")
+                contexto.startActivity(Intent.createChooser(envio, null))
+            },
         )
     }
 
@@ -164,6 +195,11 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
         renomear = { folha = Folha.Renomear },
         apagar = { aberta?.let(app::apagarPlaylist); abertaId = null; marcadas = emptyList() },
         limparHistorico = app::limparHistorico,
+        escolherArquivos = { escolherArquivos.launch(arrayOf("audio/*")) },
+        colarLink = { folha = Folha.Colar },
+        limparEnvios = app::limparEnvios,
+        aceitarLink = app::aceitarLink,
+        ignorarLink = { app.ignorarLink() },
     )
     // Quem sai da conta com um recorte que é só dela volta para um que existe.
     LaunchedEffect(usuario == null) { if (recorte !in recortesVisiveis(usuario)) recorte = recortePadrao(usuario) }
@@ -206,6 +242,8 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                     else -> AbaBiblioteca(catalogo, lista, bib, acoesDaBiblioteca)
                 }
             }
+            // Só o que a própria conta enviou pode ser apagado do acervo.
+            val saoMinhas = marcadas.isNotEmpty() && marcadas.all { id -> catalogo.catalogo?.faixas?.firstOrNull { it.id == id }?.let { it.origem == Origem.Acervo && it.dono == null } == true }
             if (marcadas.isNotEmpty()) {
                 BarraDeSelecao(
                     marcadas.size, naPlaylist = aberta != null,
@@ -213,6 +251,7 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                     aoAdicionar = { folha = Folha.Escolher },
                     aoTirar = { aberta?.let { app.tirarDaPlaylist(it, marcadas) }; marcadas = emptyList() },
                     aoLimpar = { marcadas = emptyList() },
+                    aoApagar = if (saoMinhas) ({ folha = Folha.Apagar }) else null,
                 )
             }
             when (val r = recado) {
@@ -245,7 +284,7 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
         }
         if (cheio) {
             BackHandler { cheio = false }
-            PlayerCheio(tocando, acoes, offline) { cheio = false }
+            PlayerCheio(tocando, acoes, offline, curtida = tocando.curId in biblioteca.curtidas) { cheio = false }
         }
         when (folha) {
             Folha.Temas -> ThemePicker("ondas +list-themes", stringResource(R.string.atalho_temas), TEMAS, temaId, app::mudarTema, { folha = null })
@@ -274,6 +313,16 @@ private fun Abas(temaId: String, app: AppViewModel, aoAbrirVitrine: () -> Unit) 
                 stringResource(R.string.playlist_renomear),
                 aoConfirmar = { nome -> aberta?.let { app.renomearPlaylist(it, nome) }; folha = null },
                 aoFechar = { folha = null },
+            )
+            Folha.Colar -> FolhaDoNome(
+                "ondas add --link", stringResource(R.string.upload_adicionarLink), "", stringResource(R.string.upload_colarLink), stringResource(R.string.upload_adicionar),
+                aoConfirmar = { texto -> if (app.adicionarLinkColado(texto)) folha = null },
+                aoFechar = { folha = null }, campo = "link:",
+            )
+            Folha.Apagar -> Gate(
+                "ondas rm", plural(R.string.acervo_apagarPergunta__one, R.string.acervo_apagarPergunta__other, marcadas.size), "",
+                stringResource(R.string.ui_sim), stringResource(R.string.ui_nao),
+                aoEntrar = { app.apagarDoAcervo(marcadas); marcadas = emptyList(); folha = null }, aoFechar = { folha = null },
             )
             null -> Unit
         }
