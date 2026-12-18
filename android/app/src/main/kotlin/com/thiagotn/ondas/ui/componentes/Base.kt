@@ -58,13 +58,14 @@ fun Texto(
     estilo: TextStyle = Ondas.tipo.body,
     cor: Color = Ondas.cores.text,
     umaLinha: Boolean = false,
+    linhas: Int = if (umaLinha) 1 else Int.MAX_VALUE,
 ) {
     BasicText(
         text = texto,
         modifier = modifier,
         style = estilo.copy(color = cor),
-        maxLines = if (umaLinha) 1 else Int.MAX_VALUE,
-        overflow = if (umaLinha) TextOverflow.Ellipsis else TextOverflow.Clip,
+        maxLines = linhas,
+        overflow = if (linhas < Int.MAX_VALUE) TextOverflow.Ellipsis else TextOverflow.Clip,
     )
 }
 

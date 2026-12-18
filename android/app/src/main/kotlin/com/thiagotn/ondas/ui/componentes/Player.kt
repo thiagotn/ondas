@@ -20,6 +20,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.min
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -286,8 +294,22 @@ fun BufferPanel(
 }
 
 /**
- * O player em tela cheia, num quadro rotulado. Cabe numa tela sem rolar: quem cede espaço é a capa
- * (mínimo 120dp). Fecha por `[fechar]`, pelo gesto de voltar (de quem hospeda) e deslizando para baixo.
+ * Verdadeiro dentro de um [FullPlayer] que não tem altura para o arranjo inteiro (tela pequena, tela
+ * dividida, paisagem). Quem preenche a onda, os controles e o buffer lê isto para encolher junto.
+ */
+val LocalPlayerCompacto = staticCompositionLocalOf { false }
+
+/** Abaixo disto (com a fonte em 100%) a capa em cima do título não cabe sem amassar o resto. */
+private val ALTURA_DO_ARRANJO_INTEIRO = 500.dp
+
+/** O que onda, controles e ações ocupam no arranjo compacto; o que sobra da altura vai para a capa. */
+private val RESERVA_DO_COMPACTO = 250.dp
+
+/**
+ * O player em tela cheia, num quadro rotulado. Cabe numa tela sem rolar: quem cede espaço é a capa.
+ * Sem altura para ela em cima do título, o arranjo vira o compacto ([LocalPlayerCompacto]): a capa
+ * vai para o lado do título, e se nem assim couber o conteúdo rola em vez de se sobrepor.
+ * Fecha por `[fechar]`, pelo gesto de voltar (de quem hospeda) e deslizando para baixo.
  */
 @Composable
 fun FullPlayer(
@@ -340,21 +362,46 @@ fun FullPlayer(
                 }
             },
         ) {
-            Column(
-                Modifier.fillMaxSize().padding(start = Espaco.e12, end = Espaco.e12, top = 20.dp, bottom = Espaco.e12),
-                verticalArrangement = Arrangement.spacedBy(Espaco.e12),
-            ) {
-                Box(Modifier.weight(1f, fill = false).heightIn(min = 120.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    TrackCover(capa)
+            BoxWithConstraints(Modifier.fillMaxSize().padding(start = Espaco.e12, end = Espaco.e12, top = 20.dp, bottom = Espaco.e12)) {
+                val escalaDaFonte = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val compacto = maxHeight < ALTURA_DO_ARRANJO_INTEIRO * escalaDaFonte
+                CompositionLocalProvider(LocalPlayerCompacto provides compacto) {
+                    if (compacto) {
+                        val rolagem = rememberScrollState()
+                        val ladoDaCapa = (maxHeight - RESERVA_DO_COMPACTO * escalaDaFonte).coerceIn(56.dp, 112.dp)
+                        Column(
+                            // Só rola quando falta altura: parada, a rolagem deixa o deslizar-para-fechar passar.
+                            Modifier.fillMaxSize().verticalScroll(rolagem, enabled = rolagem.maxValue > 0),
+                            verticalArrangement = Arrangement.spacedBy(Espaco.e10),
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e12), verticalAlignment = Alignment.CenterVertically) {
+                                TrackCover(capa, Modifier.size(ladoDaCapa))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Espaco.e4)) {
+                                    SelectionContainer { Texto(titulo, Modifier.semantics { heading() }, estilo = Ondas.tipo.title, linhas = 2) }
+                                    Texto(artista, cor = c.artist, linhas = 2)
+                                }
+                            }
+                            onda()
+                            Controls(conteudo = controles)
+                            buffer()
+                        }
+                    } else {
+                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Espaco.e12)) {
+                            // O lado da capa é o menor entre a largura e a altura que sobrou: ela nunca passa da caixa.
+                            BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                TrackCover(capa, Modifier.size(min(maxWidth, maxHeight)))
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(Espaco.e4)) {
+                                SectionComment(rotuloDoTitulo, Modifier.clearAndSetSemantics { })
+                                SelectionContainer { Texto(titulo, Modifier.semantics { heading() }, estilo = Ondas.tipo.title) }
+                                Texto(artista, cor = c.artist, umaLinha = true)
+                            }
+                            onda()
+                            Controls(conteudo = controles)
+                            buffer()
+                        }
+                    }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(Espaco.e4)) {
-                    SectionComment(rotuloDoTitulo, Modifier.clearAndSetSemantics { })
-                    SelectionContainer { Texto(titulo, Modifier.semantics { heading() }, estilo = Ondas.tipo.title) }
-                    Texto(artista, cor = c.artist, umaLinha = true)
-                }
-                onda()
-                Controls(conteudo = controles)
-                buffer()
             }
         }
     }

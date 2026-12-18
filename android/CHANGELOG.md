@@ -8,6 +8,10 @@ a versão dele não acompanha a da PWA, cujas entregas estão em
 `pnpm release` — a mesma lista é a folha de notas de versão do app, nos três idiomas. Editar
 este arquivo à mão é trabalho que o próximo `pnpm release` desfaz.
 
+## 0.8.1 — 2026-12-18
+
+- em telas pequenas o player cheio não se sobrepõe mais: a capa vai para o lado do título e tudo cabe na tela
+
 ## 0.8.0 — 2026-12-14
 
 - as notas de cada versão do app ficam em `ondas --about` → `[notas da versão]`, no idioma do app

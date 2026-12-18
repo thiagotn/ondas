@@ -183,3 +183,29 @@ class TelasScreenshotTest(private val nome: String, private val tema: String) {
         fun casos(): List<Array<String>> = TELAS.keys.flatMap { n -> listOf("catppuccin-mocha", "github-light").map { arrayOf(n, it) } }
     }
 }
+
+/**
+ * O player cheio numa tela curta: 366×415dp é a área útil de um aparelho de 2,8" (480×640 a 210dpi),
+ * onde a capa em cima do título não cabe e o arranjo vira o compacto.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w366dp-h415dp-210dpi")
+class TelaCurtaScreenshotTest(private val nome: String, private val tema: String) {
+
+    @Test
+    fun tela() {
+        captureRoboImage("src/test/snapshots/telas/$nome.curta.$tema.png") {
+            OndasTheme(tema, movimento = false) {
+                Box(Modifier.fillMaxWidth().height(415.dp).background(Ondas.cores.bg)) { TELAS.getValue(nome)() }
+            }
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}.{1}")
+        fun casos(): List<Array<String>> =
+            listOf("PlayerCheio", "PlayerCheioSemPicos", "PlayerCheioLocal").flatMap { n -> listOf("catppuccin-mocha", "github-light").map { arrayOf(n, it) } }
+    }
+}

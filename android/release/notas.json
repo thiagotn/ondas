@@ -1,5 +1,16 @@
 [
   {
+    "versao": "0.8.1",
+    "data": "2026-12-18",
+    "itens": [
+      {
+        "pt-BR": "em telas pequenas o player cheio não se sobrepõe mais: a capa vai para o lado do título e tudo cabe na tela",
+        "en": "on small screens the full player no longer overlaps itself: the cover moves beside the title and everything fits on screen",
+        "es": "en pantallas pequeñas el reproductor completo ya no se superpone: la portada va al lado del título y todo cabe en la pantalla"
+      }
+    ]
+  },
+  {
     "versao": "0.8.0",
     "data": "2026-12-14",
     "itens": [

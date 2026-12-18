@@ -281,6 +281,18 @@ not been uploaded yet). `BibliotecaRepo` is the port of `app/likes.ts` and `app/
   this machine draw the same on GitHub's runner. On a pull request the APK comes out unsigned;
   signing with the secrets only runs on a push to `main` or on a manual run.
 
+## Short screens
+
+The full player has two arrangements, chosen by the height left inside the frame (not by device
+model): the full one, with the cover above the title, and the **compact** one, below 500dp (times
+the font scale). In compact the cover moves beside the title, the waveform loses its echo, the
+buffer panel goes away (the waveform already shows the buffer) and the source becomes one line next
+to the actions; if even that does not fit, the content scrolls. Whoever fills the player reads
+`LocalPlayerCompacto`.
+
+The case behind it: a 2.8" device (480×640 at 210dpi, 366×415dp usable), where the cover was drawn
+over the title and the waveform. The `*.curta.*` screens are recorded at that size.
+
 ## What differs from the plan
 
 - **`compileSdk` 37.2, `targetSdk` 36.** The December 2026 AndroidX libraries require compiling

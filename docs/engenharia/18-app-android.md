@@ -273,6 +273,17 @@ ainda não subiu). `BibliotecaRepo` é o porte de `app/likes.ts` e `app/playlist
   nesta máquina desenham igual no executor do GitHub. Em pull request o APK sai sem assinatura; a
   assinatura com os segredos só roda no push para a `main` ou em execução manual.
 
+## Tela curta
+
+O player cheio tem dois arranjos, escolhidos pela altura que sobra dentro do quadro (não pelo modelo
+do aparelho): o inteiro, com a capa em cima do título, e o **compacto**, abaixo de 500dp (vezes a
+escala da fonte). No compacto a capa vai para o lado do título, a onda perde o eco, o painel de
+buffer some (a onda já mostra o buffer) e a fonte vira uma linha ao lado das ações; se nem assim
+couber, o conteúdo rola. Quem preenche o player lê `LocalPlayerCompacto`.
+
+O caso que motivou: um aparelho de 2,8" (480×640 a 210dpi, 366×415dp úteis), onde a capa era
+desenhada por cima do título e da onda. As telas `*.curta.*` são gravadas nesse tamanho.
+
 ## O que ficou diferente do plano
 
 - **`compileSdk` 37.2, `targetSdk` 36.** As bibliotecas AndroidX de dezembro de 2026 exigem compilar

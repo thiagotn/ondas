@@ -20,6 +20,13 @@ import com.thiagotn.ondas.player.EstadoDoPlayer
 import com.thiagotn.ondas.ui.componentes.BufferPanel
 import com.thiagotn.ondas.ui.componentes.ControlButton
 import com.thiagotn.ondas.ui.componentes.FullPlayer
+import com.thiagotn.ondas.ui.componentes.LocalPlayerCompacto
+import com.thiagotn.ondas.ui.componentes.Texto
+import com.thiagotn.ondas.ui.tema.Ondas
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import com.thiagotn.ondas.ui.componentes.Icones
 import com.thiagotn.ondas.ui.componentes.MiniPlayer
 import com.thiagotn.ondas.ui.componentes.ModoDoPlayer
@@ -97,7 +104,7 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOff
             Column(verticalArrangement = Arrangement.spacedBy(Espaco.e4)) {
                 Waveform(
                     picosDe(faixa), estado.fracao, estado.buf.toFloat(), stringResource(R.string.player_posicao),
-                    altura = 72.dp, eco = true, duracaoSeg = estado.dur.toInt(), aoBuscar = acoes.buscar,
+                    altura = if (LocalPlayerCompacto.current) 48.dp else 72.dp, eco = !LocalPlayerCompacto.current, duracaoSeg = estado.dur.toInt(), aoBuscar = acoes.buscar,
                 )
                 WaveTimes(fmtTempo(estado.t), fmtTempo(estado.dur))
             }
@@ -114,19 +121,22 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOff
             ControlButton(Icones.Repeat, stringResource(R.string.atalho_repetir), acoes.alternarRepetir, ligado = estado.repetir)
         },
         buffer = {
+            val compacto = LocalPlayerCompacto.current
+            val fonte = when {
+                baixada -> stringResource(R.string.buffer_local)
+                baixando != null -> stringResource(R.string.buffer_baixando, (baixando * 100).toInt().toString())
+                else -> stringResource(if (faixa.origem == Origem.Acervo || faixa.stream.isNotEmpty()) R.string.buffer_stream else R.string.buffer_previa, "${adiante.toInt()}s")
+            }
             Column(verticalArrangement = Arrangement.spacedBy(Espaco.e8)) {
-            BufferPanel(
-                stringResource(R.string.conta_buffer), stringResource(R.string.player_fonte),
-                estado.fracao, (estado.buf.toFloat() - estado.fracao).coerceAtLeast(0f),
-                when {
-                    baixada -> stringResource(R.string.buffer_local)
-                    baixando != null -> stringResource(R.string.buffer_baixando, (baixando * 100).toInt().toString())
-                    else -> stringResource(if (faixa.origem == Origem.Acervo || faixa.stream.isNotEmpty()) R.string.buffer_stream else R.string.buffer_previa, "${adiante.toInt()}s")
-                },
-                local = baixada,
-            )
+            // No arranjo compacto o painel some: a onda já mostra o que está em buffer, e a fonte vai ao lado das ações.
+            if (!compacto) {
+                BufferPanel(
+                    stringResource(R.string.conta_buffer), stringResource(R.string.player_fonte),
+                    estado.fracao, (estado.buf.toFloat() - estado.fracao).coerceAtLeast(0f), fonte, local = baixada,
+                )
+            }
             // O que se faz com a faixa que toca, sem voltar à lista.
-            Row(horizontalArrangement = Arrangement.spacedBy(Espaco.e8)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Espaco.e8), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     if (curtida) Icones.HeartFill else Icones.Heart, stringResource(if (curtida) R.string.acao_descurtir else R.string.acao_curtir),
                     { acoes.curtir(faixa) }, estado = if (curtida) EstadoDoIcone.Curtida else EstadoDoIcone.Repouso,
@@ -137,6 +147,12 @@ fun PlayerCheio(estado: EstadoDoPlayer, acoes: AcoesDoPlayer, offline: EstadoOff
                     else -> IconButton(Icones.DownloadSimple, stringResource(R.string.acao_baixar), { acoes.baixar(faixa) })
                 }
                 IconButton(Icones.ShareNetwork, stringResource(R.string.atalho_compartilhar), { acoes.compartilhar(faixa) })
+                if (compacto) {
+                    Texto(
+                        fonte, Modifier.weight(1f), estilo = Ondas.tipo.meta.copy(textAlign = TextAlign.End),
+                        cor = if (baixada) Ondas.cores.success else Ondas.cores.neutro400, linhas = 2,
+                    )
+                }
             }
             }
         },
